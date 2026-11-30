@@ -22,7 +22,7 @@
 })(window);
 (function(root){
  if(location.protocol==='https:'&&location.hostname==='pborovicka72-dotcom.github.io'){
-  location.replace((location.origin+"")+location.pathname+location.search+location.hash);
+  location.replace('https://skola.eduvize.cz'+location.pathname+location.search+location.hash);
   return;
  }
  if(root.EduvizeAdminAuth)return;
