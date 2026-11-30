@@ -40,15 +40,36 @@ html[data-kiosk-app][data-output-mode] .edu-output-header :is(.brand,.edu-header
 html[data-kiosk-app].kiosk-output.edu-menu-app-header .edu-output-header .edu-app-icon{display:none!important}
 
 /* Shared touch target follows the metric-icon scale (nameday, weather details). */
-html[data-kiosk-app][data-output-mode]{--edu-navigation-size:max(44px,calc(var(--edu-text-label,24px)*1.5))}
+html[data-kiosk-app][data-output-mode]{--edu-navigation-size:clamp(44px,calc(var(--edu-text-label,24px)*1.1),56px)}
 html[data-kiosk-app][data-output-mode] :is(.edu-pagination-button,.edu-kiosk-pagination:not(.edu-auto-pagination) button,.news-page-controls button){
  box-sizing:border-box!important;min-height:var(--edu-navigation-size)!important;
  padding:.2em .8em!important;font-family:inherit!important;
- font-size:max(16px,calc(var(--edu-navigation-size)*.4))!important;line-height:1.2!important;
+ font-size:clamp(16px,calc(var(--edu-navigation-size)*.34),20px)!important;line-height:1.2!important;
  display:inline-flex;align-items:center;justify-content:center;gap:.4em;touch-action:manipulation;
 }
-html[data-kiosk-app][data-output-mode] :is(.edu-pagination-status,.edu-kiosk-pagination>span){
- font:inherit!important;font-size:max(16px,calc(var(--edu-navigation-size)*.36))!important;line-height:1.2!important;
+/* A single counter scale applies to automatic and interactive output in every app. */
+html[data-kiosk-app][data-output-mode] :is(
+ .edu-pagination-status,.edu-kiosk-pagination>span,.sis-ov-pager>span,
+ .calendar-detail-controls [role="status"],.name-profile-count,.page-indicator,
+ #news-page,#page-info,#pageLabel
+),
+html[data-kiosk-app="transport"][data-output-mode] :is(#pagination,#page){
+ font:500 clamp(16px,calc(var(--edu-navigation-size)*.34),20px)/1.2 var(--edu-admin-font,system-ui)!important;
+ color:var(--ev-muted,var(--ev-text,#17304f))!important;
+ font-variant-numeric:tabular-nums!important;white-space:nowrap!important;text-align:center!important;
+}
+/* Only short horizontal NSP strips omit the count; tall segments keep it. */
+@media (max-height:960px) and (min-aspect-ratio:3/2){
+ html[data-output-mode="nsp"] :is(
+  .edu-pagination-status,.edu-kiosk-pagination>span,.sis-ov-pager>span,
+  .calendar-detail-controls [role="status"],.name-profile-count,.page-indicator,
+  #news-page,#page-info,#pageLabel
+ ){display:none!important}
+ html[data-output-mode="nsp"][data-kiosk-app="transport"] :is(#pagination,#page){display:none!important}
+ html[data-output-mode="nsp"]:is([data-edu-interaction="display"],[data-output-interaction="display"]) :is(
+  .edu-auto-pagination,#news-pages,.sis-ov-pager
+ ){display:none!important}
+ html[data-output-mode="nsp"]:is([data-edu-interaction="display"],[data-output-interaction="display"])[data-kiosk-app="transport"] nav[aria-label="Stránkování"]{display:none!important}
 }
 html[data-kiosk-app="kiosk"][data-output-mode] #home{
  box-sizing:border-box!important;display:inline-grid;place-items:center;
@@ -58,7 +79,7 @@ html[data-kiosk-app="kiosk"][data-output-mode] #home{
 }
 html[data-kiosk-app="kiosk"][data-output-mode] #home svg{display:block;width:60%;height:60%}
 html[data-kiosk-app="kiosk"][data-output-mode] #back{
- min-height:var(--edu-navigation-size)!important;font-size:max(16px,calc(var(--edu-navigation-size)*.4))!important;
+ min-height:var(--edu-navigation-size)!important;font-size:clamp(16px,calc(var(--edu-navigation-size)*.34),20px)!important;
 }
 
 /* One control scale for page and category navigation in every output app. */
@@ -67,7 +88,7 @@ html[data-kiosk-app][data-output-mode] :is(.edu-navigation-button,.edu-paginatio
  padding:.2em .8em!important;border:1px solid var(--ev-border)!important;
  border-radius:var(--ev-control-radius,10px)!important;
  background:var(--ev-secondary)!important;color:var(--ev-secondary-text)!important;
- font-family:inherit!important;font-size:max(16px,calc(var(--edu-navigation-size)*.4))!important;
+ font-family:inherit!important;font-size:clamp(16px,calc(var(--edu-navigation-size)*.34),20px)!important;
  font-weight:550!important;line-height:1.2!important;
  display:inline-flex;align-items:center;justify-content:center;gap:.4em;
  touch-action:manipulation;text-decoration:none;
