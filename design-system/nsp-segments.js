@@ -62,10 +62,39 @@ q('h3').hidden=web;
 host.querySelectorAll('.edu-web-preview-controls').forEach(control=>control.remove());
 previewNode.style.cssText='';
 if(web){
-persistentPreview=null;
-previewNode.closest('#ev-segments')?.querySelector('.edu-web-preview-controls')?.remove();previewNode.querySelectorAll('iframe').forEach(frame=>window.EduvizePreviewViewport?.unmount(frame));previewNode.replaceChildren();previewNode.className='web-preview';previewNode.style.cssText='width:100%;max-width:none;aspect-ratio:auto';
-if(options.previewUrl&&previewAllowed){const frame=document.createElement('iframe');frame.classList.add('ev-interactive-preview');frame.title=kiosk?'Náhled kiosku':'Náhled běžné stránky';loadPreviewFrame(frame,window.EduvizeOutputModes?.url(options.previewUrl({...state}),kiosk?'kiosk':'web').href||options.previewUrl({...state}));frame.style.cssText='display:block;border:0;width:100%;height:420px;max-height:none';if(!kiosk){frame.dataset.eduWebPreview='';frame.setAttribute('scrolling','no');}frame.onload=()=>options.onPreviewLoad?.(frame);previewNode.append(frame);if(!kiosk){previewNode.style.setProperty('aspect-ratio','auto','important');previewNode.style.height='auto';frame.style.position='static';frame.style.transform='none';}if(kiosk){const toolbar=document.createElement('div');toolbar.className='edu-admin-preview__controls edu-web-preview-controls';for(const [label,width,height] of [['Na šířku',3840,2160],['Na výšku',2160,3840]]){const button=document.createElement('button');button.type='button';button.textContent=label;button.setAttribute('aria-pressed',String(width===kioskViewport.width&&height===kioskViewport.height));button.onclick=()=>{setKioskGeometry({width,height,orientation:width>=height?'landscape':'portrait'});};toolbar.append(button);}previewNode.parentElement.before(toolbar);previewNode.classList.remove('web-preview');previewNode.classList.add('kiosk-preview');previewNode.style.cssText='position:relative;width:100%;max-width:none;aspect-ratio:16 / 9;overflow:hidden';const {width,height}=kioskViewport;previewNode.style.setProperty('width',width<height?'31.640625%':'100%');previewNode.style.marginInline='auto';previewReady.then(api=>{if(frame.isConnected)api.mount(frame,{host:previewNode,width:kioskViewport.width,height:kioskViewport.height})});}}
-return;
+ const keep=options.preservePreview===true&&options.onPreviewContext&&persistentPreview?.mode===outputMode&&persistentPreview.frame.parentNode===previewNode?persistentPreview:null;
+ previewNode.closest('#ev-segments')?.querySelector('.edu-web-preview-controls')?.remove();
+ previewNode.querySelectorAll('iframe').forEach(frame=>{if(frame!==keep?.frame)window.EduvizePreviewViewport?.unmount(frame)});
+ for(const node of [...previewNode.childNodes])if(node!==keep?.frame)node.remove();
+ persistentPreview=keep;
+ previewNode.className='web-preview';previewNode.style.cssText='width:100%;max-width:none;aspect-ratio:auto';
+ if(options.previewUrl&&previewAllowed){
+  const url=window.EduvizeOutputModes?.url(options.previewUrl({...state}),kiosk?'kiosk':'web').href||options.previewUrl({...state});
+  const identity=new URL(url,location.href);
+  for(const name of [...(options.reusePresentationChanges!==false?['interaction','paging']:[]),...(options.reuseQueryParams||[])])identity.searchParams.delete(name);
+  const reused=keep?.key===identity.href;
+  const frame=keep?.frame||document.createElement('iframe');
+  frame.classList.add('ev-interactive-preview');frame.title=kiosk?'Náhled kiosku':'Náhled běžné stránky';
+  if(!keep)frame.style.cssText='display:block;border:0;width:100%;height:420px;max-height:none';
+  if(!kiosk){frame.dataset.eduWebPreview='';frame.setAttribute('scrolling','no');}
+  else{delete frame.dataset.eduWebPreview;frame.removeAttribute('scrolling');}
+  persistentPreview={host:previewNode,frame,key:identity.href,url,mode:outputMode};
+  frame.onload=()=>{options.onPreviewLoad?.(frame);if(options.onPreviewContext&&persistentPreview?.frame===frame)options.onPreviewContext(frame,persistentPreview.url)};
+  if(!keep)previewNode.append(frame);
+  if(!reused||document.documentElement.hasAttribute('data-edu-profile-hydration'))loadPreviewFrame(frame,url);
+  else options.onPreviewContext?.(frame,url);
+  if(!kiosk){previewNode.style.setProperty('aspect-ratio','auto','important');previewNode.style.height='auto';frame.style.position='static';frame.style.transform='none';}
+  if(kiosk){
+   const toolbar=document.createElement('div');toolbar.className='edu-admin-preview__controls edu-web-preview-controls';
+   for(const [label,width,height] of [['Na šířku',3840,2160],['Na výšku',2160,3840]]){
+    const button=document.createElement('button');button.type='button';button.textContent=label;button.setAttribute('aria-pressed',String(width===kioskViewport.width&&height===kioskViewport.height));button.onclick=()=>{setKioskGeometry({width,height,orientation:width>=height?'landscape':'portrait'});};toolbar.append(button);
+   }
+   previewNode.parentElement.before(toolbar);previewNode.classList.remove('web-preview');previewNode.classList.add('kiosk-preview');previewNode.style.cssText='position:relative;width:100%;max-width:none;aspect-ratio:16 / 9;overflow:hidden';
+   const {width,height}=kioskViewport;previewNode.style.setProperty('width',width<height?'31.640625%':'100%');previewNode.style.marginInline='auto';
+   if(!reused)previewReady.then(api=>{if(frame.isConnected)api.mount(frame,{host:previewNode,width:kioskViewport.width,height:kioskViewport.height})});
+  }
+ }
+ return;
 }
 if(!L[state.orientation])state.orientation=window.EduvizeNSPPicker.defaultSelection.orientation;if(!L[state.orientation][state.style])state.style=1;if(!L[state.orientation][state.style].some((rect,i)=>allowed(...rect,state.orientation,state.style,i+1)))state.style=Number(Object.keys(L[state.orientation]).find(st=>L[state.orientation][st].some((rect,i)=>allowed(...rect,state.orientation,Number(st),i+1)))||1);const entries=L[state.orientation][state.style];if(!entries[state.block-1]||!allowed(...entries[state.block-1],state.orientation,state.style,state.block))state.block=entries.findIndex((r,i)=>allowed(...r,state.orientation,state.style,i+1))+1||1;
 q('#ev-tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.o===state.orientation));const cards=q('#ev-cards'),blocks=q('#ev-blocks'),preview=q('#ev-preview');cards.replaceChildren();blocks.replaceChildren();const keep=options.preservePreview===true&&persistentPreview?.host.parentNode===preview?persistentPreview:null;
@@ -88,7 +117,7 @@ if(cell&&options.previewUrl&&previewAllowed){
   viewport=persistentPreview.host;frame=persistentPreview.frame;
   const [x,y]=P[state.orientation][state.style][state.block-1],W=state.orientation==='portrait'?2160:3840,H=state.orientation==='portrait'?3840:2160;
   viewport.style.cssText='position:absolute;z-index:3;left:'+(x/W*100)+'%;top:'+(y/H*100)+'%;width:'+(width/W*100)+'%;height:'+(height/H*100)+'%';
-	  const identity=new URL(previewUrl);for(const name of [...(options.reuseGeometryChanges===false?[]:['orientation','style','block','segment_orientation','segment_style','segment_block']),...(options.reusePresentationChanges!==false?['interaction','paging']:[])])identity.searchParams.delete(name);
+	  const identity=new URL(previewUrl);for(const name of [...(options.reuseGeometryChanges===false?[]:['orientation','style','block','segment_orientation','segment_style','segment_block']),...(options.reusePresentationChanges!==false?['interaction','paging']:[]),...(options.reuseQueryParams||[])])identity.searchParams.delete(name);
   reused=persistentPreview.key===identity.href;persistentPreview.key=identity.href;
  }else frame=document.createElement('iframe');
  frame.allowFullscreen=true;frame.allow='fullscreen';frame.title='Náhled vybraného segmentu';frame.classList.add('ev-interactive-preview');
@@ -100,7 +129,7 @@ if(cell&&options.previewUrl&&previewAllowed){
  const mountPreview=api=>{if(frame.isConnected)api.mount(frame,{host:viewport,width,height,aspect:false})};
  if(window.EduvizePreviewViewport)mountPreview(window.EduvizePreviewViewport);else previewReady.then(mountPreview);
  if(!reused||document.documentElement.hasAttribute('data-edu-profile-hydration'))loadPreviewFrame(frame,previewUrl.href);
- else{if(options.reusePresentationChanges!==false){try{const old=new URL(frame.contentWindow.location.href),next=new URL(previewUrl.href);if(['interaction','paging'].some(key=>old.searchParams.get(key)!==next.searchParams.get(key))&&!syncPreviewPresentation(frame,next.href))loadPreviewFrame(frame,next.href);}catch{loadPreviewFrame(frame,previewUrl.href);}}queueMicrotask(()=>options.onPreviewLoad?.(frame));}
+ else{if(options.onPreviewContext)options.onPreviewContext(frame,previewUrl.href);else if(options.reusePresentationChanges!==false){try{const old=new URL(frame.contentWindow.location.href),next=new URL(previewUrl.href);if(['interaction','paging'].some(key=>old.searchParams.get(key)!==next.searchParams.get(key))&&!syncPreviewPresentation(frame,next.href))loadPreviewFrame(frame,next.href);}catch{loadPreviewFrame(frame,previewUrl.href);}}queueMicrotask(()=>options.onPreviewLoad?.(frame));}
 }}
 
 q('#ev-tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>choose({orientation:b.dataset.o,style:1,block:1}));draw();queueMicrotask(()=>options.onChange?.({...state}));return {kioskGeometry,setKioskGeometry,set(next){state={...state,...next};draw()},get(){return {...state}},setMode(next){const value=['web','kiosk'].includes(next)?next:'nsp';if(value!==outputMode){outputMode=value;if(value==='nsp')state={...window.EduvizeNSPPicker.defaultSelection};draw();if(value==='nsp')options.onChange?.({...state})}}}
