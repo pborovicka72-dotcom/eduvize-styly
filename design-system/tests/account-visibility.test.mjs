@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const events={},nodes=new Map(),cards=[{id:'school-card',hidden:true},{id:'configurations',hidden:true}];
-const node=id=>{if(!nodes.has(id))nodes.set(id,{id,hidden:false,disabled:false,checked:true,textContent:'',value:'',classList:{toggle(){}},setAttribute(k,v){this[k]=v;}});return nodes.get(id);};
+const events={},nodes=new Map(),cards=[{id:'school-card',hidden:true,hasAttribute:name=>name==='data-account-school'},{id:'configurations',hidden:true,hasAttribute:()=>false}];
+const node=id=>{if(!nodes.has(id))nodes.set(id,{id,hidden:false,disabled:false,checked:true,textContent:'',value:'',classList:{toggle(){}},setAttribute(k,v){this[k]=v;},after(){},addEventListener(){}});return nodes.get(id);};
 const host=node('edu-account-panel');host.querySelector=selector=>node(selector.slice(1));
 let state={connected:false,scopes:[],message:'',profileId:''},ready,finishLogout;
 const auth={ready:new Promise(resolve=>{ready=resolve;}),status:()=>state,getToken:()=>state.connected?'token':'',logout:async()=>{await new Promise(resolve=>{finishLogout=resolve;});state={connected:false,scopes:[],message:'',profileId:''};events['eduvize-admin-auth-change']();}};
 const root={EduvizeAdminAuth:auth,addEventListener:(type,handler)=>{events[type]=handler;}};root.top=root;root.self=root;
-const context={window:root,document:{body:{dataset:{}},getElementById:id=>id==='edu-account-panel'?host:null,querySelectorAll:()=>cards},location:{href:'https://pborovicka72-dotcom.github.io/eduvize-styly/ucet.html'},URL,sessionStorage:{getItem(){return null;},setItem(){},removeItem(){}}};
+const context={window:root,document:{body:{dataset:{}},getElementById:id=>id==='edu-account-panel'?host:null,querySelectorAll:()=>cards,createElement:tag=>({tagName:tag.toUpperCase(),classList:{add(){}},after(){},append(){},setAttribute(){}})},location:new URL('https://test.skola.eduvize.cz/eduvize-styly/ucet.html'),URL,URLSearchParams,sessionStorage:{getItem(){return null;},setItem(){},removeItem(){}}};
 vm.runInNewContext(fs.readFileSync(new URL('../admin-account.js',import.meta.url),'utf8'),context);
 assert.equal(cards[0].hidden,true,'School is hidden while checking authentication');
 ready();await new Promise(resolve=>setTimeout(resolve,0));

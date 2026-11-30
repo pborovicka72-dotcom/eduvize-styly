@@ -23,7 +23,7 @@ function environment({url='https://school.example/display', cached={}, forms=fal
   addEventListener(name,fn){const list=listeners.get('doc:'+name)||[];list.push(fn);listeners.set('doc:'+name,list);}
  };
  const window={addEventListener(name,fn){const list=listeners.get(name)||[];list.push(fn);listeners.set(name,list);},setInterval(){},scrollTo(){}};
- const context={window,document,location:new URL(url),URL,Map,Set,Number,JSON,console:{warn(){}},
+ const context={window,document,location:new URL(url),URL,URLSearchParams,Map,Set,Number,JSON,console:{warn(){}},
   history:{scrollRestoration:'auto'},performance:{getEntriesByType:()=>[]},requestAnimationFrame(){},
   localStorage:{getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v)},
   MutationObserver:class{constructor(fn){this.fn=fn;observers.push(this);}observe(){}disconnect(){}},

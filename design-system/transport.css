@@ -2,6 +2,8 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;min-width:0}
 html{font-family:var(--edu-admin-font,system-ui,sans-serif);color:var(--ev-text);background:var(--ev-bg,var(--edu-admin-bg))}
 [hidden]{display:none!important}.page{width:100%;height:100%;padding:var(--transport-pad,16px)}
+/* The NSP frame must not fall back to the small content padding on short segments. */
+html[data-kiosk-app="transport"][data-output-mode="nsp"] .page{padding:var(--edu-output-frame,24px)!important}
 .panel{display:flex;flex-direction:column;height:100%;min-height:0;min-width:0;overflow:hidden;gap:var(--transport-gap,12px)}
 .head{display:flex;justify-content:space-between;border-radius:var(--ev-control-radius);background:var(--ev-primary);color:var(--ev-primary-text)}
 .identity{display:flex;align-items:center;min-width:0;overflow:hidden}.identity>div{min-width:0}
@@ -16,7 +18,7 @@ html{font-family:var(--edu-admin-font,system-ui,sans-serif);color:var(--ev-text)
 .departure{padding-block:var(--transport-rowPad,10px);margin-bottom:var(--transport-rowGap,6px);background:var(--ev-secondary);color:var(--ev-secondary-text);border:1px solid var(--ev-border);border-radius:var(--ev-control-radius);line-height:1.18}
 .time{font-size:var(--transport-time,26px);font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
 .route{display:grid;grid-template-columns:var(--transport-route-icon,20px) minmax(0,1fr);align-items:center;gap:.25em;padding:.25em .45em;border-radius:var(--ev-control-radius);background:#0868ad;color:#fff;font-size:var(--transport-route,22px);font-weight:750;white-space:nowrap}
-.route-number{text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;padding-inline:.08em}.route svg{width:var(--transport-route-icon,20px);height:var(--transport-route-icon,20px);display:block}
+.route-number{text-align:center;min-width:0;overflow:hidden;text-overflow:clip;padding-inline:.08em;font-size:calc(var(--transport-route,22px)*var(--route-number-scale,1))!important}.route svg{width:var(--transport-route-icon,20px);height:var(--transport-route-icon,20px);display:block}
 /* PID line colors carry transport meaning rather than application theme styling. */
 .route.metro-a{background:#00843d}.route.metro-b{background:#f5c518;color:#172b4d}.route.metro-c{background:#d71920}.route.tram{background:#bb2737}.route.train{background:#634b91}.route.trolleybus{background:#16704a}.route.ferry{background:#087f91}.route.funicular{background:#6d597a}.route.unknown{background:#536679}
 .destination,.stop{overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
@@ -96,3 +98,24 @@ html.web-output[data-kiosk-app="transport"] .table-header :is(.stop-heading,span
  html.web-output[data-kiosk-app="transport"] .delay{font-size:var(--transport-stop,16px)!important}
  html.web-output[data-kiosk-app="transport"] .table-header :is(.stop-heading,span:last-child){display:block!important}
 }
+/* Scale only identifiers that need more room; keep the icon and route column stable. */
+html[data-kiosk-app="transport"][data-output-mode]:not(.web-output) .route-number,
+html.web-output[data-kiosk-app="transport"] .route-number{
+ font-size:calc(var(--transport-route,22px)*var(--route-number-scale,1))!important;
+}
+
+/* Keep the countdown prominent and the status beside the scheduled time. */
+html[data-kiosk-app="transport"] .departure .time{display:flex;flex-direction:column;align-items:flex-start;gap:.04em}
+html[data-kiosk-app="transport"] .departure .expected-time{display:block;font-size:.43em;font-weight:700;line-height:1.15;color:var(--ev-primary);white-space:nowrap}
+html[data-kiosk-app="transport"][data-output-mode]:not(.web-output) :is(.table-header,.departure){grid-template-columns:calc(var(--transport-time)*3.35) calc(var(--transport-route)*4.8) minmax(0,1.7fr) minmax(0,.9fr) calc(var(--transport-stop)*4.2) calc(var(--transport-stop)*5)!important}
+html[data-kiosk-app="transport"][data-output-mode]:not(.web-output) .destination{font-size:calc(var(--transport-text)*.94)!important}
+html[data-kiosk-app="transport"][data-output-mode]:not(.web-output) .stop{font-size:calc(var(--transport-stop)*.82)!important}
+html[data-kiosk-app="transport"][data-output-mode]:not(.web-output) .delay{font-size:calc(var(--transport-stop)*.9)!important}
+html[data-kiosk-app="transport"][data-output-mode]:not(.web-output) .countdown{font-size:calc(var(--transport-time)*1.04)!important;font-weight:800}
+html[data-kiosk-app="transport"][data-output-mode] [data-transport-layout="stacked"] :is(.table-header,.departure){grid-template-columns:calc(var(--transport-time)*3.35) calc(var(--transport-route)*4.8) minmax(0,1fr) calc(var(--transport-stop)*5)!important}
+html[data-kiosk-app="transport"] [data-transport-layout="stacked"] .table-header #delay-heading{display:none!important}
+html[data-kiosk-app="transport"] [data-transport-layout="stacked"] .table-header #count-heading{display:block!important}
+html.web-output[data-kiosk-app="transport"] .departure .countdown{font-size:calc(var(--transport-time)*1.04)!important;font-weight:800}
+html.web-output[data-kiosk-app="transport"] .departure .stop{font-size:calc(var(--transport-stop)*.82)!important}
+html.web-output[data-kiosk-app="transport"] .departure .destination{font-size:calc(var(--transport-text)*.94)!important}
+@media(min-width:901px){html.web-output[data-kiosk-app="transport"] :is(.departure,.table-header){grid-template-columns:5em 4.5em minmax(0,1.7fr) minmax(0,.9fr) 5.5em 5.4em!important}}

@@ -45,7 +45,7 @@
  }
  function start(){
   if(document.documentElement.classList.contains('weather-station'))return;
-  const mode=root.EduvizeOutputModes?.mode?.()||(root.EduvizeOutputModes?.isKiosk?.()?'kiosk':'web');const app=document.documentElement.dataset.kioskApp;if(mode==='nsp'&&app==='weather'){root.EduvizeSectionPager.mount(document.querySelector('#weather-pages'),{items:'.weather-page',automatic:true,seconds:new URLSearchParams(location.search).get('page_seconds')});return;}if(mode==='web')return;
+  const mode=root.EduvizeOutputModes?.mode?.()||(root.EduvizeOutputModes?.isKiosk?.()?'kiosk':'web');const app=document.documentElement.dataset.kioskApp;if(mode==='nsp'&&app==='weather'){root.EduvizeSectionPager.mount(document.querySelector('#weather-pages'),{items:'.weather-page',automatic:!root.EduvizeOutputModes?.isInteractive?.(),seconds:root.EduvizeWeatherSettings?.query?.().get('page_seconds')||new URLSearchParams(location.search).get('page_seconds')});return;}if(mode==='web')return;
   if(app==='weather')root.EduvizeSectionPager.mount(document.querySelector('#weather-pages'),{items:'.weather-page'});
   if(app==='news')mount(document.querySelector('#news'),{items:'.card'});
   if(app==='wisdom')mount(document.querySelector('#display .content'),{items:'.quote,.attribution'});

@@ -15,8 +15,11 @@
  }
  function header(geometry,mode='nsp'){
   if(mode==='kiosk'){const {height}=kiosk(geometry);return Object.freeze({height,icon:height*.6,title:height*.34,meta:height*.18,padding:height*.1,gap:height*.15});}
-  const height=mode==='web'?96:geometry.short<=720?192:geometry.short<=1200?288:Math.round(geometry.short*.22/32)*32;
-  return Object.freeze({height,icon:height*.64,title:height*.36,meta:height*.18,padding:height*.05,gap:height*.08});
+  // Every NSP segment is a crop of the same 3840 × 2160 canvas. Keep the
+  // physical header scale fixed so adjoining applications align on the panel.
+  if(mode==='web'){const height=96;return Object.freeze({height,icon:height*.64,title:height*.36,meta:height*.18,padding:height*.05,gap:height*.08});}
+  const height=192,icon=height*.6;
+  return Object.freeze({height,icon,title:height*.28,meta:height*.15,padding:height*.05,gap:(height-icon)/2});
  }
  function text(geometry,mode='nsp'){
   if(mode==='kiosk'){const {body,value}=kiosk(geometry);return Object.freeze({body,title:body*1.25,label:body*.85,caption:body*.75,footnote:Math.max(14,body*.6),value});}
@@ -27,7 +30,7 @@
  }
  function holidays(geometry,options={}){
   const g=geometry,s=g.short,strip=g.kind==='panoramic',compact=g.kind==='compact';
-  const requested=Math.max(0,Math.min(6,Math.trunc(Number(options.days)||0)));
+  const requested=6;
   const stripDays=g.ratio<4.5?2:3;
   const upcomingDays=Math.min(requested,compact?0:strip?stripDays:g.width<960&&g.kind==='portrait'?4:6);
   const columns=strip?Math.min(3,upcomingDays):g.kind==='portrait'?2:3;
@@ -39,8 +42,9 @@
  function documentCatalog(width,height,{heading=64,count=1,folder=true}={}){
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const touch=root.EduvizeOutputModes?.mode?.()==='kiosk';
-  const body=touch?kiosk(resolve(root.innerWidth,root.innerHeight)).body:0;
-  const title=touch?body:clamp(heading*.48,22,68),label=touch?Math.max(14,body*.7):clamp(title*.55,16,38);
+  // Full-viewport Documents tiles share the NSP style1 scale in both orientations.
+  const referenceHeading=touch?header(resolve(root.innerWidth,root.innerHeight),'nsp').title:heading;
+  const title=clamp(referenceHeading*.48,22,68),label=clamp(title*.55,16,38);
   const gap=clamp(title*.4,12,28),maxWidth=clamp(title*12,300,720);
   let columns=Math.max(1,Math.ceil((width+gap)/(maxWidth+gap))||1);
   const cardWidth=(width-gap*(columns-1))/columns;

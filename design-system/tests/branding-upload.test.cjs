@@ -11,7 +11,7 @@ function setup(){
  const window={EduvizeAdminAuth:auth,EduvizeBranding:{apply(v){applied.push(v)}},addEventListener(n,f){handlers[n]=f}};
  const document={currentScript:{src:'https://test.skola.eduvize.cz/eduvize-styly/design-system/branding-admin.js'},createElement:()=>host,querySelector:()=>({querySelector:()=>({after(){}})})};
  class TestURL extends URL{};TestURL.createObjectURL=()=> 'blob:test';TestURL.revokeObjectURL=()=>{};
- vm.runInNewContext(script,{document,window,location:{origin:'https://test.skola.eduvize.cz'},URL:TestURL,fetch:async()=>({ok:true,json:async()=>({logoUrl:'https://example.com/current.png'})})});
+ vm.runInNewContext(script,{document,window,location:new URL('https://test.skola.eduvize.cz/eduvize-styly/ucet.html'),URL:TestURL,URLSearchParams,fetch:async()=>({ok:true,json:async()=>({logoUrl:'https://example.com/current.png'})})});
  return {file,input,form,preview,reset,status,requests,applied,auth,markup,submit:()=>form.onsubmit({preventDefault(){}})};
 }
 async function ready(){await new Promise(resolve=>setImmediate(resolve))}

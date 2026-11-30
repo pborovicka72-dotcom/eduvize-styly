@@ -3,7 +3,8 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const contract=fs.readFileSync('design-system/link-contract.js','utf8');
 const modes=fs.readFileSync('design-system/output-modes.js','utf8');
 assert.ok(modes.startsWith(contract+'\n'),'Generated bundle must match canonical contract');
-const context={URL,URLSearchParams,window:{location:{href:'https://pborovicka72-dotcom.github.io/eduvize-jizdni-rady/index.html',search:'',pathname:'/eduvize-jizdni-rady/index.html'},addEventListener(){},dispatchEvent(){},setInterval(){return 1},clearInterval(){}},document:{readyState:'loading',documentElement:{dataset:{},classList:{add(){}}},currentScript:{src:'https://pborovicka72-dotcom.github.io/eduvize-styly/design-system/output-modes.js'},getElementById(){return null},addEventListener(){},head:{append(){}},createElement(){return {}}}};
+const window={location:new URL('https://pborovicka72-dotcom.github.io/eduvize-jizdni-rady/index.html'),addEventListener(){},dispatchEvent(){},setInterval(){return 1},clearInterval(){},setTimeout(){return 1},clearTimeout(){}};window.parent=window;
+const context={URL,URLSearchParams,location:window.location,window,CustomEvent:class{},performance:{now:()=>0},document:{readyState:'loading',documentElement:{dataset:{},classList:{add(){}},hasAttribute(){return false;}},currentScript:{src:'https://pborovicka72-dotcom.github.io/eduvize-styly/design-system/output-modes.js'},getElementById(){return null},addEventListener(){},head:{append(){}},createElement(){return {}}}};
 vm.runInNewContext(modes,context);vm.runInNewContext(fs.readFileSync('design-system/nsp-geometry.js','utf8'),context);
 const api=context.window.EduvizeLinkContract,layouts=context.window.EduvizeNSPLayouts.layouts;
 const bases=['https://eduvize-weather.onrender.com/display','https://pborovicka72-dotcom.github.io/eduvize-jizdni-rady/index.html','https://eduvize-aktuality.onrender.com/','https://eduvize-jidelnicek.onrender.com/index.html','https://eduvize-dokumenty-api.onrender.com/display','https://pborovicka72-dotcom.github.io/eduvize-kiosek/','https://pborovicka72-dotcom.github.io/eduvize-moudrost-dne/index.html','https://pborovicka72-dotcom.github.io/eduvize-svatky/index.html','https://eduvize-skolni-systemy.onrender.com/index.html','https://eduvize-prubeh-dne.onrender.com/index.html'];
@@ -23,7 +24,7 @@ for(const [orientation,styles] of Object.entries(layouts))for(const [style,rects
 }
 const generated=context.window.EduvizeOutputModes.url(bases[1]+'?stops=Hlubo%C4%8Depy&custom=yes','web');
 assert.equal(generated.searchParams.get('edu-link'),'1');assert.equal(generated.searchParams.get('custom'),'yes');assert.equal(generated.searchParams.get('stops'),'Hlubočepy');
-for(const [query,mode,interaction] of [['','web','interactive'],['viewMode=web-all','web','interactive'],['viewMode=web-pages','web','interactive'],['layout=signage','nsp','display'],['orientation=portrait&style=2&block=2','nsp','display'],['output=kiosk','kiosk','interactive'],['viewMode=kiosk','kiosk','interactive'],['viewMode=nsp&interaction=interactive','nsp','interactive'],['viewMode=web&interaction=display','web','display']]){
+for(const [query,mode,interaction] of [['','web','display'],['viewMode=web-all','web','display'],['viewMode=web-pages','web','display'],['layout=signage','nsp','display'],['orientation=portrait&style=2&block=2','nsp','display'],['output=kiosk','kiosk','interactive'],['viewMode=kiosk','kiosk','interactive'],['viewMode=nsp&interaction=interactive','nsp','interactive'],['viewMode=web&interaction=display','web','display']]){
  const old=bases[1]+'?'+query;
  assert.equal(context.window.EduvizeOutputModes.mode(old),mode,query);
  assert.equal(context.window.EduvizeOutputModes.interaction(old),interaction,query);

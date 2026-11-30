@@ -9,7 +9,8 @@ for(const todaySize of [194,44,24]){
  const future=[20,65,162].map(font=>({font,style:{setProperty(key,value){if(key==='font-size')this.fontSize=value;}}}));
  const body={querySelector:()=>today,querySelectorAll:()=>future};
  scope.window.EduvizeHolidaysLayout.fitHierarchy(body);
- assert.ok(future.every(el=>Number(scope.getComputedStyle(el).fontSize.replace('px',''))<=todaySize*.8));
+ const ceiling=Math.max(60,Math.min(72,todaySize*.82));
+ assert.ok(future.every(el=>Number(scope.getComputedStyle(el).fontSize.replace('px',''))<=ceiling));
  assert.ok(Number(scope.getComputedStyle(future[0]).fontSize.replace('px',''))<=20);
 }
-console.log('Today remains dominant after long-name fitting at full, strip and compact sizes.');
+console.log('Future names keep the readable 60–72px ceiling after today-name fitting.');

@@ -1,6 +1,6 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
 const scheduled=new Map();let id=0,time=0,events=[];const DateMock=class extends Date {static now(){return time}};
-const scope={setInterval:(fn,delay)=>{scheduled.set(++id,{fn,delay});return id},clearInterval:id=>scheduled.delete(id),Date:DateMock,CustomEvent:class{constructor(type,{detail}){this.type=type;this.detail=detail}},dispatchEvent:e=>events.push(e),document:{createElement:()=>({}),head:{append(){}}}};scope.window=scope;scope.parent=scope;
+const scope={setInterval:(fn,delay)=>{scheduled.set(++id,{fn,delay});return id},clearInterval:id=>scheduled.delete(id),Date:DateMock,CustomEvent:class{constructor(type,{detail}){this.type=type;this.detail=detail}},dispatchEvent:e=>events.push(e),location:{origin:'https://test.skola.eduvize.cz'},document:{createElement:()=>({}),head:{append(){}}}};scope.window=scope;scope.parent=scope;
 vm.runInNewContext(fs.readFileSync(new URL('../refresh-clock.js',import.meta.url),'utf8'),scope);
 let refreshes=0,clock=0;const handle=scope.setInterval(()=>refreshes++,300000),clockHandle=scope.setInterval(()=>clock++,1000);
 assert.equal(scope.EduvizeRefreshClock.status().scheduled,true);

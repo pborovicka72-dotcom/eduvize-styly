@@ -1,12 +1,14 @@
 /* Whole-section paging. A heading and its cards always occupy the same screen. */
 (function(root){
  const instances=new WeakMap();
- function mount(host,{items=':scope > *',automatic=false,seconds=8}={}){
-  automatic=!(root.EduvizeOutputModes?.isInteractive?.()??root.EduvizeOutputModes?.mode?.()==='kiosk');
+ function mount(host,{items=':scope > *',automatic,seconds=8}={}){
+  if(typeof automatic!=='boolean')automatic=!(root.EduvizeOutputModes?.isInteractive?.()??root.EduvizeOutputModes?.mode?.()==='kiosk');
   if(!host||instances.has(host))return instances.get(host);
   host.classList.add('edu-kiosk-stage','edu-section-stage');host.dataset.sectionPager='true';
   const nav=document.createElement('nav');nav.className='edu-kiosk-pagination'+(automatic?' edu-auto-pagination':'');nav.setAttribute('aria-label','Stránkování sekcí');
-  const previous=document.createElement('button'),label=document.createElement('span'),next=document.createElement('button');previous.type=next.type='button';previous.textContent='← Předchozí';next.textContent='Další →';label.setAttribute('role','status');if(automatic){previous.hidden=true;next.hidden=true;}nav.append(previous,label,next);host.after(nav);
+  const previous=document.createElement('button'),label=document.createElement('span'),next=document.createElement('button');previous.type=next.type='button';previous.textContent='← Předchozí';next.textContent='Další →';label.setAttribute('role','status');nav.append(previous,label,next);host.after(nav);
+  function syncControls(){const interactive=root.EduvizeOutputModes?.isInteractive?.()===true;previous.hidden=next.hidden=automatic&&!interactive;}
+  syncControls();root.addEventListener('eduvize-preview-presentation-change',syncControls);
   let pages=[],index=0,queued=false,contentRevision=0;const fitted=new WeakMap();
   function fit(section){
    const width=host.clientWidth,height=host.clientHeight;if(!width||!height)return;
@@ -14,11 +16,16 @@
    if(fitted.get(section)===key)return;
    const grid=section.querySelector('.metrics,.hourly-grid,.daily-hourly-grid,.forecast-grid');
    section.style.width=width+'px';section.style.minHeight='0';
-   if(grid)grid.style.minHeight='0';
+   if(grid){
+    grid.style.minHeight='0';
+    // Equal heights are derived from the previous grid width. Measure natural cards
+    // before searching new widths; otherwise resize/paging history becomes a font scale.
+    for(const card of grid.children)card.style.removeProperty('--edu-card-equal-height');
+   }
    const count=grid?.children.length||1,fixed=Number(section.dataset.sectionColumns);const candidates=grid?(Number.isInteger(fixed)&&fixed>0?[Math.min(fixed,count)]:[...new Set([1,2,3,6].filter(n=>n<=count))]):[1];
    let best={scale:0,columns:1};
    section.style.setProperty('display','block','important');section.style.transform='none';
-   function fits(scale,columns){section.style.width=(width/scale)+'px';if(grid)grid.style.setProperty('grid-template-columns','repeat('+columns+',minmax(0,1fr))','important');return section.scrollHeight*scale<=height+1&&section.scrollWidth*scale<=width+1;}
+   function fits(scale,columns){section.style.width=(width/scale)+'px';section.style.setProperty('--edu-section-heading-compensation',String(1/scale));if(grid)grid.style.setProperty('grid-template-columns','repeat('+columns+',minmax(0,1fr))','important');return section.scrollHeight*scale<=height+1&&section.scrollWidth*scale<=width+1;}
    for(const columns of candidates){let low=.025,high=1;if(fits(1,columns))low=1;else for(let step=0;step<10;step++){const mid=(low+high)/2;if(fits(mid,columns))low=mid;else high=mid;}if(low>best.scale+.002)best={scale:low,columns};}
    fits(best.scale,best.columns);if(grid&&root.EduvizeOutputModes?.mode?.()==='nsp'&&document.documentElement.hasAttribute('data-weather-portrait')){const heading=section.querySelector('.section-heading');const reserved=(heading?.getBoundingClientRect().height||0)+parseFloat(getComputedStyle(heading||section).marginBottom||0);grid.style.minHeight=Math.max(0,height/best.scale-reserved-4)+'px';for(let pass=0;pass<3&&section.scrollHeight*best.scale>height+1;pass++){const excess=section.scrollHeight-height/best.scale;grid.style.minHeight=Math.max(0,parseFloat(grid.style.minHeight)-excess-2)+'px';}}section.style.transform='scale('+best.scale+')';section.style.transformOrigin='top left';section.dataset.sectionScale=best.scale.toFixed(3);section.style.removeProperty('display');fitted.set(section,key);
   }

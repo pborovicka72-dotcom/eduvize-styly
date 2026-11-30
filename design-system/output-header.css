@@ -1,4 +1,4 @@
-@import url("kiosk-reading.css?v=20261104-kiosk-consistent-1");
+@import url("kiosk-reading.css?v=71d22a46bba8006dd932");
 /* Shared sizing only: colors, surfaces and corner radii continue to come from the active theme. */
 .edu-output-header{box-sizing:border-box;height:var(--edu-header-height,16vmin);min-height:var(--edu-header-height,16vmin);max-height:var(--edu-header-height,16vmin);flex:0 0 auto;padding:var(--edu-header-padding,1.92vmin) var(--edu-header-inset,2.88vmin);gap:var(--edu-header-gap,1.92vmin);align-items:center;overflow:hidden;position:relative;isolation:isolate;transform:translateZ(0)}
 .edu-output-header .edu-app-icon{--edu-icon-size:var(--edu-header-icon,9.6vmin);width:var(--edu-icon-size);height:var(--edu-icon-size);flex:0 0 var(--edu-icon-size);padding:0}
@@ -47,8 +47,29 @@ html[data-kiosk-app][data-output-mode] :is(.edu-pagination-button,.edu-kiosk-pag
  font-size:clamp(16px,calc(var(--edu-navigation-size)*.34),20px)!important;line-height:1.2!important;
  display:inline-flex;align-items:center;justify-content:center;gap:.4em;touch-action:manipulation;
 }
-html[data-kiosk-app][data-output-mode] :is(.edu-pagination-status,.edu-kiosk-pagination>span){
- font:inherit!important;font-size:clamp(16px,calc(var(--edu-navigation-size)*.34),20px)!important;line-height:1.2!important;
+/* A single counter scale applies to automatic and interactive output in every app. */
+html[data-kiosk-app][data-output-mode] :is(
+ .edu-pagination-status,.edu-kiosk-pagination>span,.sis-ov-pager>span,
+ .calendar-detail-controls [role="status"],.name-profile-count,.page-indicator,
+ #news-page,#page-info,#pageLabel
+),
+html[data-kiosk-app="transport"][data-output-mode] :is(#pagination,#page){
+ font:500 clamp(16px,calc(var(--edu-navigation-size)*.34),20px)/1.2 var(--edu-admin-font,system-ui)!important;
+ color:var(--ev-muted,var(--ev-text,#17304f))!important;
+ font-variant-numeric:tabular-nums!important;white-space:nowrap!important;text-align:center!important;
+}
+/* Only short horizontal NSP strips omit the count; tall segments keep it. */
+@media (max-height:960px) and (min-aspect-ratio:3/2){
+ html[data-output-mode="nsp"] :is(
+  .edu-pagination-status,.edu-kiosk-pagination>span,.sis-ov-pager>span,
+  .calendar-detail-controls [role="status"],.name-profile-count,.page-indicator,
+  #news-page,#page-info,#pageLabel
+ ){display:none!important}
+ html[data-output-mode="nsp"][data-kiosk-app="transport"] :is(#pagination,#page){display:none!important}
+ html[data-output-mode="nsp"]:is([data-edu-interaction="display"],[data-output-interaction="display"]) :is(
+  .edu-auto-pagination,#news-pages,.sis-ov-pager
+ ){display:none!important}
+ html[data-output-mode="nsp"]:is([data-edu-interaction="display"],[data-output-interaction="display"])[data-kiosk-app="transport"] nav[aria-label="Stránkování"]{display:none!important}
 }
 html[data-kiosk-app="kiosk"][data-output-mode] #home{
  box-sizing:border-box!important;display:inline-grid;place-items:center;
@@ -59,4 +80,71 @@ html[data-kiosk-app="kiosk"][data-output-mode] #home{
 html[data-kiosk-app="kiosk"][data-output-mode] #home svg{display:block;width:60%;height:60%}
 html[data-kiosk-app="kiosk"][data-output-mode] #back{
  min-height:var(--edu-navigation-size)!important;font-size:clamp(16px,calc(var(--edu-navigation-size)*.34),20px)!important;
+}
+
+/* One control scale for page and category navigation in every output app. */
+html[data-kiosk-app][data-output-mode] :is(.edu-navigation-button,.edu-pagination-button,.edu-kiosk-pagination:not(.edu-auto-pagination) button,.news-page-controls button,#navigation button){
+ box-sizing:border-box!important;min-height:var(--edu-navigation-size)!important;
+ padding:.2em .8em!important;border:1px solid var(--ev-border)!important;
+ border-radius:var(--ev-control-radius,10px)!important;
+ background:var(--ev-secondary)!important;color:var(--ev-secondary-text)!important;
+ font-family:inherit!important;font-size:clamp(16px,calc(var(--edu-navigation-size)*.34),20px)!important;
+ font-weight:550!important;line-height:1.2!important;
+ display:inline-flex;align-items:center;justify-content:center;gap:.4em;
+ touch-action:manipulation;text-decoration:none;
+}
+html[data-kiosk-app][data-output-mode] :is(.edu-navigation-button,.edu-pagination-button,.edu-kiosk-pagination:not(.edu-auto-pagination) button,.news-page-controls button,#navigation button):disabled{
+ opacity:.4!important;cursor:default!important;
+}
+html[data-kiosk-app][data-output-mode] .edu-navigation-button:is([aria-current="page"],[aria-pressed="true"]){
+ background:var(--ev-primary)!important;color:var(--ev-primary-text)!important;
+}
+html[data-kiosk-app="kiosk"][data-output-mode] #home{
+ width:auto!important;height:auto!important;min-width:var(--edu-navigation-size)!important;
+ min-height:var(--edu-navigation-size)!important;flex:0 0 auto!important;
+ padding:.2em .8em!important;
+}
+html[data-kiosk-app="kiosk"][data-output-mode] #home svg{width:1.2em!important;height:1.2em!important}
+html[data-kiosk-app][data-output-mode] :is(.edu-navigation-button,.edu-pagination-button,.edu-kiosk-pagination button,.news-page-controls button,#navigation button)[hidden],
+html[data-kiosk-app][data-output-mode][data-sis-automatic="true"] .edu-pagination-button,
+html[data-kiosk-app][data-output-mode] [data-sis-automatic="true"] .edu-pagination-button{display:none!important}
+
+/* Every dark kiosk header uses the foreground supplied with its primary theme color. */
+html[data-kiosk-header="dark"].kiosk-output .edu-output-header{
+ color:var(--ev-primary-text)!important;
+}
+html[data-kiosk-header="dark"].kiosk-output .edu-output-header :is(.edu-header-title,.edu-header-meta,.hero-details,.condition-label){
+ color:inherit!important;
+}
+
+/* The NSP segment, rather than each app, owns the outer header frame. */
+html[data-output-mode="nsp"],html[data-output-mode="kiosk"]{--edu-output-frame:24px}
+html[data-output-mode="kiosk"][data-kiosk-embedded="true"]{--edu-output-frame:0px}
+html:is([data-output-mode="nsp"],[data-output-mode="kiosk"]) :is(
+ main:has(> .edu-output-header):not(.wrap),
+ .page:has(.edu-output-header),
+ .web-shell:has(.edu-output-header),
+ #news-stage:has(> .edu-output-header)
+){
+ box-sizing:border-box!important;
+ padding:var(--edu-output-frame)!important;
+}
+html[data-output-mode="kiosk"][data-kiosk-app="kiosk"] body:not(.embedded-subpage) main.wrap{
+ padding:var(--edu-output-frame)!important;
+}
+html:is([data-output-mode="nsp"],[data-output-mode="kiosk"]) .edu-output-header{
+ box-sizing:border-box!important;
+ margin:0!important;
+}
+html:is([data-output-mode="nsp"],[data-output-mode="kiosk"]) .web-shell:has(.edu-output-header) > main{
+ padding:0!important;
+ margin:0!important;
+}
+/* NSP headers use the same card radius across applications. */
+html[data-output-mode="nsp"][data-kiosk-app] .edu-output-header{
+ border-radius:var(--ev-card-radius,20px)!important;
+}
+html[data-output-mode="nsp"][data-kiosk-app] .edu-output-header .edu-header-title{
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
 }

@@ -9,11 +9,72 @@
   // Required geometry must survive missing or cached preview stylesheets.
   host.style.setProperty('overflow','hidden','important');
   for(const [name,value] of Object.entries({position:'absolute',left:'0',top:'0','max-width':'none','max-height':'none','min-width':'0','min-height':'0','transform-origin':'top left',border:'0',display:'block',margin:'0'}))frame.style.setProperty(name,value,'important');
-  let width=3840,height=2160;
-  function fit(){const scale=Math.min(host.clientWidth/width,host.clientHeight/height);if(scale>0)frame.style.setProperty('transform','scale('+scale+')','important');}
-  function setSize(w,h){if(!(Number.isFinite(w)&&Number.isFinite(h)&&w>0&&h>0))throw new Error('Neplatné rozlišení náhledu');width=w;height=h;frame.style.setProperty('width',w+'px','important');frame.style.setProperty('height',h+'px','important');if(options.aspect!==false)host.style.setProperty('aspect-ratio',w+' / '+h,'important');host.dataset.previewResolution=w+' × '+h;frame.setAttribute('data-preview-width',String(w));frame.setAttribute('data-preview-height',String(h));fit();}
-  const observer=new ResizeObserver(fit);observer.observe(host);frame.addEventListener('load',fit);
-  const api={setSize,fit,getSize:()=>({width,height}),destroy(){observer.disconnect();mounted.delete(frame);}};mounted.set(frame,api);setSize(options.width||3840,options.height||2160);return api;
+  let width=3840,height=2160,renderWidth=width,renderHeight=height;
+  function mobilePreview(){return root.matchMedia?.('(max-width: 1100px) and (pointer: coarse)').matches===true;}
+  const guardedDocuments=new WeakSet();
+  function guardDocument(doc){
+   if(!doc||guardedDocuments.has(doc))return;
+   guardedDocuments.add(doc);
+   doc.documentElement.style.setProperty('touch-action','pan-x pan-y');
+   const stopGesture=event=>{if(event.cancelable)event.preventDefault();};
+   const stopMultitouch=event=>{if(event.touches.length>1&&event.cancelable)event.preventDefault();};
+   doc.addEventListener('gesturestart',stopGesture,{passive:false});
+   doc.addEventListener('gesturechange',stopGesture,{passive:false});
+   doc.addEventListener('touchstart',stopMultitouch,{passive:false});
+   doc.addEventListener('touchmove',stopMultitouch,{passive:false});
+   function guardNested(child){
+    if(child.dataset.eduPreviewPinchGuard)return;
+    child.dataset.eduPreviewPinchGuard='1';
+    child.style.setProperty('touch-action','pan-x pan-y');
+    child.addEventListener('load',()=>{try{guardDocument(child.contentDocument)}catch{}});
+    try{guardDocument(child.contentDocument)}catch{}
+   }
+   doc.querySelectorAll('iframe').forEach(guardNested);
+   new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes){
+    if(node.nodeType!==1)continue;
+    if(node.tagName==='IFRAME')guardNested(node);
+    node.querySelectorAll?.('iframe').forEach(guardNested);
+   }}).observe(doc.documentElement,{childList:true,subtree:true});
+  }
+  function guardPreview(){if(!mobilePreview())return;try{guardDocument(frame.contentDocument)}catch{}}
+  function fit(){
+   if(mobilePreview()){
+    // Render the selected output at its aspect ratio, then reduce its paint
+    // surface before scaling the whole iframe into the editor thumbnail.
+    const ratio=Math.min(1,960/Math.max(width,height),Math.sqrt(600000/(width*height)));
+    renderWidth=Math.max(1,Math.round(width*ratio));
+    renderHeight=Math.max(1,Math.round(height*ratio));
+    const scale=Math.min(host.clientWidth/renderWidth,host.clientHeight/renderHeight);
+    frame.style.setProperty('width',renderWidth+'px','important');
+    frame.style.setProperty('height',renderHeight+'px','important');
+    frame.style.removeProperty('zoom');
+    if(scale>0)frame.style.setProperty('transform','scale('+scale+')','important');
+    host.style.setProperty('touch-action','pan-x pan-y');
+    frame.style.setProperty('touch-action','pan-x pan-y','important');
+    guardPreview();
+    return;
+   }
+   host.style.removeProperty('touch-action');
+   frame.style.removeProperty('touch-action');
+   frame.style.removeProperty('zoom');
+   if(renderWidth!==width||renderHeight!==height){
+    renderWidth=width;renderHeight=height;
+    frame.style.setProperty('width',width+'px','important');
+    frame.style.setProperty('height',height+'px','important');
+   }
+   const scale=Math.min(host.clientWidth/renderWidth,host.clientHeight/renderHeight);
+   if(scale>0)frame.style.setProperty('transform','scale('+scale+')','important');
+  }
+  function setSize(w,h){
+   if(!(Number.isFinite(w)&&Number.isFinite(h)&&w>0&&h>0))throw new Error('Neplatné rozlišení náhledu');
+   width=w;height=h;
+   renderWidth=w;renderHeight=h;
+   frame.style.setProperty('width',renderWidth+'px','important');frame.style.setProperty('height',renderHeight+'px','important');
+   if(options.aspect!==false)host.style.setProperty('aspect-ratio',w+' / '+h,'important');
+   host.dataset.previewResolution=w+' × '+h;frame.setAttribute('data-preview-width',String(w));frame.setAttribute('data-preview-height',String(h));fit();
+  }
+  const observer=new ResizeObserver(fit);observer.observe(host);frame.addEventListener('load',fit);frame.addEventListener('load',guardPreview);
+  const api={setSize,fit,getSize:()=>({width,height}),destroy(){observer.disconnect();frame.removeEventListener('load',fit);frame.removeEventListener('load',guardPreview);mounted.delete(frame);}};mounted.set(frame,api);setSize(options.width||3840,options.height||2160);return api;
  }
  root.EduvizePreviewViewport=Object.freeze({mount,unmount:frame=>mounted.get(frame)?.destroy()});
 })(window);
