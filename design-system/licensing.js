@@ -14,10 +14,12 @@
   registrationRequested=true;registrationView(auth.status().connected);
   if($('school-registration').hidden)return;
   $('school-registration').scrollIntoView({block:'start'});
-  $('register-recipient-type').focus({preventScroll:true});
+  $('request-school-query').focus({preventScroll:true});
   if(!registrationStatusLoaded){registrationStatusLoaded=true;request('/api/registration/status').then(data=>{if(!data.emailConfigured)say('register-status','Potvrzovací e-maily čekají na nastavení Microsoft 365. Do té doby nelze dokončit novou registraci.');}).catch(e=>say('register-status',e.message));}
  };
  $('registration-close').onclick=()=>{registrationRequested=false;registrationView(auth.status().connected);registrationButton.focus();};
+ let selectedRequest='';lookup('request-school-query','request-school-results',key=>{selectedRequest=key;});
+ work($('school-registration-request-form'),'request-status',async()=>{if(!selectedRequest)throw Error('Vyberte školu z nabídky rejstříku.');await request('/api/registration/request',{method:'POST',body:JSON.stringify({schoolKey:selectedRequest,email:$('request-email').value.trim()})});say('request-status','Žádost byla předána správci Eduvize. Po schválení obdržíte potvrzovací e-mail.');});
  lookup('register-school-query','register-school-results',key=>{selectedRegister=key;});
  function registerMode(){
   const manual=$('register-recipient-type').value==='organization';
@@ -42,7 +44,7 @@
  });
  const fragment=new URLSearchParams(location.hash.slice(1)),confirmation=fragment.get('edu-confirm'),kind=fragment.get('edu-confirm-kind');
  if(confirmation){
-  const copy={register:['Potvrzení registrace školy','Potvrďte registraci a aktivaci licence školního účtu.','Potvrdit registraci'],'email-login':['Přihlášení do Eduvize','Dokončete přihlášení tlačítkem níže. Použijte prohlížeč, ve kterém jste si odkaz vyžádali.','Potvrdit přihlášení'],'microsoft-link':['Propojení účtu Microsoft','Potvrďte propojení účtu Microsoft se stávajícím školním účtem.','Potvrdit propojení'],'email-change-old':['Potvrzení změny e-mailu','Potvrďte požadavek z původní schránky. Pro dokončení bude potřeba potvrdit také novou adresu.','Potvrdit změnu'],'email-change-new':['Potvrzení přihlašovacího e-mailu','Otevření odkazu samo o sobě adresu nepotvrdí. Ověření dokončete tlačítkem níže.','Potvrdit e-mail']}[kind];
+  const copy={register:['Potvrzení registrace školy','Potvrďte registraci a aktivaci licence školního účtu.','Potvrdit registraci'],'operator-register':['Potvrzení školního účtu','Správce Eduvize pro vás vytvořil školní účet. Potvrďte e-mailovou adresu.','Potvrdit školní účet'],'email-login':['Přihlášení do Eduvize','Dokončete přihlášení tlačítkem níže. Použijte prohlížeč, ve kterém jste si odkaz vyžádali.','Potvrdit přihlášení'],'microsoft-link':['Propojení účtu Microsoft','Potvrďte propojení účtu Microsoft se stávajícím školním účtem.','Potvrdit propojení'],'email-change-old':['Potvrzení změny e-mailu','Potvrďte požadavek z původní schránky. Pro dokončení bude potřeba potvrdit také novou adresu.','Potvrdit změnu'],'email-change-new':['Potvrzení přihlašovacího e-mailu','Otevření odkazu samo o sobě adresu nepotvrdí. Ověření dokončete tlačítkem níže.','Potvrdit e-mail']}[kind];
   const clean=new URL(location.href);clean.hash='account';history.replaceState(null,'',clean.href);
   document.body.dataset.confirmationActive='true';$('license-confirmation').hidden=false;
   $('license-confirm-title').textContent=copy?.[0]||'Neplatný potvrzovací odkaz';
@@ -55,7 +57,7 @@
     $('license-confirm-intro').textContent=result.emailChanged?'Adresa je uložená u vašeho školního účtu. Při dalším přihlášení ji můžete použít pro zaslání přihlašovacího odkazu.':kind==='email-change-old'?'Pro dokončení změny ještě potvrďte odkaz v nové schránce.':'Pro dokončení změny ještě potvrďte odkaz v původní schránce.';
     button.hidden=true;$('license-confirm-continue').hidden=false;root.dispatchEvent(new Event('eduvize-school-account-change'));return;
    }
-   if(result.registered){$('license-confirm-title').textContent='Registrace je dokončená';$('license-confirm-intro').textContent='Školní účet je vytvořený a licence aktivovaná. Nyní se můžete přihlásit.';button.hidden=true;$('license-confirm-continue').hidden=false;}
+   if(result.registered){$('license-confirm-title').textContent='Registrace je dokončená';$('license-confirm-intro').textContent=kind==='operator-register'?'E-mail správce je potvrzený. Nyní se můžete přihlásit.':'Školní účet je vytvořený a licence aktivovaná. Nyní se můžete přihlásit.';button.hidden=true;$('license-confirm-continue').hidden=false;}
    else{
     const ticket=result.microsoftTicket||result.emailTicket;
     if(typeof ticket!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(ticket))throw Error('Přihlášení nevrátilo platné potvrzení. Vyžádejte si nový odkaz.');
@@ -73,8 +75,8 @@
   if(s.schoolId)say('account-license-status','Načítám licenci školy…');
   else say('account-license-status','');
   if(s.schoolId){try{const data=await request('/api/account/license',{},true);if(version!==generation)return;const license=data.license;
-    say('account-license-status',license?(names[license.status]+' · '+(license.expiresAt?'platnost do '+date(license.expiresAt):'bez konce platnosti')):data.legacyAccount?'Tento původní vývojový účet zatím nemá přiřazenou licenci. Doplnění licence řeší správce Eduvize ke stávajícímu účtu školy.':'K tomuto účtu zatím není přiřazená licence. Požádejte správce Eduvize o její přiřazení.');
-    if(license&&['expiring','expired'].includes(license.status))$('account-license').dataset.warning='true';else delete $('account-license').dataset.warning;
+    say('account-license-status',license?(names[license.status]+' · '+(license.expiresAt?'platnost do '+date(license.expiresAt):'bez konce platnosti')+(license.status==='grace'?' · vysílání pokračuje do '+date(license.graceEndsAt)+'. Prodloužení vyřídíte odpovědí na upozornění e-mailem nebo na podpora@eduvize.cz.':license.status==='expired'?' · vysílání je pozastavené. Pro obnovení napište na podpora@eduvize.cz.':'')):data.legacyAccount?'Tento původní vývojový účet zatím nemá přiřazenou licenci. Doplnění licence řeší správce Eduvize ke stávajícímu účtu školy.':'K tomuto účtu zatím není přiřazená licence. Požádejte správce Eduvize o její přiřazení.');
+    if(license&&['expiring','grace','expired'].includes(license.status))$('account-license').dataset.warning='true';else delete $('account-license').dataset.warning;
     if(license&&!$('name')?.value&&root.EduvizeProfileAdapter?.app==='school-identity')root.EduvizeProfileAdapter.apply({schemaVersion:1,data:license.school});
    }catch(e){say('account-license-status',e.message);}}
  }

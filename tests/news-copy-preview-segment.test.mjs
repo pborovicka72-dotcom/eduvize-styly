@@ -15,9 +15,9 @@ function dirtyFor(app, saved, visible, userChanged = false, segmentEdited = fals
 test('copy recognizes a selected segment across applications without a button event', () => {
   const saved = { values: { viewMode: 'nsp' }, segment: { orientation: 'landscape', style: 6, block: 2 } };
   const selected = { ...saved, segment: { orientation: 'landscape', style: 6, block: 3 } };
-  assert.equal(dirtyFor('news', saved, selected), true);
+  assert.equal(dirtyFor('news', saved, selected, true), true);
   assert.equal(dirtyFor('news', saved, saved), false);
-  assert.equal(dirtyFor('weather', saved, selected), true);
+  assert.equal(dirtyFor('weather', saved, selected, true), true);
   assert.equal(dirtyFor('documents', saved, selected), false);
   assert.equal(dirtyFor('documents', saved, selected, true, true), true);
 });

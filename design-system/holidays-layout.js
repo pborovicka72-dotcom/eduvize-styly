@@ -86,9 +86,9 @@ function fitCardText(body,minFont){
  }
  // Compare actual sizes after content fitting, including unusually long today's names.
  function fitHierarchy(body){
-  const today=body.querySelector('#names');
-  if(!today||!today.getBoundingClientRect().height)return;
-  const ceiling=parseFloat(getComputedStyle(today).fontSize)*.8;
+  const today=[body.querySelector('.holiday-feature-title'),body.querySelector('#names')].find(el=>el&&el.getBoundingClientRect().height);
+  if(!today)return;
+  const ceiling=Math.max(60,Math.min(72,parseFloat(getComputedStyle(today).fontSize)*.82));
   body.querySelectorAll('.upcoming-name,.upcoming-event,.upcoming-date').forEach(element=>{
    if(parseFloat(getComputedStyle(element).fontSize)>ceiling)element.style.setProperty('font-size',ceiling+'px','important');
   });

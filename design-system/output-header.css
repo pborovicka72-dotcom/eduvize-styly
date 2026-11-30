@@ -1,4 +1,4 @@
-@import url("kiosk-reading.css?v=20261104-kiosk-consistent-1");
+@import url("kiosk-reading.css?v=71d22a46bba8006dd932");
 /* Shared sizing only: colors, surfaces and corner radii continue to come from the active theme. */
 .edu-output-header{box-sizing:border-box;height:var(--edu-header-height,16vmin);min-height:var(--edu-header-height,16vmin);max-height:var(--edu-header-height,16vmin);flex:0 0 auto;padding:var(--edu-header-padding,1.92vmin) var(--edu-header-inset,2.88vmin);gap:var(--edu-header-gap,1.92vmin);align-items:center;overflow:hidden;position:relative;isolation:isolate;transform:translateZ(0)}
 .edu-output-header .edu-app-icon{--edu-icon-size:var(--edu-header-icon,9.6vmin);width:var(--edu-icon-size);height:var(--edu-icon-size);flex:0 0 var(--edu-icon-size);padding:0}
@@ -40,15 +40,15 @@ html[data-kiosk-app][data-output-mode] .edu-output-header :is(.brand,.edu-header
 html[data-kiosk-app].kiosk-output.edu-menu-app-header .edu-output-header .edu-app-icon{display:none!important}
 
 /* Shared touch target follows the metric-icon scale (nameday, weather details). */
-html[data-kiosk-app][data-output-mode]{--edu-navigation-size:clamp(44px,calc(var(--edu-text-label,24px)*1.1),56px)}
+html[data-kiosk-app][data-output-mode]{--edu-navigation-size:max(44px,calc(var(--edu-text-label,24px)*1.5))}
 html[data-kiosk-app][data-output-mode] :is(.edu-pagination-button,.edu-kiosk-pagination:not(.edu-auto-pagination) button,.news-page-controls button){
  box-sizing:border-box!important;min-height:var(--edu-navigation-size)!important;
  padding:.2em .8em!important;font-family:inherit!important;
- font-size:clamp(16px,calc(var(--edu-navigation-size)*.34),20px)!important;line-height:1.2!important;
+ font-size:max(16px,calc(var(--edu-navigation-size)*.4))!important;line-height:1.2!important;
  display:inline-flex;align-items:center;justify-content:center;gap:.4em;touch-action:manipulation;
 }
 html[data-kiosk-app][data-output-mode] :is(.edu-pagination-status,.edu-kiosk-pagination>span){
- font:inherit!important;font-size:clamp(16px,calc(var(--edu-navigation-size)*.34),20px)!important;line-height:1.2!important;
+ font:inherit!important;font-size:max(16px,calc(var(--edu-navigation-size)*.36))!important;line-height:1.2!important;
 }
 html[data-kiosk-app="kiosk"][data-output-mode] #home{
  box-sizing:border-box!important;display:inline-grid;place-items:center;
@@ -58,5 +58,72 @@ html[data-kiosk-app="kiosk"][data-output-mode] #home{
 }
 html[data-kiosk-app="kiosk"][data-output-mode] #home svg{display:block;width:60%;height:60%}
 html[data-kiosk-app="kiosk"][data-output-mode] #back{
- min-height:var(--edu-navigation-size)!important;font-size:clamp(16px,calc(var(--edu-navigation-size)*.34),20px)!important;
+ min-height:var(--edu-navigation-size)!important;font-size:max(16px,calc(var(--edu-navigation-size)*.4))!important;
+}
+
+/* One control scale for page and category navigation in every output app. */
+html[data-kiosk-app][data-output-mode] :is(.edu-navigation-button,.edu-pagination-button,.edu-kiosk-pagination:not(.edu-auto-pagination) button,.news-page-controls button,#navigation button){
+ box-sizing:border-box!important;min-height:var(--edu-navigation-size)!important;
+ padding:.2em .8em!important;border:1px solid var(--ev-border)!important;
+ border-radius:var(--ev-control-radius,10px)!important;
+ background:var(--ev-secondary)!important;color:var(--ev-secondary-text)!important;
+ font-family:inherit!important;font-size:max(16px,calc(var(--edu-navigation-size)*.4))!important;
+ font-weight:550!important;line-height:1.2!important;
+ display:inline-flex;align-items:center;justify-content:center;gap:.4em;
+ touch-action:manipulation;text-decoration:none;
+}
+html[data-kiosk-app][data-output-mode] :is(.edu-navigation-button,.edu-pagination-button,.edu-kiosk-pagination:not(.edu-auto-pagination) button,.news-page-controls button,#navigation button):disabled{
+ opacity:.4!important;cursor:default!important;
+}
+html[data-kiosk-app][data-output-mode] .edu-navigation-button:is([aria-current="page"],[aria-pressed="true"]){
+ background:var(--ev-primary)!important;color:var(--ev-primary-text)!important;
+}
+html[data-kiosk-app="kiosk"][data-output-mode] #home{
+ width:auto!important;height:auto!important;min-width:var(--edu-navigation-size)!important;
+ min-height:var(--edu-navigation-size)!important;flex:0 0 auto!important;
+ padding:.2em .8em!important;
+}
+html[data-kiosk-app="kiosk"][data-output-mode] #home svg{width:1.2em!important;height:1.2em!important}
+html[data-kiosk-app][data-output-mode] :is(.edu-navigation-button,.edu-pagination-button,.edu-kiosk-pagination button,.news-page-controls button,#navigation button)[hidden],
+html[data-kiosk-app][data-output-mode][data-sis-automatic="true"] .edu-pagination-button,
+html[data-kiosk-app][data-output-mode] [data-sis-automatic="true"] .edu-pagination-button{display:none!important}
+
+/* Every dark kiosk header uses the foreground supplied with its primary theme color. */
+html[data-kiosk-header="dark"].kiosk-output .edu-output-header{
+ color:var(--ev-primary-text)!important;
+}
+html[data-kiosk-header="dark"].kiosk-output .edu-output-header :is(.edu-header-title,.edu-header-meta,.hero-details,.condition-label){
+ color:inherit!important;
+}
+
+/* The NSP segment, rather than each app, owns the outer header frame. */
+html[data-output-mode="nsp"],html[data-output-mode="kiosk"]{--edu-output-frame:24px}
+html[data-output-mode="kiosk"][data-kiosk-embedded="true"]{--edu-output-frame:0px}
+html:is([data-output-mode="nsp"],[data-output-mode="kiosk"]) :is(
+ main:has(> .edu-output-header):not(.wrap),
+ .page:has(.edu-output-header),
+ .web-shell:has(.edu-output-header),
+ #news-stage:has(> .edu-output-header)
+){
+ box-sizing:border-box!important;
+ padding:var(--edu-output-frame)!important;
+}
+html[data-output-mode="kiosk"][data-kiosk-app="kiosk"] body:not(.embedded-subpage) main.wrap{
+ padding:var(--edu-output-frame)!important;
+}
+html:is([data-output-mode="nsp"],[data-output-mode="kiosk"]) .edu-output-header{
+ box-sizing:border-box!important;
+ margin:0!important;
+}
+html:is([data-output-mode="nsp"],[data-output-mode="kiosk"]) .web-shell:has(.edu-output-header) > main{
+ padding:0!important;
+ margin:0!important;
+}
+/* NSP headers use the same card radius across applications. */
+html[data-output-mode="nsp"][data-kiosk-app] .edu-output-header{
+ border-radius:var(--ev-card-radius,20px)!important;
+}
+html[data-output-mode="nsp"][data-kiosk-app] .edu-output-header .edu-header-title{
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
 }

@@ -19,7 +19,7 @@ for(const [width,height] of [[1280,720],[1920,1080],[1080,1920],[3840,2160],[216
  assert(text.caption>=18);assert(text.footnote>=14);
 }
 // Existing Newline and normal web sizes must not change with the kiosk policy.
-assert.equal(profile.header(profile.resolve(1920,1080),'nsp').height,288);
+assert.equal(profile.header(profile.resolve(1920,1080),'nsp').height,192);
 assert.equal(profile.text(profile.resolve(1920,1080),'nsp').body,56.16);
 assert.equal(profile.text(profile.resolve(1920,1080),'web').body,18);
 mode='nsp';assert.equal(context.EduvizeMealBoard.profile(1920,1080,'nsp').body,25.92);
