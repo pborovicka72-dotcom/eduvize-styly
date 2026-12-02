@@ -38,7 +38,19 @@
 
  function documentCatalog(width,height,{heading=64,count=1,folder=true}={}){
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const touch=root.EduvizeOutputModes?.mode?.()==='kiosk';
+  const mode=root.EduvizeOutputModes?.mode?.();
+  // NSP category cards should use the available segment, including the shallow strip.
+  if(mode==='nsp'&&folder){
+   const geometry=resolve(root.innerWidth,root.innerHeight);
+   const title=clamp(heading*1.25,44,82),label=clamp(title*.52,22,44);
+   const gap=clamp(title*.3,16,30),minWidth=clamp(geometry.short*.8,500,900);
+   const columns=Math.max(1,Math.min(count,Math.ceil((width+gap)/(minWidth+gap))));
+   const rows=Math.max(1,Math.min(Math.ceil(count/columns),Math.floor((height+gap)/(Math.max(300,title*5)+gap))||1));
+   const cardWidth=(width-gap*(columns-1))/columns;
+   const cardHeight=Math.min((height-gap*(rows-1))/rows,clamp(cardWidth*1.5,320,1400));
+   return Object.freeze({columns,rows,title,label,gap,pad:clamp(title*.6,24,52),icon:clamp(title*1.6,64,128),cardHeight,gridWidth:width});
+  }
+  const touch=mode==='kiosk';
   const body=touch?kiosk(resolve(root.innerWidth,root.innerHeight)).body:0;
   const title=touch?body:clamp(heading*.48,22,68),label=touch?Math.max(14,body*.7):clamp(title*.55,16,38);
   const gap=clamp(title*.4,12,28),maxWidth=clamp(title*12,300,720);
