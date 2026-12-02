@@ -38,10 +38,10 @@
 
  function documentCatalog(width,height,{heading=64,count=1,folder=true}={}){
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const mode=root.EduvizeOutputModes?.mode?.();
+  const mode=root.document?.documentElement?.dataset?.outputMode||root.EduvizeOutputModes?.mode?.();
   // NSP category cards should use the available segment, including the shallow strip.
   if(mode==='nsp'&&folder){
-   const geometry=resolve(root.innerWidth,root.innerHeight);
+   const geometry=resolve(width,height);
    const title=clamp(heading*1.25,44,82),label=clamp(title*.52,22,44);
    const gap=clamp(title*.3,16,30),minWidth=clamp(geometry.short*.8,500,900);
    const columns=Math.max(1,Math.min(count,Math.ceil((width+gap)/(minWidth+gap))));
