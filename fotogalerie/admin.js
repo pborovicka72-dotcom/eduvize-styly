@@ -46,6 +46,19 @@
    b.onclick=()=>work(async()=>{if(album.settings.whole){album.settings.selection=album.items.filter(i=>!i.mime.startsWith('audio/')).map(i=>i.id);album.settings.whole=false;$('whole').checked=false;}const selected=new Set(album.settings.selection);selected.has(item.id)?selected.delete(item.id):selected.add(item.id);album.settings.selection=[...selected];selectedState();await captureForm();preview();});
   }
   selectedState();
+  // Prepare persisted previews while the editor is idle so scrolling does not wait for each image.
+  const preloadItems=items.filter(item=>item.mime.startsWith('image/'));
+  const preload=()=>{
+   let next=0;
+   const worker=async()=>{
+    while(album===thisAlbum&&next<preloadItems.length){
+     const item=preloadItems[next++];
+     try{await G.mediaUrl(thisAlbum,item,true,true);}catch{}
+    }
+   };
+   void Promise.all(Array.from({length:4},worker));
+  };
+  if('requestIdleCallback' in window)requestIdleCallback(preload,{timeout:1000});else setTimeout(preload,100);
  }
  function previewUrl(){const url=new URL('index.html',location.href);url.searchParams.set('preview','1');url.searchParams.set('ev_inner','1');url.searchParams.set('viewMode',$('viewMode').value);return url.href;}
  function sendPreview(frame){if(!previewMediaVisible||!frame||!album)return;const data=structuredClone(album);data.settings=values({allowPending:true});data.preview=true;const fingerprint=JSON.stringify(data);if(frame===previewFrame&&fingerprint===previewFingerprint)return;previewFrame=frame;previewFingerprint=fingerprint;frame.contentWindow.postMessage({type:'eduvize-gallery-preview',album:data,presentation:pendingPresentation()},location.origin);}
