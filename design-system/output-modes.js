@@ -151,6 +151,11 @@
  if(new URLSearchParams(root.location.search).has('edu-output'))return; // v1 publication owns context and lifecycle.
  'use strict';
  if(root.EduvizeBroadcastLicense||!document.documentElement.dataset.kioskApp||/\/(?:config(?:\.html)?|editor\.html|admin)\/?$/.test(location.pathname))return;
+ // The authenticated editor owns its same-origin iframe preview; it is not a public broadcast.
+ if(location.pathname==='/eduvize-styly/fotogalerie/index.html'||location.pathname==='/eduvize-fotogalerie/index.html'){
+  const q=new URLSearchParams(location.search);
+  try{if(q.get('preview')==='1'&&q.get('ev_inner')==='1'&&root.parent!==root&&root.parent.location.origin===location.origin&&root.parent.document.body.classList.contains('gallery-admin'))return;}catch{}
+ }
  const html=document.documentElement,query=new URL(location.href).searchParams,profile=query.get('edu-profile')||'',appId=html.dataset.kioskApp;
  const licenseQuery=new URLSearchParams({appId});if(profile)licenseQuery.set('profile',profile);if(['school-systems','day-progress'].includes(appId)&&query.get('provider'))licenseQuery.set('provider',query.get('provider'));
  const nativeInterval=root.EduvizeRefreshClock?.nativeInterval||root.setInterval.bind(root),nativeTimeout=root.setTimeout.bind(root);
