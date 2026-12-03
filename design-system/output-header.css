@@ -142,7 +142,7 @@ html[data-kiosk-app="news"][data-output-mode] #news-source{flex:1 1 12em;min-wid
 
 /* A single bottom row: source at left, actions centered, secondary data at right. */
 html[data-kiosk-app][data-output-mode]{--edu-footer-row-height:calc(var(--edu-footer-control-size) + 16px)}
-html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.shell>footer.footer,.gallery-display footer,.edu-document-navigation){
+html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.shell>footer.footer,.gallery-display footer,.edu-document-navigation,#stage .footer){
  box-sizing:border-box!important;min-height:var(--edu-footer-row-height)!important;
  padding:8px 12px!important;background:var(--ev-surface)!important;
  display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
@@ -164,6 +164,9 @@ html[data-kiosk-app="documents"][data-output-mode] .edu-document-navigation{
 html[data-kiosk-app="documents"][data-output-mode] .edu-document-navigation-actions{display:flex;justify-content:center;gap:12px}
 html[data-kiosk-app="documents"][data-output-mode] .edu-document-navigation .controls{justify-content:center!important;padding:0!important;margin:0!important}
 html[data-kiosk-app="gallery"][data-output-mode] .gallery-display footer>.gallery-controls{grid-column:2;justify-self:center}
+html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.footer-caption{grid-column:1;grid-row:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-kiosk-app="transport"][data-output-mode] #stage .footer>nav{grid-column:2;grid-row:1;justify-self:center;margin:0!important}
+html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.state{grid-column:3;grid-row:1;justify-self:end;min-width:0}
 
 /* Toolbars use the same visual scale without changing where apps show or hide them. */
 html[data-kiosk-app][data-output-mode] :is(
