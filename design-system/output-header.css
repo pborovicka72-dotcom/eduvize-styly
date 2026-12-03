@@ -333,3 +333,43 @@ html[data-output-mode="nsp"][data-kiosk-app] .edu-output-header .edu-header-titl
  overflow-wrap:anywhere!important;
 }
 
+/* Transport uses one centered pager row and one metadata row in narrow NSP
+   segments. The editor pager is a sibling of the footer, so its hidden
+   pagination placeholder reserves the same first row. */
+@media (max-width:1100px){
+ html[data-kiosk-app="transport"][data-output-mode] #stage .footer{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  gap:4px 12px!important;
+ }
+ html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.footer-caption{
+  display:block!important;grid-column:1;grid-row:2;justify-self:start;
+  min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ }
+ html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.state{
+  grid-column:2;grid-row:2;justify-self:end;min-width:0;max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ }
+ html[data-kiosk-app="transport"][data-output-mode] #stage .footer>nav{
+  grid-column:1/-1;grid-row:1;justify-self:center!important;
+ }
+ html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.footer>.footer-caption{
+  grid-column:1;grid-row:2;
+ }
+ html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.footer>.state{
+  grid-column:2;grid-row:2;justify-self:end;
+ }
+ html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.footer>#pagination{
+  grid-column:1/-1;grid-row:1;justify-self:center;
+  min-height:var(--edu-footer-control-size);
+ }
+ html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.footer>#updated{display:none!important}
+ html[data-kiosk-app="transport"][data-output-mode] .panel>.edu-kiosk-pagination{
+  align-self:start;margin-top:8px!important;
+ }
+ html[data-kiosk-app="transport"][data-output-mode] #stage .footer:has(>nav[hidden])>.footer-caption,
+ html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination[hidden])>.footer>.footer-caption{grid-row:1}
+ html[data-kiosk-app="transport"][data-output-mode] #stage .footer:has(>nav[hidden])>.state,
+ html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination[hidden])>.footer>.state{grid-row:1}
+ html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination[hidden])>.footer>#pagination{display:none!important}
+}
+
