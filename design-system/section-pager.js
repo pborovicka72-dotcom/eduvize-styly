@@ -17,6 +17,21 @@
   }else host.after(nav);
   function syncControls(){const interactive=root.EduvizeOutputModes?.isInteractive?.()===true;previous.hidden=next.hidden=automatic&&!interactive;}
   syncControls();root.addEventListener('eduvize-preview-presentation-change',syncControls);
+  function controlsUnavailable(){
+   if(previous.hidden||next.hidden)return true;
+   for(const button of [previous,next]){
+    const style=getComputedStyle(button),rect=button.getBoundingClientRect();
+    if(style.display==='none'||style.visibility==='hidden'||rect.width<1||rect.height<1)return true;
+    if(rect.left<0||rect.top<0||rect.right>document.documentElement.clientWidth||rect.bottom>document.documentElement.clientHeight)return true;
+    for(let parent=button.parentElement;parent;parent=parent.parentElement){
+     const clip=getComputedStyle(parent);
+     if(!/(hidden|clip)/.test(clip.overflowX+' '+clip.overflowY))continue;
+     const box=parent.getBoundingClientRect();
+     if(rect.left<box.left||rect.right>box.right||rect.top<box.top||rect.bottom>box.bottom)return true;
+    }
+   }
+   return false;
+  }
   let pages=[],index=0,queued=false,contentRevision=0;const fitted=new WeakMap();
   function fit(section){
    const width=host.clientWidth,height=host.clientHeight;if(!width||!height)return;
@@ -48,7 +63,7 @@
   host.tabIndex=0;host.addEventListener('keydown',event=>{if(event.target.matches('input,textarea,select,button,a,[contenteditable]'))return;if(event.key==='PageDown'||event.key==='PageUp'){event.preventDefault();index+=event.key==='PageDown'?1:-1;show();}});
   new ResizeObserver(schedule).observe(host);new MutationObserver(()=>{contentRevision++;schedule();}).observe(host,{subtree:true,childList:true,characterData:true});
   host.addEventListener('load',schedule,true);root.addEventListener('resize',schedule);root.addEventListener('load',schedule);document.fonts?.ready.then(()=>{contentRevision++;schedule();});document.fonts?.addEventListener('loadingdone',()=>{contentRevision++;schedule();});
-  if(automatic)setInterval(()=>{if(!document.hidden&&pages.length>1){index=(index+1)%pages.length;show();}},Math.max(3,Number(seconds)||8)*1000);
+  setInterval(()=>{if(!document.hidden&&pages.length>1&&(automatic||controlsUnavailable())){index=(index+1)%pages.length;show();}},Math.max(3,Number(seconds)||8)*1000);
   const api=Object.freeze({refresh:schedule});instances.set(host,api);schedule();return api;
  }
  root.EduvizeSectionPager=Object.freeze({mount});
