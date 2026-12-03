@@ -159,6 +159,7 @@ html[data-kiosk-app][data-output-mode] .shell>footer.footer>.edu-footer-meta{
 }
 html[data-kiosk-app="news"][data-output-mode] #news-source{flex:none!important}
 html[data-kiosk-app="menu"][data-output-mode] #menu-source .menu-source-details{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-kiosk-app="menu"][data-output-mode] #menu-source .menu-updated{grid-column:3;justify-self:end;white-space:nowrap}
 html[data-kiosk-app="documents"][data-output-mode] .edu-document-navigation{
  display:flex!important;justify-content:center!important;flex-wrap:wrap;
 }
@@ -202,6 +203,7 @@ html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.state{grid-co
  html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.state{
   grid-column:1;grid-row:3;justify-self:start;justify-content:flex-start;
  }
+ html[data-kiosk-app="menu"][data-output-mode] #menu-source .menu-updated{grid-column:1;grid-row:3;justify-self:end}
 }
 
 /* Toolbars use the same visual scale without changing where apps show or hide them. */
