@@ -13,7 +13,7 @@ function node(tag='div'){
 const section=node(),host=node();host.clientWidth=300;host.clientHeight=200;host.querySelectorAll=()=>[section];
 const window={EduvizeOutputModes:{isInteractive:()=>true},addEventListener(){}};
 const html={dataset:{},hasAttribute:()=>false};
-const context={window,document:{createElement:node,documentElement:html},getComputedStyle:()=>({fontSize:'18px',lineHeight:'24px',getPropertyValue:()=>''}),requestAnimationFrame:fn=>pending.push(fn),ResizeObserver:class{observe(){}},MutationObserver:class{constructor(fn){mutations.push(fn);}observe(){}}};
+const context={window,document:{createElement:node,documentElement:html},getComputedStyle:()=>({fontSize:'18px',lineHeight:'24px',getPropertyValue:()=>''}),requestAnimationFrame:fn=>pending.push(fn),setInterval(){},ResizeObserver:class{observe(){}},MutationObserver:class{constructor(fn){mutations.push(fn);}observe(){}}};
 vm.runInNewContext(fs.readFileSync(new URL('../section-pager.js',import.meta.url),'utf8'),context);
 const api=window.EduvizeSectionPager.mount(host);
 const flush=()=>{while(pending.length)pending.shift()();};flush();assert.equal(resets,1);
