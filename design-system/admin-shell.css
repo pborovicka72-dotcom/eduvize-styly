@@ -102,3 +102,7 @@
 .ev-admin .edu-admin__card :is(.edu-admin__field-grid,.edu-admin__control-row)+:is(button,.edu-admin__button):not(:where(.edu-admin__flow>*,.edu-admin__disclosure-body>*)){margin-block-start:var(--edu-admin-flow-gap)}
 .ev-admin .edu-admin__card h3+:is(form,.edu-admin__field,.edu-admin__control-row):not(:where(.edu-admin__flow>*,.edu-admin__disclosure-body>*)){margin-block-start:var(--edu-admin-flow-gap)}
 
+
+/* Shared compact status text for all app editors. */
+.ev-admin .edu-admin-page [role="status"]:empty{display:none}
+.ev-admin .edu-admin-page p[role="status"]:not(:empty){margin-block:4px 0;font-size:.875rem;line-height:1.35}
