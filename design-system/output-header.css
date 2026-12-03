@@ -142,20 +142,36 @@ html[data-kiosk-app="news"][data-output-mode] #news-source{flex:1 1 12em;min-wid
 
 /* A single bottom row: source at left, actions centered, secondary data at right. */
 html[data-kiosk-app][data-output-mode]{--edu-footer-row-height:calc(var(--edu-footer-control-size) + 16px)}
-html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.shell>footer.footer,.gallery-display footer,.edu-document-navigation,#stage .footer){
+html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.gallery-display footer,.edu-document-navigation,#stage .footer),
+html[data-kiosk-app][data-output-mode] .shell>footer.footer{
  box-sizing:border-box!important;min-height:var(--edu-footer-row-height)!important;
  padding:8px 12px!important;background:var(--ev-surface)!important;
  display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
  align-items:center!important;gap:12px!important;
 }
-html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.shell>footer.footer,.gallery-display footer,.edu-document-navigation,#stage .footer)[hidden]{display:none!important}
-html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.shell>footer.footer) > :first-child{grid-column:1;min-width:0}
-html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.shell>footer.footer) > :is(.edu-pagination,.edu-kiosk-pagination,#news-pages){
+html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.gallery-display footer,.edu-document-navigation,#stage .footer)[hidden],
+html[data-kiosk-app][data-output-mode] .shell>footer.footer[hidden]{display:none!important}
+html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source) > :first-child,
+html[data-kiosk-app][data-output-mode] .shell>footer.footer > :first-child{grid-column:1;min-width:0}
+html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source) > :is(.edu-pagination,.edu-kiosk-pagination,#news-pages),
+html[data-kiosk-app][data-output-mode] .shell>footer.footer > :is(.edu-pagination,.edu-kiosk-pagination){
  grid-column:2;justify-self:center;margin:0!important;padding:0!important;
  background:transparent!important;min-height:0!important;
 }
-html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.shell>footer.footer)>.edu-footer-meta{
+html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source)>.edu-footer-meta,
+html[data-kiosk-app][data-output-mode] .shell>footer.footer>.edu-footer-meta{
  grid-column:3;justify-self:end;display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:0;
+}
+/* Weather provenance and update details are equally legible. The pager keeps
+   its own control size while the other footer text inherits one size. */
+html[data-kiosk-app="weather"][data-output-mode] .shell>footer.footer > :is(span,.edu-footer-meta),
+html[data-kiosk-app="weather"][data-output-mode] .shell>footer.footer > :is(span,.edu-footer-meta) :is(span,a){
+ font-size:inherit!important;line-height:inherit!important;
+}
+/* Low panoramic and header-only weather cells have no footer row. In these
+   cells the shared grid must not restore a hidden footer as an implicit row. */
+html[data-kiosk-app="weather"][data-output-mode="nsp"]:is([data-weather-strip],[data-weather-header-only]) .shell>footer.footer{
+ display:none!important;
 }
 html[data-kiosk-app="news"][data-output-mode] #news-source{flex:none!important}
 html[data-kiosk-app="menu"][data-output-mode] #menu-source .menu-source-details{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -170,36 +186,73 @@ html[data-kiosk-app="gallery"][data-output-mode] .gallery-display footer>.galler
 html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.footer-caption{grid-column:1;grid-row:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html[data-kiosk-app="transport"][data-output-mode] #stage .footer>nav{grid-column:2;grid-row:1;justify-self:center;margin:0!important}
 html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.state{grid-column:3;grid-row:1;justify-self:end;min-width:0}
+/* The transport editor keeps its pager next to the footer in the DOM. Give
+   both the same grid row and reserve the centered control width in the footer. */
+html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination){
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
+}
+html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.head{grid-row:1}
+html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.body{grid-row:2}
+html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.footer{
+ grid-column:1;grid-row:3;display:grid!important;
+ grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+ align-items:center;gap:4px 12px!important;min-height:var(--edu-footer-row-height);
+ padding:8px 12px!important;background:var(--ev-surface)!important;
+ font-size:var(--edu-footer-text-size)!important;line-height:1.3!important;
+}
+html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.footer>.state{
+ grid-column:1;grid-row:1;min-width:0;font-size:inherit!important;
+}
+html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.footer>.footer-caption{
+ grid-column:1;grid-row:2;min-width:0;font-size:inherit!important;
+}
+html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.footer>#pagination{
+ grid-column:2;grid-row:1/3;min-width:calc(2*var(--edu-footer-control-size) + 10ch + 24px);
+ visibility:hidden;
+}
+html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.footer>#updated{
+ grid-column:3;grid-row:1/3;justify-self:end;min-width:0;font-size:inherit!important;
+}
+html[data-kiosk-app="transport"][data-output-mode] .panel>.edu-kiosk-pagination{
+ grid-column:1;grid-row:3;z-index:1;justify-self:center;align-self:center;
+ margin:0!important;padding:0!important;min-height:0!important;background:transparent!important;
+}
 
-/* Keep source, controls and status on one line while they fit. In a narrow
-   segment, move the controls below the metadata rather than squeezing text. */
-@media (max-width:1100px){
- html[data-kiosk-app][data-output-mode] .shell>footer.footer:has(.edu-footer-meta),
- html[data-kiosk-app="transport"][data-output-mode] #stage .footer{
+/* In a narrow segment the controls stay centered in the first row; source
+   and update details share the second row and may wrap within their cells. */
+@media (max-width:1280px){
+ html[data-kiosk-app][data-output-mode] .shell>footer.footer:has(.edu-footer-meta){
   grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
  }
+ html[data-kiosk-app][data-output-mode] .shell>footer.footer:has(.edu-footer-meta)>:first-child{
+  grid-column:1;grid-row:2;align-self:start;
+ }
  html[data-kiosk-app][data-output-mode] .shell>footer.footer:has(.edu-footer-meta)>.edu-footer-meta{
-  grid-column:2;grid-row:1;justify-self:end;flex-wrap:wrap;
+  grid-column:2;grid-row:2;justify-self:end;flex-wrap:wrap;
  }
  html[data-kiosk-app][data-output-mode] .shell>footer.footer:has(.edu-footer-meta)>:is(.edu-pagination,.edu-kiosk-pagination){
-  grid-column:1/-1;grid-row:2;justify-self:center;
+  grid-column:1/-1;grid-row:1;justify-self:center;
+ }
+}
+@media (max-width:1100px){
+ html[data-kiosk-app="transport"][data-output-mode] #stage .footer{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
  }
  html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.state{grid-column:2;grid-row:1}
  html[data-kiosk-app="transport"][data-output-mode] #stage .footer>nav{grid-column:1/-1;grid-row:2}
 }
 @media (max-width:760px){
- html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.shell>footer.footer:has(.edu-footer-meta),#stage .footer){
+ html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,#stage .footer){
   grid-template-columns:minmax(0,1fr)!important;
  }
- html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.shell>footer.footer:has(.edu-footer-meta))>:first-child,
+ html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source)>:first-child,
  html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.footer-caption{
   grid-column:1;grid-row:1;justify-self:start;
  }
- html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.shell>footer.footer:has(.edu-footer-meta))>:is(.edu-pagination,.edu-kiosk-pagination,#news-pages),
+ html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source)>:is(.edu-pagination,.edu-kiosk-pagination,#news-pages),
  html[data-kiosk-app="transport"][data-output-mode] #stage .footer>nav{
   grid-column:1;grid-row:2;justify-self:center;
  }
- html[data-kiosk-app][data-output-mode] .shell>footer.footer:has(.edu-footer-meta)>.edu-footer-meta,
  html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.state{
   grid-column:1;grid-row:3;justify-self:start;justify-content:flex-start;
  }

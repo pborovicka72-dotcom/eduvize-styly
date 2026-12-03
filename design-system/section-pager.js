@@ -7,7 +7,9 @@
   host.classList.add('edu-kiosk-stage','edu-section-stage');host.dataset.sectionPager='true';
   const nav=document.createElement('nav');nav.className='edu-kiosk-pagination'+(automatic?' edu-auto-pagination':'');nav.setAttribute('aria-label','Stránkování sekcí');
   const previous=document.createElement('button'),label=document.createElement('span'),next=document.createElement('button');previous.type=next.type='button';previous.textContent='← Předchozí';next.textContent='Další →';label.setAttribute('role','status');nav.append(previous,label,next);
-  const weatherFooter=document.documentElement.dataset.kioskApp==='weather'?host.closest('main')?.querySelector(':scope > footer.footer'):null;
+  const html=document.documentElement;
+  const weatherFooter=html.dataset.kioskApp==='weather'&&!html.hasAttribute('data-weather-strip')&&!html.hasAttribute('data-weather-header-only')
+   ?host.closest('main')?.querySelector(':scope > footer.footer'):null;
   if(weatherFooter){
    const source=weatherFooter.lastElementChild,details=document.createElement('span');details.className='edu-footer-meta';
    for(const item of [...weatherFooter.children])if(item!==source)details.append(item);
