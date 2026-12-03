@@ -352,11 +352,19 @@ html[data-output-mode="nsp"][data-kiosk-app] .edu-output-header .edu-header-titl
  html[data-kiosk-app="transport"][data-output-mode] #stage .footer>nav{
   grid-column:1/-1;grid-row:1;justify-self:center!important;
  }
+ html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.footer{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ }
  html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.footer>.footer-caption{
-  grid-column:1;grid-row:2;
+  display:block!important;grid-column:1;grid-row:2;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
  }
  html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.footer>.state{
-  grid-column:2;grid-row:2;justify-self:end;
+  grid-column:2;grid-row:2;justify-self:end;max-width:100%;
+  overflow:hidden;white-space:nowrap;
+ }
+ html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.footer>.state>#status{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
  }
  html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.footer>#pagination{
   grid-column:1/-1;grid-row:1;justify-self:center;
