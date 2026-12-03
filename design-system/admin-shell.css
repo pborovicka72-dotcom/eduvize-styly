@@ -102,3 +102,8 @@
 .ev-admin .edu-admin__card :is(.edu-admin__field-grid,.edu-admin__control-row)+:is(button,.edu-admin__button):not(:where(.edu-admin__flow>*,.edu-admin__disclosure-body>*)){margin-block-start:var(--edu-admin-flow-gap)}
 .ev-admin .edu-admin__card h3+:is(form,.edu-admin__field,.edu-admin__control-row):not(:where(.edu-admin__flow>*,.edu-admin__disclosure-body>*)){margin-block-start:var(--edu-admin-flow-gap)}
 
+
+/* Keep the profile selector at the shared control height on narrow screens. */
+@media(max-width:780px){
+ .ev-admin .workflow-app-profile-slot .edu-profile-panel__row select{min-height:max(44px,var(--ev-control-height,44px))}
+}
