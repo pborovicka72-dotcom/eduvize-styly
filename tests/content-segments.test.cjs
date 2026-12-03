@@ -19,5 +19,7 @@ assert.equal(allowed('landscape', 6, 3), false);
 assert.equal(allowed('landscape', 8, 2), false);
 assert.equal(allowed('portrait', 3, 1), false);
 assert.equal(allowed('portrait', 3, 2), true);
+assert.equal(allowed('portrait', 3, 3), true);
+assert.equal(allowed('portrait', 3, 4), true);
 assert.equal(root.EduvizeNSPPicker.contentAllowed(3840, 2160, 'landscape', 99, 1), false);
 console.log('Content segment availability works with the cached geometry API');
