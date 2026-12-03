@@ -102,3 +102,12 @@
 .ev-admin .edu-admin__card :is(.edu-admin__field-grid,.edu-admin__control-row)+:is(button,.edu-admin__button):not(:where(.edu-admin__flow>*,.edu-admin__disclosure-body>*)){margin-block-start:var(--edu-admin-flow-gap)}
 .ev-admin .edu-admin__card h3+:is(form,.edu-admin__field,.edu-admin__control-row):not(:where(.edu-admin__flow>*,.edu-admin__disclosure-body>*)){margin-block-start:var(--edu-admin-flow-gap)}
 
+
+/* Help below a checkbox uses the same compact spacing as other field help. */
+.ev-admin .edu-admin__card .edu-checkbox-group:has(>label+:is(.edu-admin__hint,.config-help,.help)){row-gap:var(--edu-admin-help-gap,6px)}
+.ev-admin .edu-admin__card .edu-checkbox-group>label+:is(p.edu-admin__hint,p.config-help,p.help){margin-block:0}
+
+/* Keep the profile selector at the shared control height on narrow screens. */
+@media(max-width:780px){
+ .ev-admin .workflow-app-profile-slot .edu-profile-panel__row select{min-height:max(44px,var(--ev-control-height,44px))}
+}
