@@ -219,16 +219,16 @@ html[data-kiosk-app="transport"][data-output-mode] .panel>.edu-kiosk-pagination{
 }
 
 /* In a narrow segment the controls stay centered in the first row; source
-   and update details share the second row and may wrap within their cells. */
+   and update details share one compact second row. */
 @media (max-width:1280px){
  html[data-kiosk-app][data-output-mode] .shell>footer.footer:has(.edu-footer-meta){
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-columns:max-content minmax(0,1fr)!important;
  }
  html[data-kiosk-app][data-output-mode] .shell>footer.footer:has(.edu-footer-meta)>:first-child{
   grid-column:1;grid-row:2;align-self:start;
  }
  html[data-kiosk-app][data-output-mode] .shell>footer.footer:has(.edu-footer-meta)>.edu-footer-meta{
-  grid-column:2;grid-row:2;justify-self:end;flex-wrap:wrap;
+  grid-column:2;grid-row:2;justify-self:end;flex-wrap:nowrap;white-space:nowrap;
  }
  html[data-kiosk-app][data-output-mode] .shell>footer.footer:has(.edu-footer-meta)>:is(.edu-pagination,.edu-kiosk-pagination){
   grid-column:1/-1!important;grid-row:1;justify-self:center!important;
@@ -238,17 +238,21 @@ html[data-kiosk-app="transport"][data-output-mode] .panel>.edu-kiosk-pagination{
    footer's available width, including scaled NSP previews. */
 @container edu-footer-shell (max-width:1280px){
  html[data-kiosk-app="weather"][data-output-mode] .shell>footer.footer:has(.edu-footer-meta){
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-columns:max-content minmax(0,1fr)!important;
  }
  html[data-kiosk-app="weather"][data-output-mode] .shell>footer.footer:has(.edu-footer-meta)>:first-child{
   grid-column:1;grid-row:2;align-self:start;
  }
  html[data-kiosk-app="weather"][data-output-mode] .shell>footer.footer:has(.edu-footer-meta)>.edu-footer-meta{
-  grid-column:2;grid-row:2;justify-self:end;
+  grid-column:2;grid-row:2;justify-self:end;flex-wrap:nowrap;white-space:nowrap;
  }
+ html[data-kiosk-app="weather"][data-output-mode] .shell>footer.footer #feels-like-note{display:none!important}
  html[data-kiosk-app="weather"][data-output-mode] .shell>footer.footer:has(.edu-footer-meta)>.edu-kiosk-pagination{
   grid-column:1/-1!important;grid-row:1;justify-self:center!important;
  }
+}
+@container edu-footer-shell (max-width:640px){
+ html[data-kiosk-app="weather"][data-output-mode] .shell>footer.footer>.edu-footer-meta>span:not(#data-frequency){display:none!important}
 }
 @media (max-width:1100px){
  html[data-kiosk-app="transport"][data-output-mode] #stage .footer{
