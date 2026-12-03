@@ -26,6 +26,7 @@ function syncPreviewPresentation(frame,url){
 function contentAllowed(w,h,orientation,style,block){
  style=Number(style);block=Number(block);
  if(!window.EduvizeNSPLayouts?.layouts?.[orientation]?.[style]?.[block-1])return false;
+ if(orientation==='portrait'&&style===3&&[3,4].includes(block))return true;
  if(orientation==='landscape'&&style===6&&block===3)return false;
  if(orientation==='landscape'&&block===1&&[3,6].includes(style))return true;
  const shortSide=Math.min(w,h),longSide=Math.max(w,h);
