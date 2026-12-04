@@ -19,7 +19,7 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync('design-system/output-clie
  await assert.rejects(()=>client.getOutputLink(id),/neplatný odkaz/);
  // Runtime fetches public snapshot and theme, never session/profile storage.
  let timer,listener,rendered=0,cleared=0,revoked=false;
- ctx.document={hidden:false,documentElement:{style:{setProperty(){}}},addEventListener:(e,f)=>listener=f,removeEventListener(){}};
+ ctx.document={hidden:false,documentElement:{style:{setProperty(){}},hasAttribute:()=>false},addEventListener:(e,f)=>listener=f,removeEventListener(){}};
  ctx.setInterval=f=>{timer=f;return 1};ctx.clearInterval=()=>{};
  ctx.EduvizeSegmentProfile={resolve:(w,h)=>({width:w,height:h}),header:()=>({}),text:()=>({})};ctx.innerWidth=1920;ctx.innerHeight=1080;ctx.document.documentElement.dataset={};
  const colors=Object.fromEntries(['background','text','muted','surface','primary','primaryText','secondary','secondaryText','accent','border'].map(k=>[k,'#112233']));
