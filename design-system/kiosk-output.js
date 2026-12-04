@@ -22,9 +22,10 @@
   previous.type=next.type='button';previous.textContent='← Předchozí';next.textContent='Další →';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   nav.append(previous,status,next);if(options.automatic)nav.classList.add('edu-auto-pagination');host.after(nav);
   let pages=[0],index=0,queued=false;
-  function show(){index=Math.max(0,Math.min(index,pages.length-1));host.scrollTop=pages[index];previous.disabled=index===0;next.disabled=index===pages.length-1;status.textContent=(index+1)+' / '+pages.length;nav.hidden=pages.length<2;host.dataset.kioskPages=String(pages.length);}
+  function show(){if(options.suppress?.()){host.scrollTop=0;nav.hidden=true;host.dataset.kioskPages='1';return;}index=Math.max(0,Math.min(index,pages.length-1));host.scrollTop=pages[index];previous.disabled=index===0;next.disabled=index===pages.length-1;status.textContent=(index+1)+' / '+pages.length;nav.hidden=pages.length<2;host.dataset.kioskPages=String(pages.length);}
   function measure(){
    queued=false;if(!host.clientHeight)return;
+   if(options.suppress?.()){pages=[0];index=0;show();return;}
    // Measure with the pager hidden first, so one screen uses all available space.
    nav.hidden=true;
    const overflow=host.scrollHeight>host.clientHeight+2;
@@ -50,7 +51,7 @@
   if(app==='news')mount(document.querySelector('#news'),{items:'.card'});
   if(app==='wisdom')mount(document.querySelector('#display .content'),{items:'.quote,.attribution'});
   if(app==='documents')mount(document.querySelector('#browse'),{items:'.tile'});
-  if(app==='holidays')mount(document.querySelector('.shell'),{items:'.today,.upcoming,.next-day,.panel'});
+  if(app==='holidays')mount(document.querySelector('.shell'),{items:'.today,.upcoming,.next-day,.panel',suppress:()=>document.body.classList.contains('calendar-reading')});
  }
  root.EduvizeKioskOutput=Object.freeze({mount,offsets});
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
