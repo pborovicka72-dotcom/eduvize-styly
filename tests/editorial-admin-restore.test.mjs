@@ -51,7 +51,9 @@ test('restoring an NSP profile keeps its saved segment after a web profile', () 
   const source = readFileSync(new URL('../design-system/editorial-admin.js', import.meta.url), 'utf8');
   runInNewContext(source, sandbox);
   const host = { querySelector() { return { before() {} }; }, contains() { return true; } };
-  window.EduvizeEditorialAdmin.mount({ mode, url: () => 'https://example.test/', key: 'news', host });
+  const allowed = () => true;
+  window.EduvizeEditorialAdmin.mount({ mode, url: () => 'https://example.test/', key: 'news', host, allowed });
+  assert.equal(options.allowed, allowed);
 
   mode.value = 'nsp';
   window.EduvizeSegmentSelection.set({ orientation: 'landscape', style: 6, block: 3 });
