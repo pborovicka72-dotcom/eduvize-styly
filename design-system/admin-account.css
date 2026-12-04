@@ -70,15 +70,13 @@ body[data-confirmation-active="true"] main>:not(.edu-page-header):not(#license-c
 #workflow-school-view #workflow-school-data-sources>.workflow-school-source-row .workflow-school-source-link a,#workflow-school-view #workflow-school-data-sources>.workflow-school-source-row .workflow-school-source-link a:visited{display:inline-flex;align-items:center;max-width:100%;padding:7px 10px;border:1px solid var(--edu-admin-border);border-radius:var(--edu-admin-control-radius);background:var(--edu-admin-surface);color:var(--edu-admin-primary);font-size:13px;font-weight:700;line-height:1.35;text-decoration:none;overflow-wrap:anywhere}
 #workflow-school-view #workflow-school-data-sources>.workflow-school-source-row .workflow-school-source-link a:hover{text-decoration:underline}
 #workflow-school-view #workflow-school-data-sources>.workflow-school-source-row .workflow-school-source-link a:focus-visible{outline:2px solid var(--edu-admin-primary);outline-offset:2px}
-#workflow-school-view .workflow-source-extra{margin-top:16px;padding-top:14px;border-top:1px solid var(--edu-admin-border)}
-#workflow-school-view .workflow-source-extra #cloud-storage{margin:12px 0 0;padding:16px;border:1px solid var(--edu-admin-border);border-radius:var(--edu-admin-card-radius);background:var(--edu-admin-secondary);box-shadow:none}
-#workflow-school-view .workflow-source-extra #cloud-storage h2{display:none}
-#workflow-school-view .workflow-source-extra #cloud-storage :is(.edu-storage-intro,.edu-storage-quota){margin:0 0 8px;line-height:1.45}
-#workflow-school-view .workflow-source-extra #cloud-storage .edu-storage-intro{font-size:14px;color:var(--edu-admin-muted)}
-#workflow-school-view .workflow-source-extra #cloud-storage .edu-storage-quota{font-size:14px;font-weight:600;color:var(--edu-admin-ink)}
+#workflow-school-view .workflow-source-extra{margin-top:20px}
+#workflow-school-view .workflow-source-extra #cloud-storage{margin:0}
+#workflow-school-view .workflow-source-extra #cloud-storage .edu-storage-quota{margin:0 0 8px;line-height:1.45;font-weight:600;color:var(--edu-admin-ink)}
 #workflow-school-view .workflow-source-extra #cloud-storage [role=status][hidden]{display:none}
 #workflow-school-view .workflow-source-extra #cloud-storage .edu-storage-meter{height:12px;margin:12px 0 0;border-radius:999px;background:var(--edu-admin-border);overflow:hidden}
 #workflow-school-view .workflow-source-extra #cloud-storage .edu-storage-meter[hidden]{display:none}
 #workflow-school-view .workflow-source-extra #cloud-storage .edu-storage-meter__fill{display:block;height:100%;min-width:0;border-radius:inherit;background:var(--edu-admin-primary)}
 #workflow-school-view .workflow-source-extra #cloud-storage .edu-admin__actions{margin-top:12px}
+#workflow-school-view .workflow-source-extra #cloud-storage .edu-admin__actions[hidden]{display:none}
 @media(max-width:900px){#workflow-school-view #workflow-school-data-sources{grid-template-columns:minmax(0,1fr)}}
