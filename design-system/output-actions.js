@@ -45,7 +45,7 @@
  }
  function variantMatches(c,draft){
   return canonicalSlot(draft?.presentation)===c.slotId&&interactionOf(draft.presentation)===c.interaction&&
-   (c.appId!=='gallery'||!c.sourceId||draft?.payload?.albumId===c.sourceId)&&
+   (c.appId!=='gallery'||!c.sourceId||(draft?.payload?.outputSourceId||draft?.payload?.albumId)===c.sourceId)&&
    (c.appId!=='weather'||draft?.payload?.weatherStyle===c.sourceId)&&
    (c.appId!=='school-systems'||draft?.payload?.provider+':'+(draft?.payload?.target==='teacher'?'teacher_':'')+draft?.payload?.view===c.sourceId);
  }
@@ -66,6 +66,14 @@
   if(!tab)fail('POPUP_BLOCKED','Nová záložka byla zablokována. Povolte ji pro Eduvize a zkuste otevření znovu.');
   try{tab.opener=null;}catch(error){tab.close();fail('POPUP_UNSAFE','Novou záložku nelze bezpečně otevřít.');}
   return tab;
+ }
+ function kioskStyleOnePreview(url,p,appId){
+  if(p?.mode!=='kiosk'||appId==='kiosk'||appId==='player')return url;
+  const next=new URL(url.href),g=p.geometry;
+  next.searchParams.delete('output');next.searchParams.set('viewMode','nsp');next.searchParams.set('layout','signage');
+  next.searchParams.set('segment_orientation',g.orientation);next.searchParams.set('segment_style','1');next.searchParams.set('segment_block','1');
+  next.searchParams.set('ev_inner','1');next.searchParams.set('kiosk_style_one','1');next.searchParams.set('kiosk_layout',p.kioskLayout);next.searchParams.set('kiosk_header',p.kioskLayout==='menu'?'light':'dark');
+  return next;
  }
  async function openResolved(resolveUrl,presentation=null,validate=()=>{}){
   const tab=reserveOutputTab();
@@ -278,7 +286,7 @@
    const c={...live};requestGuards.set(c,live);
    return lock(scope(c),async()=>{
     current(c);
-    const draft=await call(c,()=>options.draft({savedCommit:null,purpose:'copy'}));
+    let draft=await call(c,()=>options.draft({savedCommit:null,purpose:c.appId==='day-progress'?'lookup':'copy'}));
     if(!variantMatches(c,draft))fail('CONTEXT_CHANGED','Uložený formát nebo varianta výstupu se změnily. Uložte nastavení a zkuste kopírování znovu.');
     const binding=await lookup(c),existing=binding.output;
     if(existing?.state==='revoked')fail('OUTPUT_REVOKED','Tento odkaz byl odvolán. Ověřte používaný výstup.');
@@ -293,6 +301,11 @@
      }
     }
     if(existing&&existing.state!=='published'&&!read(scope(c)).pending)fail('PUBLISH_UNCONFIRMED','Existující výstup není zveřejněný. Uložte nastavení znovu.');
+    // Day's clock proof is short-lived. Only renew it if the saved output must be published.
+    if(c.appId==='day-progress'){
+     draft=await call(c,()=>options.draft({savedCommit:null,purpose:'copy'}));
+     if(!variantMatches(c,draft))fail('CONTEXT_CHANGED','Uložený formát nebo varianta výstupu se změnily. Uložte nastavení a zkuste kopírování znovu.');
+    }
     let result=await generateHeld(c,draft,binding);
     if(result.recoveredPreviousChange)result=await generateHeld(c,draft);
     return publicUrl(result.url,result.id);
@@ -343,7 +356,7 @@
     if(calendarProtected&&previewPresentation.mode==='web'){validate();const tab=reserveOutputTab();try{tab.location.replace(url.href);}catch(error){tab.close();fail('PREVIEW_OPEN_FAILED','Náhled se nepodařilo otevřít v nové záložce.');}return url.href;}
     const g=previewPresentation.geometry,size=previewPresentation.mode==='nsp'?root.EduvizeNSPLayouts.layouts[g.orientation][g.layoutId][g.segmentId-1]:[g.width,g.height];
     if(!Array.isArray(size)||size.length!==2||!size.every(n=>Number.isInteger(n)&&n>0&&n<=8192))fail('PREVIEW_VIEWPORT_REQUIRED','Fyzické rozměry náhledu nyní nejsou dostupné.');
-    const host=new URL('/eduvize-styly/design-system/news-preview.html',origin);host.searchParams.set('native',url.href);host.searchParams.set('width',String(size[0]));host.searchParams.set('height',String(size[1]));host.searchParams.set('profile',c.profileId);host.searchParams.set('app',wisdomNativeHost?'wisdom':holidaysNativeHost?'holidays':'school-calendar');validate();
+    const host=new URL('/eduvize-styly/design-system/news-preview.html',origin);host.searchParams.set('native',kioskStyleOnePreview(url,previewPresentation,c.appId).href);host.searchParams.set('width',String(size[0]));host.searchParams.set('height',String(size[1]));host.searchParams.set('profile',c.profileId);host.searchParams.set('app',wisdomNativeHost?'wisdom':holidaysNativeHost?'holidays':'school-calendar');validate();
     const tab=reserveOutputTab();
     try{tab.location.replace(host.href);}catch(error){tab.close();fail('PREVIEW_OPEN_FAILED','Náhled se nepodařilo otevřít v nové záložce.');}
     return host.href;
@@ -361,33 +374,33 @@
      if(!['/aktuality/','/aktuality/index.html','/eduvize-aktuality/','/eduvize-aktuality/index.html'].includes(url.pathname)||url.searchParams.has('edu-output')||url.hash||url.searchParams.getAll('preview').length!==1||url.searchParams.getAll('edu-profile').length!==1||url.searchParams.get('edu-profile')!==c.profileId)fail('INVALID_PREVIEW','Náhled Aktualit musí použít aktuální školní profil a rozpracovaná data.');
      canonicalSlot(previewPresentation);const g=previewPresentation.geometry,size=previewPresentation.mode==='nsp'?root.EduvizeNSPLayouts.layouts[g.orientation][g.layoutId][g.segmentId-1]:[g.width,g.height];
      if(!Array.isArray(size)||size.length!==2||!size.every(n=>Number.isInteger(n)&&n>0&&n<=8192))fail('PREVIEW_VIEWPORT_REQUIRED','Fyzické rozměry náhledu nyní nejsou dostupné.');
-     const host=new URL('/eduvize-styly/design-system/news-preview.html',origin);host.searchParams.set('native',url.href);host.searchParams.set('width',String(size[0]));host.searchParams.set('height',String(size[1]));host.searchParams.set('profile',c.profileId);return host.href;
+     const host=new URL('/eduvize-styly/design-system/news-preview.html',origin);host.searchParams.set('native',kioskStyleOnePreview(url,previewPresentation,c.appId).href);host.searchParams.set('width',String(size[0]));host.searchParams.set('height',String(size[1]));host.searchParams.set('profile',c.profileId);return host.href;
     }
     if(documentsNativeHost){
      if(url.pathname!=='/display'||url.searchParams.has('edu-output')||url.hash||url.searchParams.getAll('preview').length!==1||url.searchParams.getAll('edu-profile').length!==1||url.searchParams.get('edu-profile')!==c.profileId)fail('INVALID_PREVIEW','Náhled Dokumentů musí použít aktuální školní profil a rozpracovaná data.');
      canonicalSlot(previewPresentation);const g=previewPresentation.geometry,size=previewPresentation.mode==='nsp'?root.EduvizeNSPLayouts.layouts[g.orientation][g.layoutId][g.segmentId-1]:[g.width,g.height];
      if(!Array.isArray(size)||size.length!==2||!size.every(n=>Number.isInteger(n)&&n>0&&n<=8192))fail('PREVIEW_VIEWPORT_REQUIRED','Fyzické rozměry náhledu nyní nejsou dostupné.');
-     const host=new URL('/eduvize-styly/design-system/news-preview.html',origin);host.searchParams.set('native',url.href);host.searchParams.set('width',String(size[0]));host.searchParams.set('height',String(size[1]));host.searchParams.set('profile',c.profileId);host.searchParams.set('app','documents');return host.href;
+     const host=new URL('/eduvize-styly/design-system/news-preview.html',origin);host.searchParams.set('native',kioskStyleOnePreview(url,previewPresentation,c.appId).href);host.searchParams.set('width',String(size[0]));host.searchParams.set('height',String(size[1]));host.searchParams.set('profile',c.profileId);host.searchParams.set('app','documents');return host.href;
     }
     if(galleryNativeHost){
      if(!['/eduvize-styly/fotogalerie/index.html','/eduvize-fotogalerie/index.html'].includes(url.pathname)||url.searchParams.has('edu-output')||url.hash||url.searchParams.getAll('preview').length!==1||url.searchParams.getAll('edu-profile').length!==1||url.searchParams.get('edu-profile')!==c.profileId||url.searchParams.getAll('draft-preview').length!==1||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(url.searchParams.get('draft-preview'))||url.searchParams.getAll('ev_inner').length!==1||url.searchParams.get('ev_inner')!=='1'||url.searchParams.getAll('viewMode').length!==1||url.searchParams.get('viewMode')!==previewPresentation.mode)fail('INVALID_PREVIEW','Náhled Fotogalerie musí použít aktuální školní profil a rozpracované album.');
      canonicalSlot(previewPresentation);const g=previewPresentation.geometry,size=previewPresentation.mode==='nsp'?root.EduvizeNSPLayouts.layouts[g.orientation][g.layoutId][g.segmentId-1]:[g.width,g.height];
      if(!Array.isArray(size)||size.length!==2||!size.every(n=>Number.isInteger(n)&&n>0&&n<=8192))fail('PREVIEW_VIEWPORT_REQUIRED','Fyzické rozměry náhledu nyní nejsou dostupné.');
-     const host=new URL('/eduvize-styly/design-system/news-preview.html',origin);host.searchParams.set('native',url.href);host.searchParams.set('width',String(size[0]));host.searchParams.set('height',String(size[1]));host.searchParams.set('profile',c.profileId);host.searchParams.set('app','gallery');return host.href;
+     const host=new URL('/eduvize-styly/design-system/news-preview.html',origin);host.searchParams.set('native',kioskStyleOnePreview(url,previewPresentation,c.appId).href);host.searchParams.set('width',String(size[0]));host.searchParams.set('height',String(size[1]));host.searchParams.set('profile',c.profileId);host.searchParams.set('app','gallery');return host.href;
     }
     if(weatherNativeHost){
      if(url.pathname!=='/pocasi/display'||url.searchParams.has('edu-output')||url.hash||url.searchParams.getAll('preview').length!==1||url.searchParams.getAll('edu-profile').length!==1||url.searchParams.get('edu-profile')!==c.profileId||url.searchParams.getAll('ev_inner').length!==1||url.searchParams.get('ev_inner')!=='1'||url.searchParams.getAll('viewMode').length!==1||url.searchParams.get('viewMode')!==previewPresentation.mode)fail('INVALID_PREVIEW','Náhled Počasí musí použít aktuální školní profil a rozpracované nastavení.');
      canonicalSlot(previewPresentation);const g=previewPresentation.geometry,size=previewPresentation.mode==='nsp'?root.EduvizeNSPLayouts.layouts[g.orientation][g.layoutId][g.segmentId-1]:[g.width,g.height];
      if(!Array.isArray(size)||size.length!==2||!size.every(n=>Number.isInteger(n)&&n>0&&n<=8192))fail('PREVIEW_VIEWPORT_REQUIRED','Fyzické rozměry náhledu nyní nejsou dostupné.');
-     const host=new URL('/eduvize-styly/design-system/news-preview.html',origin);host.searchParams.set('native',url.href);host.searchParams.set('width',String(size[0]));host.searchParams.set('height',String(size[1]));host.searchParams.set('profile',c.profileId);host.searchParams.set('app','weather');return host.href;
+     const host=new URL('/eduvize-styly/design-system/news-preview.html',origin);host.searchParams.set('native',kioskStyleOnePreview(url,previewPresentation,c.appId).href);host.searchParams.set('width',String(size[0]));host.searchParams.set('height',String(size[1]));host.searchParams.set('profile',c.profileId);host.searchParams.set('app','weather');return host.href;
     }
     if(transportNativeHost){
      if(url.pathname!=='/eduvize-jizdni-rady/index.html'||url.searchParams.has('edu-output')||url.hash||url.searchParams.getAll('preview').length!==1||url.searchParams.getAll('edu-profile').length!==1||url.searchParams.get('edu-profile')!==c.profileId||url.searchParams.getAll('ev_inner').length!==1||url.searchParams.get('ev_inner')!=='1'||url.searchParams.getAll('viewMode').length!==1||url.searchParams.get('viewMode')!==previewPresentation.mode)fail('INVALID_PREVIEW','Náhled jízdních řádů musí použít aktuální profil a rozpracované zastávky.');
      canonicalSlot(previewPresentation);const g=previewPresentation.geometry,size=previewPresentation.mode==='nsp'?root.EduvizeNSPLayouts.layouts[g.orientation][g.layoutId][g.segmentId-1]:[g.width,g.height];
      if(!Array.isArray(size)||size.length!==2||!size.every(n=>Number.isInteger(n)&&n>0&&n<=8192))fail('PREVIEW_VIEWPORT_REQUIRED','Fyzické rozměry náhledu nyní nejsou dostupné.');
-     const host=new URL('/eduvize-styly/design-system/transport-preview.html',origin);host.searchParams.set('native',url.href);host.searchParams.set('width',String(size[0]));host.searchParams.set('height',String(size[1]));host.searchParams.set('profile',c.profileId);return host.href;
+     const host=new URL('/eduvize-styly/design-system/transport-preview.html',origin);host.searchParams.set('native',kioskStyleOnePreview(url,previewPresentation,c.appId).href);host.searchParams.set('width',String(size[0]));host.searchParams.set('height',String(size[1]));host.searchParams.set('profile',c.profileId);return host.href;
     }
-    return url.href;
+    return kioskStyleOnePreview(url,previewPresentation,c.appId).href;
    },menuNativeHost||newsNativeHost||documentsNativeHost||galleryNativeHost||weatherNativeHost||transportNativeHost||wisdomNativeHost||holidaysNativeHost||calendarProtected?null:previewPresentation,validate);
   }
   const savedActions=Object.freeze({...legacy,workflow:'saved-copy-preview',withSavedCommit,ensurePublishedFromSaved,previewDraft});
