@@ -2,7 +2,7 @@
 (function(root){'use strict';
  const roles={background:'--ev-bg',text:'--ev-text',muted:'--ev-muted',surface:'--ev-surface',primary:'--ev-primary',primaryText:'--ev-primary-text',secondary:'--ev-secondary',secondaryText:'--ev-secondary-text',accent:'--ev-accent',border:'--ev-border'};
  function presentation(snapshot){
-  const p=snapshot.presentation,g=p.geometry,profile=root.EduvizeSegmentProfile;
+  const saved=snapshot.presentation,p=root.document.documentElement.hasAttribute('data-edu-display-only')?{...saved,interaction:'display'}:saved,g=p.geometry,profile=root.EduvizeSegmentProfile;
   if(!p||!['web','nsp','kiosk'].includes(p.mode)||!['display','interactive'].includes(p.interaction))throw Error('Invalid presentation');
   let width=root.innerWidth,height=root.innerHeight;
   if(p.mode==='nsp'){
