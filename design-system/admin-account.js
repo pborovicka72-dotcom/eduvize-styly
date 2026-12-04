@@ -12,8 +12,11 @@
  const params=new URL(location.href).searchParams;
  let requested=params.get('returnTo'),manage=params.get('manage')==='1'||params.get('edu-link-pending')==='1'||new URLSearchParams(location.hash.slice(1)).has('edu-confirm');
  try{if(requested)sessionStorage.setItem('eduvize-account-return',requested);else if(params.get('onedrive')==='connected'){requested=sessionStorage.getItem('eduvize-account-return');manage=!!requested;}}catch{}
- let accountMessage='',pendingProgress=new Map();
- function showMessage(){message.textContent=[...pendingProgress.values()].at(-1)||accountMessage;}
+ const pendingLinkNotice='Propojení účtu Microsoft dokončete potvrzovacím odkazem v e-mailu správce školy. Odkaz platí 10 minut.';
+ let pendingLink=params.get('edu-link-pending')==='1';
+ let accountMessage=pendingLink?pendingLinkNotice:'',pendingProgress=new Map();
+ const supportNotice='Propojení Microsoft účtu školy provede její správce po přihlášení do vlastního účtu. V režimu podpory to nelze nastavit.';
+ function showMessage(){const connected=auth.status().connected&&!initializing&&!signingOut;const target=connected?$('account-microsoft-message')||message:message;const text=[...pendingProgress.values()].at(-1)||accountMessage||(connected&&auth.status().support?supportNotice:'');message.textContent=target===message?text:'';if(target!==message)target.textContent=text;}
  function say(text){accountMessage=text;showMessage();}
  function status(){
   const s=auth.status(),connected=s.connected&&!initializing&&!signingOut,unverified=!connected&&!signingOut&&s.expiresAt*1000>Date.now(),checking=initializing||unverified||signingOut;
@@ -25,6 +28,7 @@
   $('account-retry').disabled=busy;
   $('account-login-view').hidden=checking||connected;
   $('account-connected-view').hidden=!connected;
+  showMessage();
   document.querySelectorAll('[data-account-private]').forEach(node=>{node.hidden=!connected||(node.hasAttribute('data-account-school')&&!s.schoolId)||(node.hasAttribute('data-account-operator')&&(!!s.schoolId||!s.scopes.includes('styles')));});
   $('account-connected-title').textContent=s.schoolId?'Můj účet':'Účet správce Eduvize';
   $('account-session').textContent=connected?(s.schoolId?'Přihlášeno do správy školy.':'Přihlášeno jako správce služby.') : '';
@@ -32,7 +36,7 @@
   $('account-login').disabled=busy||initializing;
   $('account-logout').disabled=busy||!connected;
   $('account-drive').hidden=true;
-  if($('account-link-microsoft'))$('account-link-microsoft').hidden=!connected||!s.schoolId||linkSchoolId!==s.schoolId||microsoftLinked!==false;
+  if($('account-link-microsoft'))$('account-link-microsoft').hidden=!connected||!s.schoolId||linkSchoolId!==s.schoolId||microsoftLinked!==false||s.support;
   $('account-microsoft').disabled=busy||!connected||!s.scopes.includes('documents');
   $('account-microsoft').textContent=driveConnected?'Obnovit připojení':'Připojit OneDrive';
   $('account-microsoft').classList.toggle('edu-admin__button--secondary',driveConnected);
@@ -55,9 +59,9 @@
  $('account-check').onclick=()=>work('Ověřuji OneDrive…',async()=>{say(await connection()?'Připojení bylo ověřeno.':'Připojení nyní nelze ověřit. Zkuste to znovu.');});
  $('account-microsoft').onclick=()=>work('Otevírám připojení OneDrive…',async()=>{const r=await auth.fetch(auth.DOCS+'/api/admin/microsoft/start',{method:'POST'},'documents'),data=await r.json();if(!r.ok)throw Error(data.detail||'Připojení nelze otevřít.');const u=new URL(data.url);if(u.origin!==auth.DOCS||u.pathname!=='/auth/microsoft/storage/start')throw Error('Neplatná adresa připojení OneDrive.');location.assign(u.href);});
  $('account-return').onclick=()=>work('Otevírám administraci…',returnToApp);
- root.addEventListener('eduvize-school-account-loaded',event=>{linkSchoolId=event.detail.schoolId;microsoftLinked=event.detail.microsoftLinked;status();});
+ root.addEventListener('eduvize-school-account-loaded',event=>{linkSchoolId=event.detail.schoolId;microsoftLinked=event.detail.microsoftLinked;if(microsoftLinked&&pendingLink){pendingLink=false;say('');const url=new URL(location.href);url.searchParams.delete('edu-link-pending');history.replaceState(null,'',url.href);}status();});
  root.addEventListener('eduvize-admin-auth-change',()=>{status();if(!initializing&&!auth.status().connected){driveConnected=false;say(auth.status().message||'');}});
  root.addEventListener('eduvize-admin-request-progress',event=>{const d=event.detail;if(!d||!Number.isInteger(d.requestId))return;if(d.finished)pendingProgress.delete(d.requestId);else if(d.text)pendingProgress.set(d.requestId,d.text);showMessage();});
  status();
- auth.ready.then(async()=>{initializing=false;status();if(!auth.status().connected){say(auth.status().message||'');return;}if(requested&&!manage&&!needsDrive()){try{await returnToApp();}catch(e){say(e.message);}return;}await connection();if(auth.status().connected)say('');if(requested&&!manage&&auth.status().connected&&(!needsDrive()||driveConnected)){try{await returnToApp();}catch(e){say(e.message);}}}).catch(e=>{initializing=false;status();say(e.message);});
+ auth.ready.then(async()=>{initializing=false;status();if(!auth.status().connected){say(pendingLink?pendingLinkNotice:auth.status().message||'');return;}if(requested&&!manage&&!needsDrive()){try{await returnToApp();}catch(e){say(e.message);}return;}await connection();if(auth.status().connected)say(pendingLink?pendingLinkNotice:'');if(requested&&!manage&&auth.status().connected&&(!needsDrive()||driveConnected)){try{await returnToApp();}catch(e){say(e.message);}}}).catch(e=>{initializing=false;status();say(e.message);});
 })(window);

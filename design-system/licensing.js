@@ -71,7 +71,7 @@
  }
  async function state(){
   const s=auth.status(),version=++generation;registrationView(s.connected);$('account-license').hidden=!s.schoolId;
-  if(new URL(location.href).searchParams.get('edu-link-pending')==='1')say('account-message','Propojení Microsoft účtu potvrďte odkazem v e-mailu správce školy.');
+  if(new URL(location.href).searchParams.get('edu-link-pending')==='1')say(document.getElementById('account-microsoft-message')?'account-microsoft-message':'account-message','Propojení účtu Microsoft dokončete potvrzovacím odkazem v e-mailu správce školy. Odkaz platí 10 minut.');
   if(s.schoolId)say('account-license-status','Načítám licenci školy…');
   else say('account-license-status','');
   if(s.schoolId){try{const data=await request('/api/account/license',{},true);if(version!==generation)return;const license=data.license;
