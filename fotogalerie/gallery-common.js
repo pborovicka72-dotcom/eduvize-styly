@@ -1,6 +1,14 @@
 (function(root){
  const API=location.origin;
- const defaults={displayName:'',websiteUrl:'',captionMode:'manual',captions:{},videoMaxSeconds:0,count:4,seconds:8,crop:10,volume:30,style:'mosaic',transition:'fade',smart:true,header:true,videos:true,videoSound:false,music:'',selection:[],whole:true,sort:'date',viewMode:'nsp',segment:{orientation:'landscape',style:1,block:1}};
+ const defaults={displayName:'',websiteUrl:'',websiteYearUrl:'',websiteAlbumUrl:'',websiteAlbumUrls:[],uploadedAlbumIds:[],captionMode:'manual',captions:{},videoMaxSeconds:0,count:4,seconds:8,crop:10,volume:30,style:'mosaic',transition:'fade',smart:true,header:true,videos:true,videoSound:false,music:'',selection:[],whole:true,sort:'date',viewMode:'nsp',segment:{orientation:'landscape',style:1,block:1}};
+ function segmentAllowed(width,height,orientation,style,block){
+  if(!root.EduvizeNSPLayouts?.layouts?.[orientation]?.[Number(style)]?.[Number(block)-1])return false;
+  if(orientation==='portrait'&&Number(style)===3&&[3,4].includes(Number(block)))return true;
+  if(orientation==='landscape'&&Number(style)===6&&Number(block)===3)return false;
+  if(orientation==='landscape'&&Number(block)===1&&[3,6].includes(Number(style)))return true;
+  const shortSide=Math.min(width,height),longSide=Math.max(width,height);
+  return !(shortSide<=1080&&longSide/shortSide>=1.9);
+ }
  let dbPromise;const urls=new Map(),pending=new Map(),adminMedia=new Map();
  addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=="eduvize-gallery-media-response")return;const task=pending.get(e.data.requestId);if(task){pending.delete(e.data.requestId);clearTimeout(task.timer);e.data.url?task.resolve(e.data.url):task.reject(Error(e.data.error||"Soubor není dostupný."));}});
  function previewMedia(item){return new Promise((resolve,reject)=>{const requestId=crypto.randomUUID(),timer=setTimeout(()=>{pending.delete(requestId);reject(Error("Náhled souboru není dostupný."));},20000);pending.set(requestId,{resolve,reject,timer});parent.postMessage({type:"eduvize-gallery-media-request",requestId,itemId:item.id},location.origin);});}
@@ -18,6 +26,6 @@
  }
  async function demo(){const script=document.createElement('script');script.src='demo.js?v=71d22a46bba8006dd932';await new Promise((resolve,reject)=>{if(root.EduvizeGalleryDemo)return resolve();script.onload=resolve;script.onerror=reject;document.head.append(script);});return root.EduvizeGalleryDemo();}
  function releaseMedia(album,item){const base=(album.profile||'')+':'+album.id+':'+item.id;for(const key of [base,base+':thumb',base+':display']){adminMedia.get(key)?.promise.then(url=>{if(url.startsWith('blob:'))URL.revokeObjectURL(url);}).catch(()=>{});adminMedia.delete(key);}const url=urls.get(item.id);if(url)URL.revokeObjectURL(url);urls.delete(item.id);}
- function caption(album,item,index){const s={...defaults,...album.settings};if(s.captionMode==='off')return '';const manual=String(s.captions?.[item.id]||item.caption||'').trim();return manual||(s.captionMode==='auto'?(String(s.displayName||'').trim()||album.name)+' · '+(index+1):'');}
- root.EduvizeGallery={API,defaults,caption,request,upload,op,mediaUrl,releaseMedia,metadata,safeUrl,takenDate,demo};
+ function caption(album,item,index){const s={...defaults,...album.settings};if(s.captionMode==='off'||s.websiteUrl&&s.captionMode==='manual')return '';if(s.websiteUrl)return item.websiteAlbumName+' · '+(item.websiteAlbumIndex+1);const manual=String(s.captions?.[item.id]||item.caption||'').trim();return manual||(s.captionMode==='auto'?(item.uploadedAlbumName||String(s.displayName||'').trim()||album.name)+' · '+((item.uploadedAlbumIndex??index)+1):'');}
+ root.EduvizeGallery={API,defaults,caption,request,upload,op,mediaUrl,releaseMedia,metadata,safeUrl,takenDate,demo,segmentAllowed};
 })(window);
