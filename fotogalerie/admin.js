@@ -186,7 +186,7 @@
   // Adopt only after the same principal and complete publication have been checked.
   album.outputUpdatePending=false;album.revision=acknowledged.revision;album.cloudSavedSettings=structuredClone(acknowledged.config.settings);album.cloudBaseline=window.EduvizeProfiles.fingerprint(album.cloudSavedSettings);
   departureSavedViews.set(selected,structuredClone(acknowledged.config.settings));departureBaselines.set(selected,window.EduvizeProfiles.fingerprint(departureContent(acknowledged.config.settings)));captureForm();
-  $('save-status').textContent=result.outputUpdated?'Nastavení uloženo a existující výstup aktualizován.':'Nastavení uloženo do Eduvize. Odkaz vytvoříte pomocí Kopírovat odkaz.';
+  $('save-status').textContent=window.EduvizeProfiles.statusMessages.saved(result.outputUpdated);
   if(departureDirty())$('save-status').textContent+=' Ve formuláři jsou další neuložené změny.';$('save-status').dataset.state=departureDirty()?'dirty':'saved';return {...complete,outputUrl:result.output?.url||null};
  }
  try{

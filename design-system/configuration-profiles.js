@@ -173,11 +173,9 @@
     loaded:'Nastavení načteno z Eduvize. Případné změny uložte do Eduvize.',
     dirty:'Máte neuložené změny. Uložte je do Eduvize.',
     saved(outputUpdated){
-      if(outputUpdated===true)return 'Nastavení uloženo do Eduvize a existující veřejný výstup aktualizován.';
-      if(outputUpdated===false)return 'Nastavení uloženo do Eduvize. Odkaz na veřejný výstup můžete vytvořit nebo zkopírovat tlačítkem Kopírovat odkaz.';
-      return 'Nastavení uloženo do Eduvize.';
+      return 'Nastavení uloženo do Eduvize.'+(outputUpdated===true?' Veřejný výstup aktualizován.':'');
     },
-    copied:'Odkaz na veřejný výstup zkopírován.',
+    copied:'Veřejný výstup je připravený. Odkaz zkopírován.',
     preview:'Náhled rozpracovaného nastavení otevřen v nové záložce.'
   });
   function publicationFailureMessage(error){
