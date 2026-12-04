@@ -7,12 +7,11 @@
   return Object.freeze({width,height,short,ratio,kind,scale:short/720});
  }
  function schoolOverviewAllowed(width,height,mode='nsp'){return mode==='kiosk'||mode==='nsp'&&width>=1200&&height>=1000&&width*height>=1900000&&width/height>=.55&&width/height<=2.65;}
- // Size the embedded application from its actual content viewport. Its kiosk
- // viewport is smaller than the full NSP canvas, but uses the same hierarchy.
+ // A touch screen is read nearby. Size by viewport, never by item count or empty space.
  function kiosk(geometry){
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-  const body=clamp(geometry.short*.044,30,78),height=clamp(geometry.short*.12,88,192);
-  return Object.freeze({body,height,gap:clamp(body*.5,12,36),value:body*2.1,display:body*3.2});
+  const body=clamp(geometry.short*.03,24,40),height=clamp(geometry.short*.12,88,160);
+  return Object.freeze({body,height,gap:clamp(body*.6,12,24),value:body*2.4,display:body*4});
  }
  function header(geometry,mode='nsp'){
   if(mode==='kiosk'){const {height}=kiosk(geometry);return Object.freeze({height,icon:height*.6,title:height*.34,meta:height*.18,padding:height*.1,gap:height*.15});}
@@ -42,18 +41,8 @@
 
  function documentCatalog(width,height,{heading=64,count=1,folder=true}={}){
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const mode=root.document?.documentElement?.dataset?.outputMode||root.EduvizeOutputModes?.mode?.();
-  if((mode==='nsp'||mode==='kiosk')&&folder){
-   const geometry=resolve(width,height);
-   const title=clamp(heading*1.25,44,82),label=clamp(title*.52,22,44);
-   const gap=clamp(title*.3,16,36),minWidth=mode==='kiosk'?clamp(geometry.short*.8,360,760):clamp(geometry.short*.8,500,900);
-   const columns=Math.max(1,Math.min(count,Math.ceil((width+gap)/(minWidth+gap))));
-   const rows=Math.max(1,Math.min(Math.ceil(count/columns),Math.floor((height+gap)/(Math.max(300,title*5)+gap))||1));
-   const cardWidth=(width-gap*(columns-1))/columns;
-   const cardHeight=Math.min((height-gap*(rows-1))/rows,clamp(cardWidth*1.5,320,1400));
-   return Object.freeze({columns,rows,title,label,gap,pad:clamp(title*.6,24,52),icon:clamp(title*1.6,64,128),cardHeight,gridWidth:width});
-  }
-  const touch=mode==='kiosk';
+  const touch=root.EduvizeOutputModes?.mode?.()==='kiosk';
+  // Full-viewport Documents tiles share the NSP style1 scale in both orientations.
   const referenceHeading=touch?header(resolve(root.innerWidth,root.innerHeight),'nsp').title:heading;
   const title=clamp(referenceHeading*.48,22,68),label=clamp(title*.55,16,38);
   const gap=clamp(title*.4,12,28),maxWidth=clamp(title*12,300,720);
