@@ -32,7 +32,7 @@
  async function thumbs(){
   for(const observer of observers)observer.disconnect();observers.clear();
   const host=$('thumbs');host.replaceChildren();
-  const items=[...album.items].sort((a,b)=>$('sort').value==='name'?a.name.localeCompare(b.name,'cs'):(a.date||'').localeCompare(b.date||'')),thisAlbum=album;
+  const items=[...album.items].sort((a,b)=>$('sort').value==='name'?a.name.localeCompare(b.name,'cs'):(a.date||'').localeCompare(b.date||'')),thisAlbum=album,preloadItems=[];
   for(const item of items){
    const card=document.createElement('article');card.className='gallery-media-card';
    const b=document.createElement('button');b.type='button';b.className='gallery-thumb';b.dataset.selectItem=item.id;b.dataset.name=item.name;
@@ -42,10 +42,21 @@
    b.append(visual);const title=document.createElement('span');title.textContent=item.name;title.title=item.name;b.append(title);
    const detail=document.createElement('small');detail.textContent=audio?'Hudební podkres':(item.mime.startsWith('video/')?'Video':'Fotografie')+' · '+item.width+' × '+item.height;b.append(detail);
    const remove=document.createElement('button');remove.type='button';remove.className='edu-admin__button edu-admin__button--secondary';remove.textContent='Odstranit';remove.setAttribute('aria-label','Odstranit soubor: '+item.name);remove.onclick=()=>work(()=>deleteItem(item));const caption=document.createElement('label');caption.className='edu-admin__field gallery-caption-field';if(!audio){caption.textContent='Titulek';const input=document.createElement('input');input.type='text';input.dataset.galleryCaptionItemId=item.id;input.maxLength=180;input.value=album.settings.captions?.[item.id]||'';input.placeholder='Vlastní nebo automatický';input.setAttribute('aria-label','Titulek: '+item.name);input.onchange=()=>work(async()=>{const text=input.value.trim().slice(0,180);album.settings.captions={...album.settings.captions};if(text)album.settings.captions[item.id]=text;else delete album.settings.captions[item.id];await captureForm();preview();});caption.append(input);}else caption.setAttribute('aria-hidden','true');card.append(b,caption,remove);host.append(card);
-   if(!audio){const observer=new IntersectionObserver(entries=>{if(!entries.some(e=>e.isIntersecting))return;observer.disconnect();observers.delete(observer);G.mediaUrl(thisAlbum,item,true,true).then(url=>{if(b.isConnected)visual.src=url;}).catch(()=>{detail.textContent+=' · náhled není dostupný';});},{rootMargin:'2400px'});observers.add(observer);observer.observe(b);}
+   if(visual.tagName==='IMG')preloadItems.push({item,visual,detail,button:b});
+   else if(!audio){const observer=new IntersectionObserver(entries=>{if(!entries.some(e=>e.isIntersecting))return;observer.disconnect();observers.delete(observer);G.mediaUrl(thisAlbum,item,true,true).then(url=>{if(b.isConnected)visual.src=url;}).catch(()=>{detail.textContent+=' · náhled není dostupný';});},{rootMargin:'2400px'});observers.add(observer);observer.observe(b);}
    b.onclick=()=>work(async()=>{if(album.settings.whole){album.settings.selection=album.items.filter(i=>!i.mime.startsWith('audio/')).map(i=>i.id);album.settings.whole=false;$('whole').checked=false;}const selected=new Set(album.settings.selection);selected.has(item.id)?selected.delete(item.id):selected.add(item.id);album.settings.selection=[...selected];selectedState();await captureForm();preview();});
   }
   selectedState();
+  // Start loading every image as soon as the album opens; keep decoding bounded.
+  let next=0;
+  const worker=async()=>{
+   while(album===thisAlbum&&next<preloadItems.length){
+    const {item,visual,detail,button}=preloadItems[next++];
+    try{const url=await G.mediaUrl(thisAlbum,item,true,true);if(album===thisAlbum&&button.isConnected)visual.src=url;}
+    catch{if(button.isConnected)detail.textContent+=' · náhled není dostupný';}
+   }
+  };
+  void Promise.all(Array.from({length:4},worker));
  }
  function previewUrl(){const url=new URL('index.html',location.href);url.searchParams.set('preview','1');url.searchParams.set('ev_inner','1');url.searchParams.set('viewMode',$('viewMode').value);return url.href;}
  function sendPreview(frame){if(!previewMediaVisible||!frame||!album)return;const data=structuredClone(album);data.settings=values({allowPending:true});data.preview=true;const fingerprint=JSON.stringify(data);if(frame===previewFrame&&fingerprint===previewFingerprint)return;previewFrame=frame;previewFingerprint=fingerprint;frame.contentWindow.postMessage({type:'eduvize-gallery-preview',album:data,presentation:pendingPresentation()},location.origin);}
