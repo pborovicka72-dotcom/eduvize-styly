@@ -46,6 +46,14 @@ function fitWordColumns(body){
  const grid=body.querySelector('.upcoming-grid');if(!grid||!grid.clientWidth)return;
  grid.style.removeProperty('grid-template-columns');grid.style.removeProperty('grid-template-rows');
  const cards=[...grid.querySelectorAll('.upcoming-day')];if(!cards.length)return;
+ // The panoramic reading panel has one shallow row for its three next days.
+ // Measuring words at their initial display size can otherwise collapse it
+ // to two or three rows before the text fitter has a chance to reduce type.
+ if(body.classList.contains('calendar-reading')&&body.dataset.segmentLayout==='panoramic'&&cards.length<=3){
+  grid.style.setProperty('grid-template-columns','repeat('+cards.length+',minmax(0,1fr))','important');
+  grid.style.setProperty('grid-template-rows','minmax(0,1fr)','important');
+  return;
+ }
  const style=getComputedStyle(grid),gap=parseFloat(style.columnGap)||0;
  const desired=Math.max(1,style.gridTemplateColumns.split(/\s+/).length);
  const ctx=document.createElement('canvas').getContext('2d');let minimum=0;
@@ -86,9 +94,9 @@ function fitCardText(body,minFont){
  }
  // Compare actual sizes after content fitting, including unusually long today's names.
  function fitHierarchy(body){
-  const today=body.querySelector('#names');
-  if(!today||!today.getBoundingClientRect().height)return;
-  const ceiling=parseFloat(getComputedStyle(today).fontSize)*.8;
+  const today=[body.querySelector('.holiday-feature-title'),body.querySelector('#names')].find(el=>el&&el.getBoundingClientRect().height);
+  if(!today)return;
+  const ceiling=Math.max(60,Math.min(72,parseFloat(getComputedStyle(today).fontSize)*.82));
   body.querySelectorAll('.upcoming-name,.upcoming-event,.upcoming-date').forEach(element=>{
    if(parseFloat(getComputedStyle(element).fontSize)>ceiling)element.style.setProperty('font-size',ceiling+'px','important');
   });
