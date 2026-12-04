@@ -1,5 +1,6 @@
 /* Link schema is independent of application releases and cache-busting v. */
 (function(root){
+ const pageTiming=root.EduvizePageTiming||(root.EduvizePageTiming=(()=>{let extra=5,configured=false,loading=null;const used=new Set(),usedHosts=new WeakSet();const set=value=>{if(Number.isInteger(value)&&value>=0&&value<=120){extra=value;configured=true;}};const load=()=>configured?Promise.resolve():loading||(loading=root.fetch('/api/public/v1/outputs/00000000000000000000000000000000/theme',{cache:'no-store',credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(v=>set(v?.firstPageExtraSeconds)).catch(()=>{}));function firstInterval(callback,ms,key){let timeout=0,interval=0,stopped=false;load().then(()=>{if(stopped)return;let first=true;if(key){const hosts=typeof key==='object'?usedHosts:used;if(hosts.has(key))first=false;else hosts.add(key);}timeout=root.setTimeout(()=>{if(stopped)return;callback();if(!stopped)interval=root.setInterval(callback,ms);},ms+(first?extra:0)*1000);});return()=>{stopped=true;root.clearTimeout(timeout);root.clearInterval(interval);};}return Object.freeze({load,set,extra:()=>extra,firstInterval});})());
  if(new URLSearchParams(root.location.search).has('edu-output'))return; // v1 publication owns context and lifecycle.
  'use strict';
  const version=1;
@@ -47,7 +48,13 @@
 (function(root){
  if(new URLSearchParams(root.location.search).has('edu-output'))return; // v1 publication owns context and lifecycle.
  'use strict';
+ const pageTiming=root.EduvizePageTiming;
  const modes=Object.freeze([{id:'web',label:'Běžná stránka'},{id:'nsp',label:'Newline Signage Pro'},{id:'kiosk',label:'Kiosek'}]);
+ const previewParams=new URLSearchParams(root.location.search);
+ if(previewParams.get('preview')==='1'&&previewParams.get('kiosk_style_one')==='1'&&document.documentElement.dataset.kioskApp!=='kiosk'&&document.documentElement.dataset.kioskApp!=='player'){
+  document.documentElement.dataset.kioskStyleOnePreview=previewParams.get('kiosk_layout')==='menu'?'menu':'tiles';
+  const style=document.createElement('style');style.textContent='html[data-kiosk-style-one-preview="menu"] :is(.edu-output-header,.calendar-header,.day-header,.head){background:var(--ev-surface)!important;color:var(--ev-text)!important}html[data-kiosk-style-one-preview="menu"] :is(.edu-output-header,.calendar-header,.day-header,.head) :is(.edu-header-title,.edu-header-meta,h1,p,strong,span){color:inherit!important}';document.head.append(style);
+ }
  const defaultMode='nsp';
  let interactionPicker=null,outputSelect=null,chosen=null,layoutPicker=null,layoutField=null,layoutChosen=null;
  const layoutPreferenceKey='eduvize-output-kiosk-layout:'+root.location.pathname;
@@ -81,7 +88,7 @@
   select.addEventListener('change',syncInteraction);syncInteraction();
  }
  const playbacks=new WeakMap();
- function autoplay(host,advance,seconds=12){playbacks.get(host)?.();if(!host||isInteractive())return()=>{};const interval=setInterval(()=>{if(!host.isConnected){stop();return;}if(!document.hidden)advance();},Math.max(3,Math.min(120,Number(seconds)||12))*1000);function stop(){clearInterval(interval);if(playbacks.get(host)===stop)playbacks.delete(host);}playbacks.set(host,stop);return stop;}
+ function autoplay(host,advance,seconds=12){playbacks.get(host)?.();if(!host||isInteractive())return()=>{};const cancel=pageTiming.firstInterval(()=>{if(!host.isConnected){stop();return;}if(!document.hidden)advance();},Math.max(3,Math.min(120,Number(seconds)||12))*1000,host);function stop(){cancel();if(playbacks.get(host)===stop)playbacks.delete(host);}playbacks.set(host,stop);return stop;}
  function pager(nav,seconds=12){if(mode()==='web'||!nav)return()=>{};return autoplay(nav,()=>{const b=nav.querySelectorAll('button');if(b.length<2||nav.hidden)return;if(!b[b.length-1].disabled)b[b.length-1].click();else{let limit=500;while(!b[0].disabled&&limit--)b[0].click();}},seconds);}
  function initialMode(value=root.location.href){const u=value instanceof URL?value:new URL(value,root.location.href);return ['viewMode','output','layout','segment_style','segment_block'].some(key=>u.searchParams.has(key))?mode(u):defaultMode;}
  const segmentKeys=['segment_orientation','segment_style','segment_block','orientation','style','block','ev_inner'];
@@ -144,7 +151,9 @@
  root.clearInterval=function(handle){const t=timers.get(handle);if(t){if(t.actual)stop(t.actual);timers.delete(handle);emit();}else stop(handle);};
  function configure(value){if(value!==null&&(!Number.isInteger(value)||![0,30,60,120,300,600,900,1800,3600].includes(value)))throw Error('Neplatný interval');if(value===seconds)return;seconds=value;for(const t of timers.values())arm(t);emit();}
  root.EduvizeRefreshClock=Object.freeze({configure,status,nativeInterval:start});
- const script=document.createElement('script');script.src='https://pborovicka72-dotcom.github.io/eduvize-styly/design-system/update-runtime.js?v=20261103-1';script.async=true;document.head.append(script);
+ if(!/\/config(?:\.html)?\/?$/.test(root.location.pathname)){
+  const script=document.createElement('script');script.src='https://pborovicka72-dotcom.github.io/eduvize-styly/design-system/update-runtime.js?v=20261103-1';script.async=true;document.head.append(script);
+ }
 })(window);
 
 /* Every output checks its school entitlement independently of the notice job. */
