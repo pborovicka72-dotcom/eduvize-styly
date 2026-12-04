@@ -389,6 +389,7 @@ html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel:not(
  min-height:0!important;padding:0 var(--transport-pad,10px)!important;
  background:transparent!important;font-size:var(--transport-footer,14px)!important;line-height:1.25!important;
 }
-@media(max-width:900px){
- html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel:not(:has(>.edu-kiosk-pagination))>.footer :is(.footer-caption,.updated){display:none!important}
+html[data-kiosk-app="transport"][data-output-mode] .page{container:transport-frame / inline-size}
+@container transport-frame (max-width:900px){
+ html[data-kiosk-app="transport"][data-output-mode] .page .panel:not(:has(>.edu-kiosk-pagination))>.footer :is(.footer-caption,.updated){display:none!important}
 }
