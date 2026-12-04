@@ -22,7 +22,7 @@
 })(window);
 (function(root){
  if(location.protocol==='https:'&&location.hostname==='pborovicka72-dotcom.github.io'){
-  location.replace('https://skola.eduvize.cz'+location.pathname+location.search+location.hash);
+  location.replace((location.origin+"")+location.pathname+location.search+location.hash);
   return;
  }
  if(root.EduvizeAdminAuth)return;
@@ -81,13 +81,21 @@
   catch(error){if(version!==refreshVersion||stored()?.token!==token)return;message=error.message;if(error.status===401){clear();}else changed();}
  }
  async function loginMicrosoft(remember=false){
-  if(!isAccount)throw Error('Přihlášení Microsoftem otevřete na stránce účtu.');
+  // The account can be shown inside the hub and deliberately borrows the
+  // parent's auth object. Recognize that trusted account frame as this page.
+  let embeddedAccount=false;
+  if(!isAccount&&isHub&&root.top===root){
+   try{const frame=root.document.getElementById('workflow-account-frame'),page=frame?.contentWindow;
+    embeddedAccount=page?.location.origin===CENTRAL&&page.location.pathname==='/eduvize-styly/ucet.html'&&new URLSearchParams(page.location.search).get('edu-embedded')==='1'&&page.EduvizeAdminAuth===root.EduvizeAdminAuth;
+   }catch{}
+  }
+  if(!isAccount&&!embeddedAccount)throw Error('Přihlášení Microsoftem otevřete na stránce účtu.');
   const verifier=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(48)))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));
   const proof=btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
   const pending=JSON.stringify({verifier,createdAt:Date.now()});
   sessionStorage.setItem('eduvize-ms-login-v1',pending);try{localStorage.setItem('eduvize-ms-login-v1',pending);}catch{}
-  const url=new URL(DOCS+'/auth/microsoft/login');url.searchParams.set('proof',proof);url.searchParams.set('remember',remember?'true':'false');location.assign(url.href);
+  const url=new URL(DOCS+'/auth/microsoft/login');url.searchParams.set('proof',proof);url.searchParams.set('remember',remember?'true':'false');root.top.location.assign(url.href);
  }
  async function initialize(){
   try{sessionStorage.removeItem('eduvize-documents-admin-token');}catch{}
@@ -128,7 +136,7 @@
   const profileTheme=scope==='configurations'&&u.origin===CENTRAL&&u.pathname==='/api/design-system/profile-theme'&&(options.method||'GET').toUpperCase()==='POST'&&!u.username&&!u.password;
   const method=(options.method||'GET').toUpperCase();
   const schoolThemes=scope==='configurations'&&u.origin===CENTRAL&&!u.username&&!u.password&&((u.pathname==='/api/design-system/themes'&&['GET','POST'].includes(method))||(/^\/api\/design-system\/themes\/[A-Za-z0-9_-]{1,80}$/.test(u.pathname)&&['PUT','DELETE'].includes(method)));
-  const schoolPreview=scope==='configurations'&&u.origin===CENTRAL&&u.pathname==='/skolni-systemy/api/admin/preview'&&method==='GET'&&!u.username&&!u.password&&[...u.searchParams.keys()].every(k=>['provider','date','target','entity'].includes(k));
+  const schoolPreview=scope==='configurations'&&u.origin===CENTRAL&&u.pathname==='/skolni-systemy/api/admin/preview'&&method==='GET'&&!u.username&&!u.password&&[...u.searchParams.keys()].every(k=>['provider','date','target','entity','cached'].includes(k))&&u.searchParams.getAll('cached').length<=1&&(!u.searchParams.has('cached')||u.searchParams.get('cached')==='1');
   const kioskExternalPolicy=scope==='configurations'&&u.origin===CENTRAL&&u.pathname==='/api/v1/kiosk-external-policy/resolve'&&method==='POST'&&!u.username&&!u.password&&!u.search;
   const schoolOverviewMenu=scope==='configurations'&&u.origin===CENTRAL&&u.pathname==='/skolni-systemy/api/overview-menu'&&method==='GET'&&!u.username&&!u.password&&u.searchParams.has('provider')&&u.searchParams.has('canteen')&&[...u.searchParams.keys()].every(k=>['provider','canteen'].includes(k));
   const allowed=kioskExternalPolicy||schoolPreview||schoolOverviewMenu||schoolThemes||profileTheme||kioskOutput||(scope==='styles'?u.origin===CENTRAL&&u.pathname.startsWith('/api/design-system/'):u.origin===DOCS&&u.pathname.startsWith('/api/admin/'));
