@@ -7,16 +7,20 @@
   return Object.freeze({width,height,short,ratio,kind,scale:short/720});
  }
  function schoolOverviewAllowed(width,height,mode='nsp'){return mode==='kiosk'||mode==='nsp'&&width>=1200&&height>=1000&&width*height>=1900000&&width/height>=.55&&width/height<=2.65;}
- // A touch screen is read nearby. Size by viewport, never by item count or empty space.
+ // Size the embedded application from its actual content viewport. Its kiosk
+ // viewport is smaller than the full NSP canvas, but uses the same hierarchy.
  function kiosk(geometry){
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-  const body=clamp(geometry.short*.03,24,40),height=clamp(geometry.short*.12,88,160);
-  return Object.freeze({body,height,gap:clamp(body*.6,12,24),value:body*2.4,display:body*4});
+  const body=clamp(geometry.short*.044,30,78),height=clamp(geometry.short*.12,88,192);
+  return Object.freeze({body,height,gap:clamp(body*.5,12,36),value:body*2.1,display:body*3.2});
  }
  function header(geometry,mode='nsp'){
   if(mode==='kiosk'){const {height}=kiosk(geometry);return Object.freeze({height,icon:height*.6,title:height*.34,meta:height*.18,padding:height*.1,gap:height*.15});}
-  const height=mode==='web'?96:geometry.short<=720?192:geometry.short<=1200?288:Math.round(geometry.short*.22/32)*32;
-  return Object.freeze({height,icon:height*.64,title:height*.36,meta:height*.18,padding:height*.05,gap:height*.08});
+  // Every NSP segment is a crop of the same 3840 × 2160 canvas. Keep the
+  // physical header scale fixed so adjoining applications align on the panel.
+  if(mode==='web'){const height=96;return Object.freeze({height,icon:height*.64,title:height*.36,meta:height*.18,padding:height*.05,gap:height*.08});}
+  const height=192,icon=height*.6;
+  return Object.freeze({height,icon,title:height*.28,meta:height*.15,padding:height*.05,gap:(height-icon)/2});
  }
  function text(geometry,mode='nsp'){
   if(mode==='kiosk'){const {body,value}=kiosk(geometry);return Object.freeze({body,title:body*1.25,label:body*.85,caption:body*.75,footnote:Math.max(14,body*.6),value});}
@@ -27,7 +31,7 @@
  }
  function holidays(geometry,options={}){
   const g=geometry,s=g.short,strip=g.kind==='panoramic',compact=g.kind==='compact';
-  const requested=Math.max(0,Math.min(6,Math.trunc(Number(options.days)||0)));
+  const requested=6;
   const stripDays=g.ratio<4.5?2:3;
   const upcomingDays=Math.min(requested,compact?0:strip?stripDays:g.width<960&&g.kind==='portrait'?4:6);
   const columns=strip?Math.min(3,upcomingDays):g.kind==='portrait'?2:3;
@@ -38,9 +42,20 @@
 
  function documentCatalog(width,height,{heading=64,count=1,folder=true}={}){
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const touch=root.EduvizeOutputModes?.mode?.()==='kiosk';
-  const body=touch?kiosk(resolve(root.innerWidth,root.innerHeight)).body:0;
-  const title=touch?body:clamp(heading*.48,22,68),label=touch?Math.max(14,body*.7):clamp(title*.55,16,38);
+  const mode=root.document?.documentElement?.dataset?.outputMode||root.EduvizeOutputModes?.mode?.();
+  if((mode==='nsp'||mode==='kiosk')&&folder){
+   const geometry=resolve(width,height);
+   const title=clamp(heading*1.25,44,82),label=clamp(title*.52,22,44);
+   const gap=clamp(title*.3,16,36),minWidth=mode==='kiosk'?clamp(geometry.short*.8,360,760):clamp(geometry.short*.8,500,900);
+   const columns=Math.max(1,Math.min(count,Math.ceil((width+gap)/(minWidth+gap))));
+   const rows=Math.max(1,Math.min(Math.ceil(count/columns),Math.floor((height+gap)/(Math.max(300,title*5)+gap))||1));
+   const cardWidth=(width-gap*(columns-1))/columns;
+   const cardHeight=Math.min((height-gap*(rows-1))/rows,clamp(cardWidth*1.5,320,1400));
+   return Object.freeze({columns,rows,title,label,gap,pad:clamp(title*.6,24,52),icon:clamp(title*1.6,64,128),cardHeight,gridWidth:width});
+  }
+  const touch=mode==='kiosk';
+  const referenceHeading=touch?header(resolve(root.innerWidth,root.innerHeight),'nsp').title:heading;
+  const title=clamp(referenceHeading*.48,22,68),label=clamp(title*.55,16,38);
   const gap=clamp(title*.4,12,28),maxWidth=clamp(title*12,300,720);
   let columns=Math.max(1,Math.ceil((width+gap)/(maxWidth+gap))||1);
   const cardWidth=(width-gap*(columns-1))/columns;
@@ -50,3 +65,82 @@
  }
  root.EduvizeSegmentProfile=Object.freeze({resolve,header,text,kiosk,holidays,documentCatalog,schoolOverviewAllowed});
 })(typeof window==='undefined'?globalThis:window);
+
+/* Text stays application-specific; loading presentation is shared. */
+(function (root) {
+  'use strict';
+  const document = root.document;
+  if (!document || !/^\/eduvize-[^/]+\/(?:index\.html|published\.html)?$/.test(root.location.pathname) &&
+      !/^\/pocasi\/(?:display|static\/published\.html)$/.test(root.location.pathname) &&
+      !/^\/eduvize-styly\/fotogalerie\/(?:index\.html|published\.html)?$/.test(root.location.pathname)) return;
+  const app = root.location.pathname.split('/')[1];
+  const labels = {
+    'eduvize-dokumenty': 'Načítám dokumenty…',
+    'eduvize-fotogalerie': 'Načítám fotogalerii…',
+    'eduvize-kiosek': 'Načítám kiosek…',
+    'eduvize-skolni-kalendar': 'Načítám školní kalendář…',
+    'eduvize-svatky': 'Načítám svátky…',
+    'pocasi': 'Načítám Počasí ČHMÚ…',
+  };
+  const stylesheet = document.createElement('link');
+  stylesheet.rel = 'stylesheet';
+  stylesheet.href = '/eduvize-styly/design-system/output-loading.css?v=20261203-1';
+  document.head.append(stylesheet);
+  const loadingText = /^(?:Načítám|Načítání|Připravuji)(?:\s|…|$)/i;
+  const tracked = new WeakSet();
+  function decorate(node) {
+    if (!(node instanceof Element) || tracked.has(node)) return;
+    tracked.add(node);
+    const update = () => {
+      const current = (node.textContent || '').trim();
+      const active = loadingText.test(current);
+      const gallery = node.classList.contains('gallery-message');
+      const screen = node.parentElement === document.body;
+      const label = gallery ? 'Načítám fotogalerii…' : labels[app];
+      if (active && label && (gallery || screen) &&
+          /(?:webovou galerii školy|publikovan(?:ý|ou|é)|Připravuji náhled|Načítám album)/i.test(current) && current !== label) {
+        node.textContent = label;
+      }
+      node.classList.toggle('edu-output-loading', active);
+      node.classList.toggle('edu-output-loading--screen', active && screen);
+      node.classList.toggle('edu-output-loading--stage', active && gallery);
+      node.classList.toggle('edu-output-loading--inline', active && !screen && !gallery);
+    };
+    update();
+    new MutationObserver(update).observe(node, { childList: true, characterData: true, subtree: true });
+  }
+  function scan(host) {
+    host.querySelectorAll('[role="status"], .gallery-message, .gallery-page-loading, #quote, #names, #holiday, #rows .message').forEach(decorate);
+  }
+  function init() {
+    scan(document);
+    const header = document.querySelector('.edu-output-header');
+    if (header) {
+      const position = () => {
+        const bottom = header.getBoundingClientRect().bottom;
+        if (bottom > 0) document.documentElement.style.setProperty('--edu-loading-top', `${Math.round(bottom)}px`);
+      };
+      position();
+      if (root.ResizeObserver) new ResizeObserver(position).observe(header);
+    }
+    const stage = document.getElementById('stage');
+    if (stage?.classList.contains('gallery-stage')) {
+      new MutationObserver(() => scan(stage)).observe(stage, { childList: true });
+    }
+    const html = document.documentElement;
+    if (html.dataset.sisOutputPending) {
+      const status = document.createElement('p');
+      status.textContent = 'Načítám školní informace…';
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+      document.body.append(status);
+      decorate(status);
+      const sync = () => { status.hidden = !html.dataset.sisOutputPending; };
+      sync();
+      new MutationObserver(sync).observe(html, { attributes: true, attributeFilter: ['data-sis-output-pending'] });
+    }
+    html.dataset.eduLoadingReady = '1';
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
+})(typeof window === 'undefined' ? globalThis : window);
