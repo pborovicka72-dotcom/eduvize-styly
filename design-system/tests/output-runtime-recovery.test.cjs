@@ -5,9 +5,9 @@ async function run(source=fs.readFileSync('design-system/output-runtime.js','utf
  async function setup({throwOnClear=false}={}){
   let failure=null,now=0,clientSignal;const calls=[],signals=[],clears=[],errors=[],intervals=new Set();
   const snapshot={schemaVersion:1,id,appId:'day-progress',publishedRevision:1,presentation:{mode:'web',geometry:null,interaction:'display'},theme:{mode:'profile-active',url:'/api/public/v1/outputs/'+id+'/theme',refreshSeconds:60}};
-  const env={location:{origin},URL,AbortController,Date:{now:()=>now},innerWidth:1920,innerHeight:1080,setTimeout,clearTimeout,
+  const env={location:{origin,href:origin+'/published.html?edu-output='+id},URL,URLSearchParams,AbortController,Date:{now:()=>now},innerWidth:1920,innerHeight:1080,setTimeout,clearTimeout,MutationObserver:class{observe(){}disconnect(){}},addEventListener(){},removeEventListener(){},requestAnimationFrame:f=>{f();return 1},cancelAnimationFrame(){},
    setInterval:fn=>(intervals.add(fn),fn),clearInterval:fn=>intervals.delete(fn),
-   document:{hidden:false,documentElement:{dataset:{},style:{setProperty(){}}},addEventListener(){},removeEventListener(){}},
+   document:{hidden:false,body:{},documentElement:{dataset:{},style:{setProperty(){}},hasAttribute(){return false},classList:{add(){},remove(){},toggle(){}}},addEventListener(){},removeEventListener(){}},
    EduvizeSegmentProfile:{resolve:()=>({}),header:()=>({}),text:()=>({})},
    EduvizeOutputClient:{create:({signal})=>(clientSignal=signal,{
     getPublicOutput:async()=>{calls.push('snapshot');if(failure?.phase==='snapshot')throw failure.error;return snapshot;},
@@ -18,17 +18,16 @@ async function run(source=fs.readFileSync('design-system/output-runtime.js','utf
   await new Promise(resolve=>setImmediate(resolve));
   return {runtime,signals,clears,errors,intervals,clientSignal,calls,fail:(phase,error=Error('Temporary outage'))=>failure={phase,error},recover:()=>failure=null,advance:ms=>now+=ms};
  }
- // Actual app cancellation: old signal ends, same-revision success must start a fresh generation.
+ // A short outage keeps a previously verified publication visible.
  for(const phase of ['snapshot','theme']){
   const s=await setup();assert.equal(s.signals.length,1);
   await s.runtime.refresh();assert.equal(s.signals.length,1,'healthy unchanged revision must not rerender');
-  s.fail(phase);await s.runtime.refresh();assert.ok(s.signals[0].aborted);assert.equal(s.clears.length,0,'retain short-lived static content');
-  s.recover();await s.runtime.refresh();assert.equal(s.signals.length,2,'same revision must restart an aborted renderer');
-  assert.notEqual(s.signals[0],s.signals[1]);assert.equal(s.signals[1].aborted,false);
-  await s.runtime.refresh();assert.equal(s.signals.length,2,'do not accumulate duplicate pollers');
-  s.runtime.stop();assert.ok(s.signals[1].aborted);assert.equal(s.intervals.size,0);
+  s.fail(phase);await s.runtime.refresh();assert.equal(s.signals[0].aborted,false);assert.equal(s.clears.length,0,'retain short-lived verified content');assert.equal(s.errors.length,1);
+  s.recover();await s.runtime.refresh();assert.equal(s.signals.length,1,'same revision retains the verified renderer');
+  await s.runtime.refresh();assert.equal(s.signals.length,1,'do not accumulate duplicate pollers');
+  s.runtime.stop();assert.ok(s.signals[0].aborted);assert.equal(s.intervals.size,0);
  }
- const aged=await setup();aged.advance(300001);aged.fail('theme');await aged.runtime.refresh();assert.equal(aged.clears.length,1);
+ const aged=await setup();aged.advance(300001);aged.fail('snapshot');await aged.runtime.refresh();assert.equal(aged.clears.length,1);assert.ok(aged.signals[0].aborted);
  aged.recover();await aged.runtime.refresh();assert.equal(aged.signals.length,2);aged.runtime.stop();
  for(const status of [401,403,404,410]){
   const s=await setup();s.fail('snapshot',Object.assign(Error('Denied'),{status}));await s.runtime.refresh();
@@ -39,7 +38,7 @@ async function run(source=fs.readFileSync('design-system/output-runtime.js','utf
  await assert.rejects(throwing.runtime.refresh(),/clear failed/);assert.ok(throwing.clientSignal.aborted);assert.ok(throwing.signals[0].aborted);assert.equal(throwing.intervals.size,0);
  const callsAfterDenial=throwing.calls.length;throwing.recover();await throwing.runtime.refresh();assert.equal(throwing.calls.length,callsAfterDenial,'throwing clear must not leave future polling active');
  const stopped=await setup();stopped.fail('snapshot');await stopped.runtime.refresh();stopped.runtime.stop();stopped.recover();await stopped.runtime.refresh();assert.equal(stopped.signals.length,1);
- return 'Runtime recovery: snapshot/theme outage, same revision restart, no duplicate generation, stale clear, terminal denial and stop passed';
+ return 'Runtime recovery: short outages retain verified content, prolonged outage clears, terminal denial stops playback';
 }
 module.exports=run;
 if(require.main===module)run().then(message=>console.log(message)).catch(error=>{console.error(error);process.exitCode=1;});
