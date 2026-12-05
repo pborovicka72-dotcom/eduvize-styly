@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="./design-system/admin-tokens.css?v=71d22a46bba8006dd932">
 <link rel="stylesheet" href="./design-system/admin-components.css?v=71d22a46bba8006dd932">
 <link rel="stylesheet" href="./design-system/admin-shell.css?v=20261124-unified-r2">
-<link rel="stylesheet" href="./design-system/admin-account.css?v=71d22a46bba8006dd932">
+<link rel="stylesheet" href="./design-system/admin-account.css?v=20261204-sources-storage-r2">
 <link rel="stylesheet" href="./design-system/licensing.css?v=20261125-school-card-r4">
 <link rel="stylesheet" href="./design-system/app-icons.css?v=71d22a46bba8006dd932">
 <link rel="icon" type="image/svg+xml" href="/eduvize-styly/design-system/assets/eduvize-favicon.svg?v=20261031-unified-1">
@@ -31,7 +31,7 @@
  }catch(_){}
 })();
 </script>
-<script src="./design-system/cloud-storage.js?v=20261124-school-quota-r2"></script>
+<script src="./design-system/cloud-storage.js?v=20261204-sources-storage-r2"></script>
 <script src="./design-system/admin-auth.js?v=20261204-microsoft-embed-r1"></script>
 <script defer src="./design-system/active-theme.js?v=20261125-reload-state-r1"></script>
 <script defer src="./design-system/admin-header.js?v=71d22a46bba8006dd932"></script>
@@ -334,7 +334,7 @@ html[data-edu-account-embedded="1"] #workflow-account-view #account-history{grid
   observer.disconnect();
  });
  observer.observe(document.body,{childList:true,subtree:true,characterData:true});
-})();</script><script src="./design-system/configuration-profiles.js?v=20261202-school-card-warm-r1"></script><script src="./design-system/admin-account.js?v=20261204-microsoft-link-status-r1"></script><script src="./experimental/school-calendar/school-card.js?v=20261123-school-prototype-r4"></script><script src="./design-system/licensing-client.js?v=20261125-school-card-r4"></script><script src="./design-system/licensing.js?v=20261204-microsoft-link-status-r1"></script><script src="./design-system/school-account.js?v=71d22a46bba8006dd932"></script><script src="./design-system/operator-profile.js?v=71d22a46bba8006dd932"></script><script src="./design-system/android-devices.js?v=20261203-android-management-r2"></script><script src="./design-system/device-output-picker.js?v=20261124-screen-list-r2"></script><script src="./design-system/device-qr-scan.js?v=20261124-screen-list-r2"></script><script>(function(){function render(){const hash=decodeURIComponent(location.hash.slice(1));const connected=!!window.EduvizeAdminAuth?.status().connected;const school=connected&&['school','school-card','configurations','school-screens','school-style','school-sources','school-users'].includes(hash);const tab=['school-card','configurations','school-screens','school-style','school-sources','school-users'].includes(hash)?hash:'school-card';document.getElementById('workflow-school-view').hidden=!school;document.getElementById('workflow-account-view').hidden=school;document.querySelectorAll('[data-panel]').forEach(e=>e.hidden=e.dataset.panel!==tab);document.querySelectorAll('[data-school-tab]').forEach(e=>{if(e.dataset.schoolTab===tab&&school)e.setAttribute('aria-current','page');else e.removeAttribute('aria-current')});document.querySelectorAll('[data-local-view]').forEach(e=>{if(e.dataset.localView==='school'){e.setAttribute('aria-disabled',String(!connected));e.tabIndex=connected?0:-1}if(e.dataset.localView===(school?'school':'account'))e.setAttribute('aria-current','page');else e.removeAttribute('aria-current')});document.querySelector('.workflow-account-link').setAttribute('aria-current',school?'false':'page');}let authChecked=false;function session(){const a=window.EduvizeAdminAuth,s=document.getElementById('workflow-session'),link=document.querySelector('.workflow-account-link'),identity=document.getElementById('workflow-person-identity');if(!a)return;const state=a.status(),checking=!authChecked||!state.connected&&state.expiresAt*1000>Date.now();document.body.dataset.accountState=state.connected?'signed-in':checking?'loading':'signed-out';document.querySelector('.workflow-topbar>div:first-child>strong').textContent=state.connected&&!state.schoolId?'Správa Eduvize':state.support?'Podpora školy':'Správa školy';s.textContent=state.connected?state.schoolId?state.support?'Škola otevřena pro podporu':'Přihlášeno do správy školy':'Přihlášeno do správy Eduvize':checking?authChecked?'Uložené přihlášení se zatím nepodařilo ověřit':'Ověřuji přihlášení…':'Pro správu se přihlaste';let user=state.connected?state.user:null;try{if(state.connected&&!user){const key='eduvize-admin-session-v1',raw=sessionStorage.getItem('eduvize-admin-session-fallback')==='1'?sessionStorage.getItem(key)||localStorage.getItem(key):localStorage.getItem(key)||sessionStorage.getItem(key),stored=JSON.parse(raw||'null');if(stored?.expiresAt*1000>Date.now())user=stored.user}}catch{}const name=typeof user?.name==='string'?user.name.trim():'',email=typeof user?.email==='string'?user.email.trim():'';const initials=name?name.split(/\s+/).slice(0,2).map(part=>part[0]).join('').toLocaleUpperCase('cs'):email?email.split('@')[0].split(/[._+\-]/).slice(0,2).map(part=>part[0]||'').join('').toLocaleUpperCase('cs'):'';if(link){if(initials)link.textContent=initials;else if(!link.querySelector('svg'))link.innerHTML='<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1.5a7 7 0 0 1 14 0V20"/></svg>';link.title=name||email||'Můj účet';link.setAttribute('aria-label',name?'Můj účet: '+name:email?'Můj účet: '+email:'Můj účet přihlášeného uživatele')}if(identity){identity.hidden=!(name||email);identity.textContent=name&&email?name+' · '+email:name||email}render();if(authChecked&&!checking&&!state.connected&&['school','school-card','configurations','school-screens','school-style','school-sources','school-users'].includes(location.hash.slice(1)))location.hash='account';}document.querySelector('[data-local-view=school]')?.addEventListener('click',e=>{if(!window.EduvizeAdminAuth?.status().connected)e.preventDefault()});window.addEventListener('hashchange',render);window.addEventListener('eduvize-admin-auth-change',session);render();Promise.resolve(window.EduvizeAdminAuth?.ready).then(()=>{authChecked=true;session()},()=>{authChecked=true;session()});})();</script><script>(function(){const target=document.querySelector('.workflow-school-sources-card');if(!target)return;const extra=document.createElement('details');extra.className='workflow-source-extra';const caption=document.createElement('summary');caption.innerHTML='<strong>Úložiště Eduvize</strong><small>Podrobnosti o ukládání souborů</small>';extra.append(caption);target.append(extra);let observed=null;function place(){const card=document.getElementById('cloud-storage');if(card&&card.parentElement!==extra)extra.append(card);if(card&&card!==observed){observed=card;new MutationObserver(place).observe(card,{attributes:true,attributeFilter:['hidden']})}extra.hidden=!card||card.hidden}new MutationObserver(place).observe(document.body,{childList:true,subtree:true});place()})();</script><script>(function(){const toggle=document.getElementById('workflow-email-toggle'),form=document.getElementById('school-email-form');toggle?.addEventListener('click',()=>{form.hidden=!form.hidden;toggle.setAttribute('aria-expanded',String(!form.hidden));if(!form.hidden)document.getElementById('school-email-new')?.focus()});const status=document.getElementById('account-license-status'),pill=document.getElementById('workflow-license-pill');if(status&&pill){const sync=()=>{const text=status.textContent.trim();pill.textContent=text.split(' · ')[0]||'Načítám…';pill.dataset.state=/^Aktivní/.test(text)?'good':'neutral'};new MutationObserver(sync).observe(status,{childList:true,characterData:true,subtree:true});sync()}window.addEventListener('eduvize-school-account-loaded',e=>{const target=document.getElementById('workflow-microsoft-status');if(target)target.textContent=e.detail?.microsoftLinked?'Propojeno':new URL(location.href).searchParams.get('edu-link-pending')==='1'?'Čeká na potvrzení':'Nepropojeno'});function mirror(){const source=document.querySelector('#configurations .edu-profile-panel__row select'),target=document.getElementById('workflow-profile-select');if(!source||!target||source.dataset.workflowMirrored)return;source.dataset.workflowMirrored='1';const sync=()=>{const options=[...source.options].filter(o=>o.value);if(!options.length||!source.value||!options.some(o=>o.value===source.value))return;const current=[...target.options];if(current.length!==options.length||current.some((o,i)=>o.value!==options[i].value||o.text!==options[i].text))target.replaceChildren(...options.map(o=>new Option(o.text,o.value,false,o.value===source.value)));if(target.value!==source.value)target.value=source.value;if(target.disabled!==source.disabled)target.disabled=source.disabled};new MutationObserver(sync).observe(source,{childList:true,attributes:true,attributeFilter:['disabled']});source.addEventListener('change',sync);target.addEventListener('change',()=>{source.value=target.value;source.dispatchEvent(new Event('change',{bubbles:true}))});sync()}const host=document.getElementById('configurations');new MutationObserver(()=>{if(host.querySelector('.edu-profile-panel__row select'))mirror()}).observe(host,{childList:true,subtree:true});mirror()})();</script><script>(function(){
+})();</script><script src="./design-system/configuration-profiles.js?v=20261204-output-status-r1"></script><script src="./design-system/admin-account.js?v=20261204-microsoft-link-status-r1"></script><script src="./experimental/school-calendar/school-card.js?v=20261123-school-prototype-r4"></script><script src="./design-system/licensing-client.js?v=20261125-school-card-r4"></script><script src="./design-system/licensing.js?v=20261204-microsoft-link-status-r1"></script><script src="./design-system/school-account.js?v=71d22a46bba8006dd932"></script><script src="./design-system/operator-profile.js?v=71d22a46bba8006dd932"></script><script src="./design-system/android-devices.js?v=20261203-android-management-r2"></script><script src="./design-system/device-output-picker.js?v=20261124-screen-list-r2"></script><script src="./design-system/device-qr-scan.js?v=20261124-screen-list-r2"></script><script>(function(){function render(){const hash=decodeURIComponent(location.hash.slice(1));const connected=!!window.EduvizeAdminAuth?.status().connected;const school=connected&&['school','school-card','configurations','school-screens','school-style','school-sources','school-users'].includes(hash);const tab=['school-card','configurations','school-screens','school-style','school-sources','school-users'].includes(hash)?hash:'school-card';document.getElementById('workflow-school-view').hidden=!school;document.getElementById('workflow-account-view').hidden=school;document.querySelectorAll('[data-panel]').forEach(e=>e.hidden=e.dataset.panel!==tab);document.querySelectorAll('[data-school-tab]').forEach(e=>{if(e.dataset.schoolTab===tab&&school)e.setAttribute('aria-current','page');else e.removeAttribute('aria-current')});document.querySelectorAll('[data-local-view]').forEach(e=>{if(e.dataset.localView==='school'){e.setAttribute('aria-disabled',String(!connected));e.tabIndex=connected?0:-1}if(e.dataset.localView===(school?'school':'account'))e.setAttribute('aria-current','page');else e.removeAttribute('aria-current')});document.querySelector('.workflow-account-link').setAttribute('aria-current',school?'false':'page');}let authChecked=false;function session(){const a=window.EduvizeAdminAuth,s=document.getElementById('workflow-session'),link=document.querySelector('.workflow-account-link'),identity=document.getElementById('workflow-person-identity');if(!a)return;const state=a.status(),checking=!authChecked||!state.connected&&state.expiresAt*1000>Date.now();document.body.dataset.accountState=state.connected?'signed-in':checking?'loading':'signed-out';document.querySelector('.workflow-topbar>div:first-child>strong').textContent=state.connected&&!state.schoolId?'Správa Eduvize':state.support?'Podpora školy':'Správa školy';s.textContent=state.connected?state.schoolId?state.support?'Škola otevřena pro podporu':'Přihlášeno do správy školy':'Přihlášeno do správy Eduvize':checking?authChecked?'Uložené přihlášení se zatím nepodařilo ověřit':'Ověřuji přihlášení…':'Pro správu se přihlaste';let user=state.connected?state.user:null;try{if(state.connected&&!user){const key='eduvize-admin-session-v1',raw=sessionStorage.getItem('eduvize-admin-session-fallback')==='1'?sessionStorage.getItem(key)||localStorage.getItem(key):localStorage.getItem(key)||sessionStorage.getItem(key),stored=JSON.parse(raw||'null');if(stored?.expiresAt*1000>Date.now())user=stored.user}}catch{}const name=typeof user?.name==='string'?user.name.trim():'',email=typeof user?.email==='string'?user.email.trim():'';const initials=name?name.split(/\s+/).slice(0,2).map(part=>part[0]).join('').toLocaleUpperCase('cs'):email?email.split('@')[0].split(/[._+\-]/).slice(0,2).map(part=>part[0]||'').join('').toLocaleUpperCase('cs'):'';if(link){if(initials)link.textContent=initials;else if(!link.querySelector('svg'))link.innerHTML='<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1.5a7 7 0 0 1 14 0V20"/></svg>';link.title=name||email||'Můj účet';link.setAttribute('aria-label',name?'Můj účet: '+name:email?'Můj účet: '+email:'Můj účet přihlášeného uživatele')}if(identity){identity.hidden=!(name||email);identity.textContent=name&&email?name+' · '+email:name||email}render();if(authChecked&&!checking&&!state.connected&&['school','school-card','configurations','school-screens','school-style','school-sources','school-users'].includes(location.hash.slice(1)))location.hash='account';}document.querySelector('[data-local-view=school]')?.addEventListener('click',e=>{if(!window.EduvizeAdminAuth?.status().connected)e.preventDefault()});window.addEventListener('hashchange',render);window.addEventListener('eduvize-admin-auth-change',session);render();Promise.resolve(window.EduvizeAdminAuth?.ready).then(()=>{authChecked=true;session()},()=>{authChecked=true;session()});})();</script><script>(function(){const target=document.querySelector('.workflow-school-sources-card');if(!target)return;const extra=document.createElement('div');extra.className='workflow-source-extra';target.append(extra);let observed=null;function place(){const card=document.getElementById('cloud-storage');if(card&&card.parentElement!==extra)extra.append(card);if(card&&card!==observed){observed=card;new MutationObserver(place).observe(card,{attributes:true,attributeFilter:['hidden']})}extra.hidden=!card||card.hidden}new MutationObserver(place).observe(document.body,{childList:true,subtree:true});place()})();</script><script>(function(){const toggle=document.getElementById('workflow-email-toggle'),form=document.getElementById('school-email-form');toggle?.addEventListener('click',()=>{form.hidden=!form.hidden;toggle.setAttribute('aria-expanded',String(!form.hidden));if(!form.hidden)document.getElementById('school-email-new')?.focus()});const status=document.getElementById('account-license-status'),pill=document.getElementById('workflow-license-pill');if(status&&pill){const sync=()=>{const text=status.textContent.trim();pill.textContent=text.split(' · ')[0]||'Načítám…';pill.dataset.state=/^Aktivní/.test(text)?'good':'neutral'};new MutationObserver(sync).observe(status,{childList:true,characterData:true,subtree:true});sync()}window.addEventListener('eduvize-school-account-loaded',e=>{const target=document.getElementById('workflow-microsoft-status');if(target)target.textContent=e.detail?.microsoftLinked?'Propojeno':new URL(location.href).searchParams.get('edu-link-pending')==='1'?'Čeká na potvrzení':'Nepropojeno'});function mirror(){const source=document.querySelector('#configurations .edu-profile-panel__row select'),target=document.getElementById('workflow-profile-select');if(!source||!target||source.dataset.workflowMirrored)return;source.dataset.workflowMirrored='1';const sync=()=>{const options=[...source.options].filter(o=>o.value);if(!options.length||!source.value||!options.some(o=>o.value===source.value))return;const current=[...target.options];if(current.length!==options.length||current.some((o,i)=>o.value!==options[i].value||o.text!==options[i].text))target.replaceChildren(...options.map(o=>new Option(o.text,o.value,false,o.value===source.value)));if(target.value!==source.value)target.value=source.value;if(target.disabled!==source.disabled)target.disabled=source.disabled};new MutationObserver(sync).observe(source,{childList:true,attributes:true,attributeFilter:['disabled']});source.addEventListener('change',sync);target.addEventListener('change',()=>{source.value=target.value;source.dispatchEvent(new Event('change',{bubbles:true}))});sync()}const host=document.getElementById('configurations');new MutationObserver(()=>{if(host.querySelector('.edu-profile-panel__row select'))mirror()}).observe(host,{childList:true,subtree:true});mirror()})();</script><script>(function(){
 const host=document.getElementById('configurations');if(!host)return;
 const observer=new MutationObserver(arrange);
 function arrange(){
@@ -411,10 +411,10 @@ observer.observe(host,{childList:true,subtree:true});arrange();
   if (!list || !auth) return;
 
   const schoolProviders = {
-    bakalari: { name: 'Bakaláři', docs: 'https://www.bakalari.cz/static/DataInterface' },
-    edupage: { name: 'EduPage', docs: 'https://edupage-support.raabe.de/portal/de/kb/articles/nutzung-der-integrierten-api' },
-    edookit: { name: 'Edookit', docs: 'https://edookit.com/cs/list-of-instructions' },
-    skolaonline: { name: 'Škola OnLine', docs: 'https://aplikace.skolaonline.cz/dokumentace/KS/zamestnanci/specificke-zobrazeni-nekterych.html' }
+    bakalari: { name: 'Bakaláři' },
+    edupage: { name: 'EduPage' },
+    edookit: { name: 'Edookit' },
+    skolaonline: { name: 'Škola OnLine' }
   };
   const menuProviders = { strava: 'Strava.cz', icanteen: 'iCanteen', ejidelnicek: 'e-Jídelníček' };
   const weatherSources = { station: 'měřicí stanice (naměřené údaje)', meteogram: 'meteogram (modelová předpověď)' };
@@ -447,11 +447,13 @@ observer.observe(host,{childList:true,subtree:true});arrange();
     body.append(heading);
     for (const detail of details) {
       const line = document.createElement('small');
+      line.className = 'workflow-school-source-detail';
       line.textContent = detail;
       body.append(line);
     }
     for (const [label, href] of links) {
       const line = document.createElement('small');
+      line.className = 'workflow-school-source-link';
       line.append(link(label, href));
       body.append(line);
     }
@@ -488,6 +490,7 @@ observer.observe(host,{childList:true,subtree:true});arrange();
       const body = item.firstElementChild;
       if (!body) return;
       const state = document.createElement('small');
+      state.className = 'workflow-school-source-detail';
       if (!status.connected) {
         state.textContent = 'Stav připojení: odpojeno.';
       } else {
@@ -496,16 +499,34 @@ observer.observe(host,{childList:true,subtree:true});arrange();
         state.textContent = matching
           ? 'Stav připojení: připojeno.'
           : 'Stav připojení: poskytovatel se liší od uloženého nastavení (' + value(status.connectionMode) + ').';
+        body.append(state);
+        if (matching && Number.isFinite(Number(status.refreshMinutes)) && Number(status.refreshMinutes) > 0) {
+          const refresh = document.createElement('small');
+          refresh.className = 'workflow-school-source-detail';
+          refresh.textContent = 'Aktualizace dat: každých ' + Number(status.refreshMinutes) + ' min.';
+          body.append(refresh);
+        }
+        if (matching && Array.isArray(status.approvedClasses) && status.approvedClasses.length) {
+          const classes = document.createElement('small');
+          classes.className = 'workflow-school-source-detail';
+          classes.textContent = 'Zpřístupněné třídy: ' + status.approvedClasses.length;
+          body.append(classes);
+        }
         if (matching && typeof status.schoolUrl === 'string') {
           try {
             const url = new URL(status.schoolUrl);
             if (url.protocol === 'https:' && url.hostname && !url.username && !url.password) {
               const address = document.createElement('small');
-              address.append(link('Adresa školy: ' + url.href, url.href));
-              body.append(address);
+              address.className = 'workflow-school-source-detail';
+              address.textContent = 'Adresa školy: ' + url.href;
+              const open = document.createElement('small');
+              open.className = 'workflow-school-source-link';
+              open.append(link('Otevřít školní systém ↗', url.href));
+              body.append(address, open);
             }
           } catch {}
         }
+        return;
       }
       body.append(state);
     } catch {}
@@ -524,12 +545,11 @@ observer.observe(host,{childList:true,subtree:true});arrange();
     const stops = Array.isArray(transport.stops)
       ? transport.stops.filter(stop => typeof stop === 'string' && stop.trim()).map(stop => stop.trim())
       : [];
+    const connectionTypes = { bakalari: 'Bakaláři API', edupage: 'Oficiální EduPage API', edookit: 'Edookit', skolaonline: 'Škola OnLine' };
     const schoolDetails = systemProvider
-      ? ['Kód poskytovatele: ' + systemProvider, ...(value(system.class) ? ['Třída: ' + value(system.class)] : [])]
+      ? ['Způsob připojení: ' + (connectionTypes[systemProvider] || schoolProviders[systemProvider]?.name || systemProvider), ...(value(system.class) ? ['Třída: ' + value(system.class)] : [])]
       : ['V tomto profilu není zvolen školní systém.'];
-    const schoolLinks = [];
-    if (schoolProviders[systemProvider]?.docs) schoolLinks.push(['Dokumentace poskytovatele', schoolProviders[systemProvider].docs]);
-    schoolLinks.push(['Nastavení připojení', '/skolni-systemy/config.html']);
+    const schoolLinks = [['Otevřít školní systémy →', '/eduvize-skolni-systemy/config.html']];
     const menuDetails = menuProvider ? ['Kód poskytovatele: ' + menuProvider] : ['V tomto profilu není zvolen zdroj jídelníčku.'];
     if (value(menu.name)) menuDetails.push('Jídelna: ' + value(menu.name));
     if (/^[0-9]{4,6}$/.test(menuCanteen)) menuDetails.push('ID jídelny: ' + menuCanteen);
@@ -537,8 +557,10 @@ observer.observe(host,{childList:true,subtree:true});arrange();
     else if (menuProvider) menuDetails.push('Jídelna není vybraná.');
     const menuLinks = [];
     const menuUrl = menuSourceUrl(menuProvider, menuCanteen);
-    if (menuUrl) menuLinks.push(['Zdroj jídelníčku: ' + menuUrl, menuUrl]);
-    menuLinks.push(['Nastavení jídelníčku', '/jidelnicek/config.html']);
+    if (menuUrl) {
+      if (/^[0-9]{4,6}$/.test(menuCanteen)) menuDetails.push('Zdroj: ' + menuUrl);
+      menuLinks.push(['Otevřít zdroj jídelníčku ↗', menuUrl]);
+    }
     const weatherDetails = weatherSource
       ? ['Poskytovatel: ČHMÚ · zdroj: ' + (weatherSources[weatherSource] || weatherSource)]
       : ['V tomto profilu není zvolen zdroj počasí.'];
@@ -553,14 +575,13 @@ observer.observe(host,{childList:true,subtree:true});arrange();
     const minutes = Number(transport.values?.minutes);
     if (transportSource && Number.isFinite(minutes) && minutes > 0) transportDetails.push('Časový rozsah: ' + minutes + ' min');
     const transportLinks = [];
-    if (transportSources[transportSource]?.url) transportLinks.push(['Data poskytovatele', transportSources[transportSource].url]);
-    transportLinks.push(['Nastavení jízdních řádů', '/eduvize-jizdni-rady/config.html']);
+    if (transportSources[transportSource]?.url) transportLinks.push(['Otevřít data poskytovatele ↗', transportSources[transportSource].url]);
     const schoolRow = row('Školní systém · ' + (schoolProviders[systemProvider]?.name || (systemProvider || 'nenastaveno')), schoolDetails, schoolLinks);
     list.replaceChildren(
       schoolRow,
       row('Jídelníček · ' + (menuProviders[menuProvider] || (menuProvider || 'nenastaveno')), menuDetails, menuLinks),
       row('Počasí · ' + (weatherSource ? 'ČHMÚ' : 'nenastaveno'), weatherDetails,
-        [['Otevřená data ČHMÚ', 'https://opendata.chmi.cz/'], ['Nastavení počasí', '/pocasi/config']]),
+        [['Otevřená data ČHMÚ ↗', 'https://opendata.chmi.cz/']]),
       row('Jízdní řády · ' + (transportSources[transportSource]?.name || (transportSource || 'nenastaveno')), transportDetails, transportLinks)
     );
     void loadSchoolConnection(schoolRow, systemProvider, schoolId, profileId, currentRequest);

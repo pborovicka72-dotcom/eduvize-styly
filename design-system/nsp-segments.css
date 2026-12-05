@@ -80,3 +80,6 @@
 
 /* Orientation controls own their spacing independently of the removed standalone preview. */
 #ev-segments .edu-web-preview-controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-block:16px 20px}
+
+/* Keep the canvas at its physical aspect ratio when the mobile wrapper is taller. */
+#ev-preview-wrap{align-items:center}
