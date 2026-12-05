@@ -3,7 +3,7 @@
  'use strict';
  const auth=root.EduvizeAdminAuth,API=location.origin,$=id=>document.getElementById(id);
  if(!auth)return;
- const names={issued:'Čeká na aktivaci',active:'Platná',expiring:'Platnost brzy končí',grace:'Platnost skončila · běží sedmidenní lhůta',expired:'Platnost skončila',perpetual:'Trvalá'};
+ const names={issued:'Čeká na aktivaci',active:'Platná',expiring:'Platnost brzy končí',expired:'Platnost skončila',perpetual:'Trvalá'};
  const text=(tag,value)=>{const e=document.createElement(tag);e.textContent=value;return e;};
  const date=value=>value?new Intl.DateTimeFormat('cs-CZ',{dateStyle:'medium',timeZone:'Europe/Prague'}).format(new Date(value*1000)):'—';
  const operator=()=>auth.status().connected&&auth.status().scopes.includes('styles')&&!auth.status().schoolId;

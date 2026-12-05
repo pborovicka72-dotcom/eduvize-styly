@@ -12,7 +12,7 @@
    if(!header.getBoundingClientRect().width)continue;
    const frame=header.closest('.web-shell')||header.closest('.page')||header.closest('#news-stage')||header.closest('main');
    if(!frame||frame.classList.contains('wrap'))continue;
-   frame.style.setProperty('padding',embedded?'0':html.dataset.kioskApp==='transport'?'var(--transport-pad,16px)':'24px','important');
+   frame.style.setProperty('padding',embedded?'0':'var(--edu-output-frame,24px)','important');
    frame.style.setProperty('box-sizing','border-box','important');
    header.style.setProperty('margin','0','important');
    if(frame.classList.contains('web-shell')){
