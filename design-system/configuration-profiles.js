@@ -544,10 +544,10 @@
       const readVisible=()=>adapter.app==='documents'&&nativeDeparture?nativeDeparture.read():adapter.read();
       const changed=!loaded||(adapter.app==='documents'&&nativeDeparture?nativeDeparture.dirty():dirty()||departureDirty());
       const visible=fingerprint(readVisible()),selected=profileId;
-      return Object.freeze({async ensure(){
+      return Object.freeze({async ensure({force=false}={}){
         if(profileId!==selected||fingerprint(readVisible())!==visible)throw Error('Viditelné nastavení se během kopírování změnilo. Zkuste akci znovu.');
-        let confirmedUrl=null;
-        if(changed){
+        let confirmedUrl=null,confirmedCommit=null;
+        if(changed||force){
           if(adapter.app==='documents'){
             if(!nativeDeparture)throw Error('Ukládání Dokumentů není připravené.');
             await runNativeSave();
@@ -556,10 +556,11 @@
             const published=await saveProfileWork();
             if(errorText||dirty()||departureDirty())throw Error(errorText||'Viditelné nastavení se nepodařilo uložit. Odkaz nebyl zkopírován.');
             confirmedUrl=published?.output?.url||null;
+            if(adapter.app==='day-progress'&&published?.settingsSaved===true)confirmedCommit=published.savedCommit||null;
           }
         }
         if(profileId!==selected||fingerprint(readVisible())!==visible)throw Error('Viditelné nastavení se během kopírování změnilo. Odkaz nebyl zkopírován.');
-        if(confirmedUrl)return {url:confirmedUrl};
+        if(confirmedUrl||confirmedCommit)return {url:confirmedUrl,savedCommit:confirmedCommit};
       }});
     });
     save.onclick=adapter.app==='documents'?null:()=>saveProfileWork();

@@ -9,12 +9,11 @@
  const style=Number(p.get('segment_style')||p.get('style')||(p.get('layout')!=='signage'?p.get('layout'):1)||1);
  const block=Number(p.get('segment_block')||p.get('block')||1);
  const rect=root.EduvizeNSPLayouts.layouts[orientation]?.[style]?.[block-1];if(!rect)return;
- if(document.documentElement.dataset.kioskApp==='gallery'&&root.EduvizeGallery?.segmentAllowed&&!root.EduvizeGallery.segmentAllowed(...rect,orientation,style,block))return;
  if(document.getElementById('edu-segment-host'))return;
  // The segment owns its layout dependency; apps need only include this script.
  const stylesheet=document.createElement('link');
  stylesheet.rel='stylesheet';
- stylesheet.href=new URL('segment-display.css?v=20261103-viewport-1',document.currentScript.src).href;
+ stylesheet.href=new URL('segment-display.css?v=71d22a46bba8006dd932',document.currentScript.src).href;
  stylesheet.addEventListener('load',mount,{once:true});
  document.head.append(stylesheet);
  function mount(){

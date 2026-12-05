@@ -2,8 +2,6 @@
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;font-family:var(--edu-admin-font,system-ui);color:var(--ev-text);background:var(--ev-bg)}
 .shell{width:100%;max-width:1440px;margin:auto;min-height:100dvh;padding:clamp(8px,1.2vmin,24px);display:flex;flex-direction:column;gap:clamp(8px,1.2vmin,24px)}
-/* Measure the final themed header before exposing the published output. */
-html[data-weather-output-pending] .shell:not([hidden]){visibility:hidden!important}
 .header{display:flex;justify-content:space-between;align-items:center}.brand{display:flex;align-items:center;gap:12px}.weather-legacy-heading{display:none}.status{font-size:var(--edu-text-caption);color:var(--ev-muted)}
 .hero{display:flex;align-items:center;justify-content:space-between;background:var(--ev-primary);color:var(--ev-primary-text);border-radius:var(--ev-control-radius);flex:none;min-width:0}
 .weather-current{display:flex;align-items:center;gap:var(--edu-header-gap);min-width:0;flex:1}
@@ -500,8 +498,8 @@ html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] #weat
  display:contents!important;
 }
 
-/* Equal-width NSP cells use the same header columns regardless of height. */
-@media (max-aspect-ratio: 2/3), (max-width: 900px){
+/* Tall NSP segments have room for the full location on multiple lines. */
+@media (max-aspect-ratio: 2/3){
  html[data-kiosk-app="weather"][data-output-mode="nsp"] .weather-heading-title{
   flex:0 0 25%;max-width:25%;
  }
