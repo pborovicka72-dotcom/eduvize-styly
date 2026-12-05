@@ -393,3 +393,11 @@ html[data-kiosk-app="transport"][data-output-mode] .page{container:transport-fra
 @container transport-frame (max-width:900px){
  html[data-kiosk-app="transport"][data-output-mode] .page .panel:not(:has(>.edu-kiosk-pagination))>.footer :is(.footer-caption,.updated){display:none!important}
 }
+
+/* Every dark kiosk header uses the foreground supplied with its primary theme color. */
+html[data-kiosk-header="dark"].kiosk-output .edu-output-header{
+ color:var(--ev-primary-text)!important;
+}
+html[data-kiosk-header="dark"].kiosk-output .edu-output-header :is(.edu-header-title,.edu-header-meta,.hero-details,.condition-label){
+ color:inherit!important;
+}
