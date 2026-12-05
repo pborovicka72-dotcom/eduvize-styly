@@ -221,9 +221,17 @@
   const resize=()=>{if(stopped||root.parent===root)return;if(running){viewportPending=true;return;}void refresh();};
   const timer=root.setInterval(()=>{if(!root.document.hidden)refresh();},60000);
   function stop(){if(stopped)return;stopped=true;root.clearInterval(timer);root.cancelAnimationFrame(headerFrame);headerObserver.disconnect();root.document.removeEventListener('visibilitychange',visibility);root.removeEventListener('resize',resize);controller.abort();renderAbort?.abort();}
+  function updatePreviewPresentation(snapshot){
+   if(stopped||root.location.search.indexOf('preview=1')<0||outputId!=='00000000000000000000000000000000'||snapshot?.id!==outputId||snapshot.appId!==options.appId||!options.onPreviewPresentation)throw Error('Preview presentation unavailable');
+   const displayed=passiveNspSnapshot(kioskStyleOne(snapshot));
+   const metrics=presentation(displayed);
+   options.onPreviewPresentation(displayed,metrics);
+   revision=displayed.publishedRevision;lastLayout=JSON.stringify([displayed.presentation,displayed.kioskViewport]);
+   lastSuccess=Date.now();
+  }
   root.document.addEventListener('visibilitychange',visibility);refresh();
   root.addEventListener('resize',resize);
-  return Object.freeze({refresh,stop,outputId});
+  return Object.freeze({refresh,stop,outputId,updatePreviewPresentation});
  }
  root.EduvizeOutputRuntime=Object.freeze({start});
 })(typeof window==='undefined'?globalThis:window);
