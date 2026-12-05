@@ -7,11 +7,12 @@
   return Object.freeze({width,height,short,ratio,kind,scale:short/720});
  }
  function schoolOverviewAllowed(width,height,mode='nsp'){return mode==='kiosk'||mode==='nsp'&&width>=1200&&height>=1000&&width*height>=1900000&&width/height>=.55&&width/height<=2.65;}
- // A touch screen is read nearby. Size by viewport, never by item count or empty space.
+ // Size the embedded application from its actual content viewport. Its kiosk
+ // viewport is smaller than the full NSP canvas, but uses the same hierarchy.
  function kiosk(geometry){
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-  const body=clamp(geometry.short*.03,24,40),height=clamp(geometry.short*.12,88,160);
-  return Object.freeze({body,height,gap:clamp(body*.6,12,24),value:body*2.4,display:body*4});
+  const body=clamp(geometry.short*.044,30,78),height=clamp(geometry.short*.12,88,192);
+  return Object.freeze({body,height,gap:clamp(body*.5,12,36),value:body*2.1,display:body*3.2});
  }
  function header(geometry,mode='nsp'){
   if(mode==='kiosk'){const {height}=kiosk(geometry);return Object.freeze({height,icon:height*.6,title:height*.34,meta:height*.18,padding:height*.1,gap:height*.15});}

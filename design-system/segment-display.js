@@ -9,6 +9,7 @@
  const style=Number(p.get('segment_style')||p.get('style')||(p.get('layout')!=='signage'?p.get('layout'):1)||1);
  const block=Number(p.get('segment_block')||p.get('block')||1);
  const rect=root.EduvizeNSPLayouts.layouts[orientation]?.[style]?.[block-1];if(!rect)return;
+ if(document.documentElement.dataset.kioskApp==='gallery'&&root.EduvizeGallery?.segmentAllowed&&!root.EduvizeGallery.segmentAllowed(...rect,orientation,style,block))return;
  if(document.getElementById('edu-segment-host'))return;
  // The segment owns its layout dependency; apps need only include this script.
  const stylesheet=document.createElement('link');
