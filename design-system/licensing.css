@@ -23,6 +23,7 @@
 
 /* Empty search results must not leave a gap in shared form stacks. */
 .edu-license-results:empty{display:none}
+.edu-choice-list:empty{display:none}.edu-choice-list:not(:empty){display:flex;flex-wrap:wrap;gap:6px;max-height:260px;overflow:auto;padding:4px}.edu-choice-list .edu-choice{display:inline-flex;align-items:center;max-width:100%;min-height:36px;padding:8px 12px;border:1px solid var(--ev-border,var(--edu-admin-border));border-radius:var(--ev-control-radius,var(--edu-admin-control-radius));background:var(--ev-surface,var(--edu-admin-surface));color:var(--ev-text,var(--edu-admin-ink));font:inherit;font-size:13px;line-height:1.4;white-space:normal;text-align:left;overflow-wrap:break-word;cursor:pointer}.edu-choice-list .edu-choice:hover{border-color:var(--ev-accent,var(--edu-admin-accent))}.edu-choice-list .edu-choice:focus-visible{outline:2px solid var(--ev-accent,var(--edu-admin-accent));outline-offset:2px}
 
 .edu-license-manual{min-width:0;margin:0;padding:20px;border:1px solid var(--ev-border);border-radius:var(--ev-card-radius)}
 .edu-license-manual legend{padding:0 8px;font-weight:700}
@@ -36,3 +37,45 @@
 #school-account[hidden],#school-email-pending[hidden]{display:none!important}
 #school-email-form .edu-admin__field{max-width:640px}
 #school-account-email{margin:0;font-weight:400}
+
+/* License detail: viewing, renewal and replacement have distinct steps. */
+#workflow-licence .edu-license-card{padding:22px}
+#workflow-licence .edu-license-details[open]>.edu-admin__flow{display:grid;gap:22px}
+#workflow-licence .edu-license-details .edu-license-renew{display:flex;align-items:end;gap:14px;padding:18px 20px;border:1px solid var(--ev-border);border-radius:var(--ev-card-radius);background:var(--ev-bg)}
+#workflow-licence .edu-license-details .edu-license-renew label{flex:0 1 260px}
+#workflow-licence .edu-entitlement-details{margin-top:0}
+#workflow-licence .edu-entitlement-details>summary{font-size:16px;font-weight:700;color:var(--ev-text)}
+#workflow-licence .edu-entitlement-inventory{margin-top:16px;padding:20px;border:1px solid var(--ev-border);border-radius:var(--ev-card-radius);background:var(--ev-surface)}
+#workflow-licence .edu-entitlement-heading h4{margin:0;font-size:20px}
+#workflow-licence .edu-entitlement-heading p{margin:8px 0 0;color:var(--ev-muted);line-height:1.5}
+#workflow-licence .edu-entitlement-existing{margin:0;padding:16px 0;border-top:1px solid var(--ev-border)}
+#workflow-licence .edu-entitlement-existing h5{margin:0 0 12px;font-size:15px}
+#workflow-licence .edu-entitlement-chip-list{display:flex;flex-wrap:wrap;gap:8px}
+#workflow-licence .edu-entitlement-chip-list span{display:inline-flex;align-items:center;max-width:100%;padding:7px 11px;border:1px solid var(--ev-border);border-radius:999px;background:var(--ev-bg);font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+#workflow-licence .edu-entitlement-chip-list p{margin:0;color:var(--ev-muted)}
+#workflow-licence .edu-entitlement-editor{padding-top:20px;border-top:1px solid var(--ev-border)}
+#workflow-licence .edu-entitlement-editor[hidden],#workflow-licence .edu-entitlement-review[hidden],#workflow-licence .edu-entitlement-quantity[hidden],#workflow-licence .edu-entitlement-dates[hidden]{display:none!important}
+#workflow-licence .edu-entitlement-groups{display:grid;gap:18px;margin:0}
+#workflow-licence .edu-entitlement-group{padding:20px;border:1px solid var(--ev-border);border-radius:var(--ev-card-radius);background:var(--ev-surface)}
+#workflow-licence .edu-entitlement-group h5{margin:0 0 4px;font-size:17px}
+#workflow-licence .edu-entitlement-group>.edu-admin__hint{margin:0 0 15px}
+#workflow-licence .edu-entitlement-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#workflow-licence .edu-entitlement-option{min-width:0;padding:12px;border:1px solid var(--ev-border);border-radius:var(--ev-control-radius);background:var(--ev-bg)}
+#workflow-licence .edu-entitlement-check{display:flex;align-items:flex-start;gap:10px;font-weight:650;line-height:1.4}
+#workflow-licence .edu-entitlement-check input{flex:none;margin-top:3px}
+#workflow-licence .edu-entitlement-description{display:block;margin:7px 0 0 26px;color:var(--ev-muted);line-height:1.4}
+#workflow-licence .edu-entitlement-quantity{max-width:170px;margin:12px 0 0 26px}
+#workflow-licence .edu-entitlement-dates{margin:12px 0 0 26px}
+#workflow-licence .edu-entitlement-dates summary{cursor:pointer;font-weight:600}
+#workflow-licence .edu-entitlement-dates .edu-admin__field{margin-top:10px}
+#workflow-licence .edu-entitlement-actions{display:flex;gap:10px;flex-wrap:wrap}
+#workflow-licence .edu-entitlement-review{display:grid;gap:16px;padding:20px;border:2px solid var(--ev-primary);border-radius:var(--ev-card-radius);background:var(--ev-bg)}
+#workflow-licence .edu-entitlement-review h5{margin:0;font-size:18px}
+#workflow-licence .edu-entitlement-review>p{margin:0}
+#workflow-licence .edu-entitlement-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#workflow-licence .edu-entitlement-comparison>div{min-width:0;padding:14px;border:1px solid var(--ev-border);border-radius:var(--ev-control-radius);background:var(--ev-surface)}
+#workflow-licence .edu-entitlement-comparison h6{margin:0 0 12px;font-size:14px}
+#workflow-licence .edu-entitlement-acknowledge{display:flex;align-items:flex-start;gap:10px;font-weight:700;line-height:1.4}
+#workflow-licence .edu-entitlement-acknowledge input{flex:none;margin-top:3px}
+@media(max-width:900px){#workflow-licence .edu-entitlement-options,#workflow-licence .edu-entitlement-comparison{grid-template-columns:1fr}}
+@media(max-width:560px){#workflow-licence .edu-license-card{padding:16px}#workflow-licence .edu-license-details .edu-license-renew{align-items:stretch;flex-direction:column}#workflow-licence .edu-entitlement-inventory,#workflow-licence .edu-entitlement-group,#workflow-licence .edu-entitlement-review{padding:15px}}

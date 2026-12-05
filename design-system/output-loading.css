@@ -1,0 +1,57 @@
+/* Shared loading state for application previews and published outputs. */
+.edu-output-loading:not([hidden]) {
+  box-sizing: border-box;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: .7em;
+  color: var(--ev-text, #203748) !important;
+  font: 500 clamp(16px, var(--edu-text-body, 2vmin), 34px)/1.35 var(--edu-admin-font, system-ui, sans-serif) !important;
+  text-align: center;
+}
+.edu-output-loading:not([hidden])::before {
+  content: "";
+  box-sizing: border-box;
+  display: block;
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  border: .12em solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: edu-output-loading-spin .9s linear infinite;
+}
+.edu-output-loading--screen:not([hidden]) {
+  position: fixed !important;
+  inset: var(--edu-loading-top, 0px) 0 0 !important;
+  z-index: 50 !important;
+  margin: 0 !important;
+  padding: 24px !important;
+  background: var(--ev-bg, #f3f7fa) !important;
+}
+.edu-output-loading--stage:not([hidden]) {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 4 !important;
+  margin: 0 !important;
+  padding: 24px !important;
+  background: var(--ev-bg, #f3f7fa) !important;
+}
+.edu-output-loading--inline:not([hidden]) {
+  padding: .5em !important;
+  background: transparent !important;
+}
+.gallery-page-loading.edu-output-loading--inline:not([hidden]) {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 4;
+  background: var(--ev-surface, white) !important;
+}
+html[data-edu-loading-ready][data-sis-output-pending] body::before { content: none !important; }
+html[data-sis-output-pending] body > .edu-output-loading { visibility: visible !important; }
+body:has(> .edu-output-loading--screen:not([hidden])) .edu-output-header { visibility: visible !important; position: relative; z-index: 51; }
+@keyframes edu-output-loading-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .edu-output-loading:not([hidden])::before { animation-duration: 2.4s; }
+}

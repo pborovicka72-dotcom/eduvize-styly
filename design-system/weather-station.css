@@ -3,6 +3,8 @@ html.weather-station{--station-ink:var(--ev-primary,#142d50);--station-accent:va
 html.weather-station body main.shell{display:flex!important;flex-direction:column!important;max-width:none!important;width:100%!important;min-height:100dvh!important;height:auto!important;overflow:visible!important;gap:clamp(8px,.6vmin,20px)!important;padding:clamp(8px,.8vmin,24px)!important;box-sizing:border-box}
 html.weather-station .shell>:is(.hero,.weather-pages,.page-indicator),html.weather-station .edu-kiosk-pagination{display:none!important}
 html.weather-station .shell>.footer{order:10}
+/* The station has no pager, but keeps the same visible footer row as weather. */
+html.weather-station:is(.nsp-output,.kiosk-output):not([data-weather-strip]):not([data-weather-header-only]) body main.shell:has(> #weather-pages)>footer.footer:not([hidden]){display:grid!important}
 html.weather-station .station-dashboard{--station-body:24px;--station-gap:clamp(10px,.8vmin,24px);position:relative;container-type:size;display:grid!important;grid-template-rows:minmax(0,1.45fr) minmax(0,1.25fr) minmax(0,.9fr) auto;gap:var(--station-gap);width:100%;flex:none;min-height:0;color:var(--ev-text,#142d50);font-family:inherit;font-size:var(--station-body);line-height:1.35}
 .station-dashboard *{box-sizing:border-box;min-width:0}
 .weather-station .station-dashboard [hidden]{display:none!important}
@@ -142,3 +144,79 @@ html.weather-station:is(.nsp-output,.kiosk-output) body main.shell .station-dash
 html.weather-station:is(.nsp-output,.kiosk-output) .station-dashboard[data-station-shape="portrait"] .station-symbol{width:min(max(3.6em,17cqw),38cqh)!important;height:min(max(3.6em,17cqw),38cqh)!important;flex:0 0 min(max(3.6em,17cqw),38cqh)!important;max-height:100%!important}
 html.weather-station:is(.nsp-output,.kiosk-output) .station-dashboard[data-station-shape="portrait"] .station-feels{font-size:min(max(1.2em,4.4cqw),14cqh);white-space:nowrap}
 html.weather-station:is(.nsp-output,.kiosk-output) .station-dashboard[data-station-shape="portrait"] .station-condition{font-size:min(max(1em,3.4cqw),11cqh)}
+
+/* Air readings are their own dashboard row; the four-day forecast keeps its existing card and styles. */
+.station-air{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.55fr) minmax(0,3fr);gap:.45em;align-items:stretch;padding:.35em .65em;background:var(--ev-secondary,#eef5f8);border-color:var(--ev-accent,#00aa9b)}
+.station-air-meta,.station-air-index,.station-air-metric{min-width:0;min-height:0}
+.station-air-meta{display:flex;flex-direction:column;justify-content:center;gap:.16em}
+html.weather-station .station-air-meta h2{font-size:.9em;margin:0}
+.station-air-meta p{margin:0;font-size:.62em;line-height:1.25;overflow-wrap:anywhere}
+.station-air-meta a{color:var(--ev-link,var(--station-ink));text-decoration:underline}
+.station-air-index,.station-air-metric{display:flex;flex-direction:column;justify-content:center;border:1px solid var(--station-track);border-radius:calc(var(--ev-card-radius,20px)*.65);padding:.25em .45em;overflow:hidden}
+.station-air-index{background:color-mix(in srgb,var(--ev-accent,#00aa9b) 12%,white)}
+.station-air-index span,.station-air-metric span{font-size:.58em;line-height:1.15}
+.station-air-index strong{font-size:1.2em;line-height:1.1}
+.station-air-index small{font-size:.48em;line-height:1.15}
+.station-air-values{display:grid;grid-template-columns:repeat(var(--air-cols,1),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:.25em;min-width:0;min-height:0}
+.station-air-metric{background:var(--ev-bg,#f4fafc)}
+.station-air-metric strong{font-size:.8em;line-height:1.15;white-space:nowrap}
+.station-air-metric small{font-size:.46em;line-height:1.1;white-space:nowrap}
+.station-air[data-air-count="1"] .station-air-metric strong,.station-air[data-air-count="2"] .station-air-metric strong{font-size:1.05em}
+.station-air-empty{grid-column:1/-1;align-self:center;margin:0;font-size:.75em}
+.station-dashboard[data-station-shape="portrait"] .station-air{grid-template-columns:minmax(0,1fr) minmax(0,.6fr);grid-template-rows:auto minmax(0,1fr)}
+.station-dashboard[data-station-shape="portrait"] .station-air-values{grid-column:1/-1}
+.station-air--no-index{grid-template-columns:minmax(0,1.15fr) minmax(0,3.55fr)}
+.station-air-meta a{font-size:.55em;line-height:1.2}
+.station-dashboard[data-station-shape="portrait"] .station-air--no-index{grid-template-columns:1fr}
+
+.station-fahrenheit{font-size:clamp(15px,1.5cqw,36px);font-weight:600;line-height:1.1;opacity:.78;white-space:nowrap}
+.station-fahrenheit[hidden]{display:none!important}
+
+/* Current weather and six readings share the wide station row. */
+.station-dashboard:not([data-station-shape="portrait"]) .station-top{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}
+.station-dashboard:not([data-station-shape="portrait"]) .station-instruments{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.station-instruments .station-card{padding-right:27%}
+.station-instruments .station-gauge{width:23%;height:65%;right:2%}
+.station-instruments .station-card:has(.station-gauge:empty){padding-right:clamp(10px,1cqw,32px)}
+.station-instruments .station-card:has(.station-gauge:empty) .station-gauge{display:none}
+.station-temperature-line{display:flex;align-items:baseline;gap:.22em;min-width:0;white-space:nowrap}
+.station-temperature-line .station-temperature{flex:none}
+.station-temperature-line .station-fahrenheit{display:inline;font-size:1.35em;font-weight:550;line-height:1.1;opacity:1;white-space:nowrap;letter-spacing:-.015em}
+.station-temperature-line .station-fahrenheit[hidden]{display:none!important}
+html.weather-station body main.shell .station-dashboard:not([data-station-shape="portrait"]) .station-temperature{font-size:min(calc(var(--station-body)*4),4.8cqw,86px)!important;line-height:1.05}
+html.weather-station body main.shell .station-dashboard:not([data-station-shape="portrait"]) .station-temperature-line .station-fahrenheit{font-size:min(calc(var(--station-body)*1.5),2.4cqw,34px)!important}
+html.weather-station body main.shell .station-dashboard:not([data-station-shape="portrait"]) .station-current{gap:.45em}
+html.weather-station body main.shell .station-dashboard:not([data-station-shape="portrait"]) .station-symbol{width:6em!important;height:6em!important;flex:0 0 6em!important;max-height:85%!important}
+.station-symbol svg{transform:scale(1.3);transform-origin:center}
+@container(max-width:1050px){
+ .station-dashboard:not([data-station-shape="portrait"]) .station-top{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+ .station-dashboard:not([data-station-shape="portrait"]) .station-instruments{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+}
+.station-dashboard[data-station-shape="portrait"] .station-top{grid-template-rows:minmax(0,.8fr) minmax(0,1.2fr)}
+.station-dashboard[data-station-shape="portrait"] .station-instruments{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+html.weather-station body main.shell .station-dashboard[data-station-shape="portrait"] .station-symbol{width:min(max(4.6em,22cqw),38cqh)!important;height:min(max(4.6em,22cqw),38cqh)!important;flex:0 0 min(max(4.6em,22cqw),38cqh)!important}
+/* Give the current Celsius value priority; align the optional Fahrenheit value with the perceived-temperature text. */
+.station-dashboard:not([data-station-shape="portrait"]) .station-top{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+html.weather-station body main.shell .station-dashboard:not([data-station-shape="portrait"]) .station-temperature{font-size:clamp(60px,calc(var(--station-body)*5),112px)!important}
+html.weather-station body main.shell .station-dashboard:not([data-station-shape="portrait"]) .station-temperature-line .station-fahrenheit{font-size:1.575em!important}
+html.weather-station:is(.nsp-output,.kiosk-output) body main.shell .station-dashboard:not([data-station-shape="portrait"]) .station-temperature-line .station-fahrenheit{font-size:1.2em!important}
+html.weather-station body main.shell .station-dashboard:not([data-station-shape="portrait"]) .station-current{gap:clamp(22px,2.2vw,52px)!important}
+@media(max-width:1050px){
+ html.weather-station body main.shell .station-dashboard:not([data-station-shape="portrait"]) .station-temperature{font-size:clamp(40px,calc(var(--station-body)*3.2),62px)!important}
+ html.weather-station body main.shell .station-dashboard:not([data-station-shape="portrait"]) .station-current{gap:clamp(16px,1.2vw,28px)!important}
+ html.weather-station body main.shell .station-dashboard:not([data-station-shape="portrait"]) .station-symbol{width:4.2em!important;height:4.2em!important;flex:0 0 4.2em!important}
+}
+html.weather-station body main.shell .station-dashboard[data-station-shape="portrait"] .station-temperature-line .station-fahrenheit{font-size:1.575em!important}
+html.weather-station:is(.nsp-output,.kiosk-output) body main.shell .station-dashboard[data-station-shape="portrait"] .station-temperature-line .station-fahrenheit{font-size:min(max(1.2em,4.4cqw),14cqh)!important}
+
+/* The text forecast opens over the air-quality row and keeps the other cards in place. */
+html.weather-station .station-dashboard .station-text[open]{
+ position:absolute!important;inset:auto 0 0!important;z-index:5;
+ height:min(58%,34em,var(--station-text-room,100%));max-height:calc(100% - 1em);min-height:0;
+ display:flex;flex-direction:column;overflow:hidden;
+ box-shadow:0 -.45em 1.5em color-mix(in srgb,var(--station-ink) 22%,transparent);
+}
+html.weather-station .station-dashboard .station-text[open] .station-text-content{
+ flex:1 1 auto;min-height:0;overflow-y:auto;
+}
+html.weather-station .station-dashboard .station-text:not([open]) .station-text-content{display:none!important}

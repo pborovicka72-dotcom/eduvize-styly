@@ -7,3 +7,19 @@
 .location-name{display:block;margin:0;color:var(--ev-muted);font-size:13px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
 .location-settings .edu-settings-hint{margin:0;color:var(--ev-muted);font-size:13px;line-height:1.5}
 @media(max-width:760px){.location-settings,.station-search{grid-template-columns:minmax(0,1fr)}}
+
+/* Compact weather options; visual tokens and controls use shared admin styles. */
+.location-settings>.weather-main-temperature-option{grid-column:1/-1}
+.location-settings>.weather-settings-columns{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,48px);min-width:0;padding-block-start:18px;border-top:1px solid var(--ev-border)}
+.weather-options-section{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;max-width:680px}
+.ev-admin .edu-admin__card .weather-options-section h2{margin:0;font-size:1.125rem;line-height:1.4}
+.ev-admin .edu-admin__card .weather-options-section h3{margin:8px 0 0;font-size:.875rem;line-height:1.4;font-weight:700;color:var(--ev-muted)}
+.weather-option-list{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%}
+.ev-admin .weather-option-list .edu-admin__checkbox,.ev-admin .weather-air-settings>.edu-admin__checkbox,.ev-admin #weather-air-details>.edu-admin__checkbox{margin:0;min-height:32px}
+#weather-air-details{display:flex;flex-direction:column;align-items:flex-start;gap:12px;width:100%;min-width:0}
+.location-settings .weather-air-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;width:100%;min-width:0}
+.location-settings .weather-air-fields>label{min-width:0}
+.location-settings .weather-air-note{max-width:65ch;margin:0}
+#weather-air-details[hidden],#weather-air-manual-fields[hidden]{display:none}
+@media(max-width:1100px){.location-settings>.weather-settings-columns{grid-template-columns:minmax(0,1fr);gap:24px}.weather-options-section{max-width:680px}.weather-air-settings{padding-block-start:18px;border-top:1px solid var(--ev-border)}}
+@media(max-width:620px){.location-settings .weather-air-fields{grid-template-columns:minmax(0,1fr)}}

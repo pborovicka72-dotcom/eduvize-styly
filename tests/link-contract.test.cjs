@@ -2,7 +2,9 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const contract=fs.readFileSync('design-system/link-contract.js','utf8');
 const modes=fs.readFileSync('design-system/output-modes.js','utf8');
-assert.ok(modes.startsWith(contract+'\n'),'Generated bundle must match canonical contract');
+const timingLine=modes.split('\n').find(line=>line.startsWith(' const pageTiming='));
+assert.ok(timingLine,'Generated bundle must retain the shared page timer');
+assert.ok(modes.replace(timingLine+'\n','').startsWith(contract+'\n'),'Generated bundle must match canonical contract after its shared page timer');
 const context={URL,URLSearchParams,window:{location:{href:'https://pborovicka72-dotcom.github.io/eduvize-jizdni-rady/index.html',search:'',pathname:'/eduvize-jizdni-rady/index.html'},addEventListener(){},dispatchEvent(){},setInterval(){return 1},clearInterval(){}},document:{readyState:'loading',documentElement:{dataset:{},classList:{add(){}},hasAttribute(){return false}},currentScript:{src:'https://pborovicka72-dotcom.github.io/eduvize-styly/design-system/output-modes.js'},getElementById(){return null},addEventListener(){},head:{append(){}},createElement(){return {}}}};
 vm.runInNewContext(modes,context);vm.runInNewContext(fs.readFileSync('design-system/nsp-geometry.js','utf8'),context);
 const api=context.window.EduvizeLinkContract,layouts=context.window.EduvizeNSPLayouts.layouts;

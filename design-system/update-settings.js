@@ -1,6 +1,6 @@
 (function(root){
  if(root.EduvizeUpdateSettings)return;
- const API='https://eduvize-dokumenty-api.onrender.com',mounted=new Set();
+ const API=(location.origin+""),mounted=new Map();
  const titles={weather:'Počasí',transport:'Jízdní řády',news:'Aktuality',menu:'Jídelníček',documents:'Dokumenty',kiosk:'Kiosek',wisdom:'Moudrost dne',holidays:'Svátky',styles:'Správa stylů','school-systems':'Školní systémy','day-progress':'Průběh dne'};
  const frequency={off:'Není plánována',weekly:'Každý týden',monthly:'Každý měsíc',quarterly:'Každé čtvrtletí',yearly:'Jednou ročně'};
  const date=value=>value?new Intl.DateTimeFormat('cs-CZ',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Prague'}).format(new Date(value)):'—';
@@ -13,7 +13,7 @@
   const data=await response.json();if(!response.ok)throw Error(typeof data.detail==='string'?data.detail:'Plán není dostupný ('+response.status+').');return data;
  }
  function mount(app,host){
-  if(!titles[app]||mounted.has(app)||!host)return;mounted.add(app);
+  if(!titles[app]||mounted.has(app)||!host)return;
   const panel=node('details',null,'edu-update-settings');panel.dataset.eduUpdateApp=app;
   const summary=node('summary'),summaryText=node('span','Aktualizace'),brief=node('span','Ověřuji plán…','edu-update-settings__summary-state');summary.append(summaryText,brief);panel.append(summary);
   const body=node('div',null,'edu-update-settings__body'),content=node('section',null,'edu-update-settings__section'),maintenance=node('section',null,'edu-update-settings__section');
@@ -25,11 +25,14 @@
   const cadence=select('Četnost kontroly',Object.entries(frequency),maintenance),next=node('p'),last=node('p');maintenance.append(next,last,node('p','Plánovač: Codex · kontroly v 9:00, časové pásmo Praha.','edu-update-settings__hint'));
   const actions=node('div',null,'edu-update-settings__actions'),save=node('button','Uložit plán','edu-admin__button'),status=node('span','','edu-update-settings__status'),reload=node('button','Obnovit stav','edu-admin__button edu-admin__button--secondary');
   save.type=reload.type='button';status.setAttribute('role','status');status.setAttribute('aria-live','polite');actions.append(save,reload,status);body.append(content,maintenance,actions);panel.append(body);host.append(panel);
-  let plan=null,busy=false,unsaved=false,identity="";
+  let plan=null,busy=false,identity="";
+  const dirty=()=>!!plan&&(refresh.value!==(plan.refreshSeconds===null?'default':String(plan.refreshSeconds))||cadence.value!==plan.maintenanceFrequency);
+  const read=()=>[refresh.value,cadence.value];
+  mounted.set(app,{dirty,read,save:()=>save.onclick(),discard:()=>{if(plan)show(plan);},busy:()=>busy});
   const activeIdentity=()=>JSON.stringify([root.EduvizeAdminAuth?.status().schoolId,root.EduvizeAdminAuth?.status().profileId]);
   function say(text,error=false){status.textContent=text;status.dataset.error=String(error);}
   function state(){save.disabled=busy||!plan;reload.disabled=busy;cadence.disabled=busy||!plan;refresh.disabled=busy||!plan||app==='styles';}
-  function show(value){plan=value;refresh.value=value.refreshSeconds===null?'default':String(value.refreshSeconds);cadence.value=value.maintenanceFrequency;unsaved=false;
+  function show(value){plan=value;refresh.value=value.refreshSeconds===null?'default':String(value.refreshSeconds);cadence.value=value.maintenanceFrequency;
    const seconds=value.refreshSeconds===null?value.defaultRefreshSeconds:value.refreshSeconds;
    refreshState.textContent=seconds===0?'Automatická aktualizace zobrazovaných dat je vypnutá.':'Další aktualizace dat: podle intervalu otevřeného výstupu. Nastavený nejkratší interval: '+seconds+' s.';
    next.textContent=value.maintenanceNextRun?'Další kontrola: '+date(value.maintenanceNextRun)+'.':'Pravidelná údržba není naplánována.';
@@ -42,9 +45,9 @@
    const value=await request(app,{method:'PUT',body:JSON.stringify({expectedRevision:plan.revision,refreshSeconds:refresh.value==='default'?null:Number(refresh.value),maintenanceFrequency:cadence.value})});
    show(value);say('Plán uložen pro školu. Běžící výstupy jej převezmou do minuty.');root.dispatchEvent(new CustomEvent('eduvize-update-plan-saved',{detail:value}));
   }catch(error){say(error.message,true);}finally{busy=false;state();}};
-  reload.onclick=load;
-  for(const input of [refresh,cadence])input.addEventListener('change',()=>{unsaved=true;say('Změna ještě není uložená.');});
-  root.addEventListener('eduvize-admin-auth-change',()=>{if(identity&&identity!==activeIdentity()){unsaved=false;load();}else if(!unsaved)load();});
+  reload.onclick=()=>{if(dirty()&&!confirm('Zahodit neuložené změny plánu aktualizací?'))return;void load();};
+  for(const input of [refresh,cadence])input.addEventListener('change',()=>{say(dirty()?'Změna ještě není uložená.':'Plán je beze změn.');});
+  root.addEventListener('eduvize-admin-auth-change',()=>{if(identity&&identity!==activeIdentity())load();else if(!dirty())load();});
   root.addEventListener('message',event=>{
    if(event.data?.type!=='eduvize-refresh-state'||!event.data.nextRun||!plan)return;
    const frame=[...document.querySelectorAll('iframe')].find(f=>f.contentWindow===event.source);if(!frame)return;
@@ -52,6 +55,24 @@
   });
   state();load();
  }
- const link=document.createElement('link');link.rel='stylesheet';link.href='https://pborovicka72-dotcom.github.io/eduvize-styly/design-system/update-settings.css?v=20261103-1';document.head.append(link);
- root.EduvizeUpdateSettings=Object.freeze({mount});
+ const link=document.createElement('link');link.rel='stylesheet';link.href=(location.origin+"/eduvize-styly/design-system/update-settings.css?v=71d22a46bba8006dd932");document.head.append(link);
+ let approvedUntil=0;
+ const dirty=()=>[...mounted.values()].some(item=>item.dirty());
+ const read=()=>[...mounted].map(([app,item])=>[app,item.read()]);
+ async function beforeSwitch({navigation=false}={}){
+  if(!dirty())return true;
+  if([...mounted.values()].some(item=>item.busy()))return false;
+  const choice=await root.EduvizeAdminNavigation.departureChoice();
+  if(choice==='cancel')return false;
+  if(choice==='save'){
+   for(const item of mounted.values())if(item.dirty())await item.save();
+   return !dirty();
+  }
+  if(choice!=='discard')return false;
+  if(!navigation)for(const item of mounted.values())item.discard();
+  return true;
+ }
+ function approveDeparture(){approvedUntil=Date.now()+2000;}
+ root.addEventListener('beforeunload',event=>{if(dirty()&&Date.now()>approvedUntil){event.preventDefault();event.returnValue='';}});
+ root.EduvizeUpdateSettings=Object.freeze({mount,dirty,read,beforeSwitch,approveDeparture});
 })(window);

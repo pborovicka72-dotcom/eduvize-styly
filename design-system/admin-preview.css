@@ -5,3 +5,10 @@
 .edu-admin-preview__viewport{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid var(--ev-border);border-radius:var(--ev-control-radius);background:var(--ev-bg);margin-inline:auto}
 .edu-admin-preview__viewport.is-portrait{width:min(100%,380px);aspect-ratio:9/16}
 .edu-admin-preview__viewport iframe{display:block;width:100%;height:100%;border:0;background:var(--ev-bg)}
+
+/* Shared visual surface for live output previews in application editors. */
+.edu-admin-preview-panel{box-sizing:border-box;min-width:0;padding:18px;border:1px solid var(--ev-border);border-radius:var(--ev-panel-radius,16px);background:var(--ev-secondary);color:var(--ev-text)}
+.edu-admin-preview-panel>h3{margin:0 0 var(--edu-preview-heading-gap,16px);font-size:18px;line-height:1.35;font-weight:700}
+.edu-admin-preview-panel .edu-admin-preview__controls{margin-bottom:16px}
+.edu-admin-preview-panel .edu-admin-preview__viewport{background:var(--ev-bg);box-shadow:0 0 0 1px var(--ev-border)}
+@media(max-width:767px){.edu-admin-preview-panel{padding:14px}}

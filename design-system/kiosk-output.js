@@ -42,7 +42,7 @@
   new ResizeObserver(schedule).observe(host);
   new MutationObserver(schedule).observe(host,{subtree:true,childList:true,characterData:true});
   host.addEventListener('load',schedule,true);root.addEventListener('resize',schedule);document.fonts?.ready.then(schedule);
-  if(options.automatic)setInterval(()=>{if(!document.hidden&&pages.length>1){index=(index+1)%pages.length;show();}},Math.max(3,Number(options.seconds)||8)*1000);const api=Object.freeze({refresh:schedule});instances.set(host,api);schedule();return api;
+  if(options.automatic)root.EduvizePageTiming.firstInterval(()=>{if(!document.hidden&&pages.length>1){index=(index+1)%pages.length;show();}},Math.max(3,Number(options.seconds)||8)*1000,host);const api=Object.freeze({refresh:schedule});instances.set(host,api);schedule();return api;
  }
  function start(){
   if(document.documentElement.classList.contains('weather-station'))return;

@@ -18,17 +18,17 @@
   });}
   form.onsubmit=async event=>{
    event.preventDefault();if(busy)return;busy=true;button.disabled=true;file.disabled=true;category.disabled=true;results.replaceChildren();progress.hidden=false;bar.value=0;
-   const selected=[...file.files],selectedCategory=category.value;let success=0,failed=0;
+   const selected=[...file.files],selectedCategory=category.value,uploadedFiles=[];let success=0,failed=0;
    try{
     await root.EduvizeAdminAuth?.ready;const token=getToken()?.trim();if(!selected.length)throw Error('Vyberte alespoň jeden soubor.');if(selected.length>100)throw Error('Najednou lze nahrát nejvýše 100 souborů.');if(!token)throw Error(root.EduvizeAdminAuth?.need('documents')||'Přihlaste se do Eduvize.');
     const endpoint=new URL(options.endpoint||'/api/admin/documents',location.href);if(token.startsWith('edu_')&&(endpoint.origin!==root.EduvizeAdminAuth?.DOCS||!endpoint.pathname.startsWith('/api/admin/')))throw Error('Nepovolená adresa nahrávání.');
     for(let i=0;i<selected.length;i++){
      const item=selected[i],row=document.createElement('li');results.append(row);
-     try{const error=validate(item);if(error)throw Error(error);await send(item,token,endpoint,i,selected.length,selectedCategory);success++;row.textContent=item.name+' · Uloženo do Eduvize';row.dataset.state='saved';}
+     try{const error=validate(item);if(error)throw Error(error);const data=await send(item,token,endpoint,i,selected.length,selectedCategory);uploadedFiles.push({file:item,data});success++;row.textContent=item.name+' · Uloženo do Eduvize';row.dataset.state='saved';}
      catch(e){failed++;row.textContent=item.name+' · '+e.message;row.dataset.state='error';}
     }
     file.value='';bar.value=100;
-    if(success)try{await onSuccess?.({uploaded:success,failed});}catch{message.textContent='Soubory jsou uložené, seznam se nepodařilo obnovit.';}
+    if(success)try{await onSuccess?.({uploaded:success,failed,uploadedFiles});}catch{message.textContent='Soubory jsou uložené, seznam se nepodařilo obnovit.';}
     message.textContent='Uloženo: '+success+' · Neúspěšné: '+failed+'. Podrobnosti jsou uvedené u jednotlivých souborů.';
    }catch(e){message.textContent=e.message;onError?.(e.message);}
    finally{busy=false;button.disabled=false;file.disabled=false;category.disabled=false;}

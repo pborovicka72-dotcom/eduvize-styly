@@ -500,8 +500,8 @@ html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] #weat
  display:contents!important;
 }
 
-/* Equal-width NSP cells use the same header columns regardless of height. */
-@media (max-aspect-ratio: 2/3), (max-width: 900px){
+/* Tall NSP segments have room for the full location on multiple lines. */
+@media (max-aspect-ratio: 2/3){
  html[data-kiosk-app="weather"][data-output-mode="nsp"] .weather-heading-title{
   flex:0 0 25%;max-width:25%;
  }

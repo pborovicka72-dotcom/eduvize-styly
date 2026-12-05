@@ -1,0 +1,76 @@
+/* Text stays application-specific; loading presentation is shared. */
+(function (root) {
+  'use strict';
+  const document = root.document;
+  if (!document || !/^\/eduvize-[^/]+\/(?:index\.html|published\.html)?$/.test(root.location.pathname) &&
+      !/^\/eduvize-styly\/fotogalerie\/(?:index\.html|published\.html)?$/.test(root.location.pathname)) return;
+  const app = root.location.pathname.split('/')[1];
+  const labels = {
+    'eduvize-dokumenty': 'Načítám dokumenty…',
+    'eduvize-fotogalerie': 'Načítám fotogalerii…',
+    'eduvize-kiosek': 'Načítám kiosek…',
+    'eduvize-skolni-kalendar': 'Načítám školní kalendář…',
+    'eduvize-svatky': 'Načítám svátky…',
+  };
+  const stylesheet = document.createElement('link');
+  stylesheet.rel = 'stylesheet';
+  stylesheet.href = '/eduvize-styly/design-system/output-loading.css?v=20261203-1';
+  document.head.append(stylesheet);
+  const loadingText = /^(?:Načítám|Načítání|Připravuji)(?:\s|…|$)/i;
+  const tracked = new WeakSet();
+  function decorate(node) {
+    if (!(node instanceof Element) || tracked.has(node)) return;
+    tracked.add(node);
+    const update = () => {
+      const current = (node.textContent || '').trim();
+      const active = loadingText.test(current);
+      const gallery = node.classList.contains('gallery-message');
+      const screen = node.parentElement === document.body;
+      const label = gallery ? 'Načítám fotogalerii…' : labels[app];
+      if (active && label && (gallery || screen) &&
+          /(?:webovou galerii školy|publikovan(?:ý|ou|é)|Připravuji náhled|Načítám album)/i.test(current) && current !== label) {
+        node.textContent = label;
+      }
+      node.classList.toggle('edu-output-loading', active);
+      node.classList.toggle('edu-output-loading--screen', active && screen);
+      node.classList.toggle('edu-output-loading--stage', active && gallery);
+      node.classList.toggle('edu-output-loading--inline', active && !screen && !gallery);
+    };
+    update();
+    new MutationObserver(update).observe(node, { childList: true, characterData: true, subtree: true });
+  }
+  function scan(host) {
+    host.querySelectorAll('[role="status"], .gallery-message, .gallery-page-loading, #quote, #names, #holiday, #rows .message').forEach(decorate);
+  }
+  function init() {
+    scan(document);
+    const header = document.querySelector('.edu-output-header');
+    if (header) {
+      const position = () => {
+        const bottom = header.getBoundingClientRect().bottom;
+        if (bottom > 0) document.documentElement.style.setProperty('--edu-loading-top', `${Math.round(bottom)}px`);
+      };
+      position();
+      if (root.ResizeObserver) new ResizeObserver(position).observe(header);
+    }
+    const stage = document.getElementById('stage');
+    if (stage?.classList.contains('gallery-stage')) {
+      new MutationObserver(() => scan(stage)).observe(stage, { childList: true });
+    }
+    const html = document.documentElement;
+    if (html.dataset.sisOutputPending) {
+      const status = document.createElement('p');
+      status.textContent = 'Načítám školní informace…';
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+      document.body.append(status);
+      decorate(status);
+      const sync = () => { status.hidden = !html.dataset.sisOutputPending; };
+      sync();
+      new MutationObserver(sync).observe(html, { attributes: true, attributeFilter: ['data-sis-output-pending'] });
+    }
+    html.dataset.eduLoadingReady = '1';
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
+})(typeof window === 'undefined' ? globalThis : window);
