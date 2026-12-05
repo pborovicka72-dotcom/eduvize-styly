@@ -109,14 +109,6 @@
   }catch{}
   return {...snapshot,presentation,kioskViewport:viewport};
  }
- function passiveNspSnapshot(snapshot){
-  const p=snapshot.presentation,g=p?.geometry;
-  if(p?.mode!=='nsp'||!g)return snapshot;
-  const rect=root.EduvizeNSPLayouts?.layouts[g.orientation]?.[g.layoutId]?.[g.segmentId-1];
-  if(!rect)return snapshot;
-  const tiny=g.orientation==='landscape'&&g.layoutId===6&&g.segmentId===3;
-  return tiny||rect[0]/rect[1]>=3.3?{...snapshot,presentation:{...p,interaction:'display'}}:snapshot;
- }
  function presentation(snapshot){
   const saved=snapshot.presentation,p=root.document.documentElement.hasAttribute('data-edu-display-only')?{...saved,interaction:'display'}:saved,g=p.geometry,profile=root.EduvizeSegmentProfile;
   if(!p||!['web','nsp','kiosk'].includes(p.mode)||!['display','interactive'].includes(p.interaction))throw Error('Invalid presentation');
@@ -210,7 +202,7 @@
      try{root.localStorage.setItem('eduvize-public-theme:'+outputId,JSON.stringify(theme));}catch(_){}
     }
     const embedded=await embeddedSnapshot(snapshot);
-    const displayed=passiveNspSnapshot(kioskStyleOne(embedded));
+    const displayed=kioskStyleOne(embedded);
     const layout=JSON.stringify([displayed.presentation,displayed.kioskViewport]);
     if(revision!==snapshot.publishedRevision||layout!==lastLayout){rendering=true;renderAbort?.abort();renderAbort=new AbortController();const metrics=presentation(displayed);await bounded(()=>options.onPresentation?.(displayed.presentation,metrics));await bounded(()=>options.render(displayed,metrics,{signal:renderAbort.signal}));if(displayed.presentation.mode==='nsp')applyNspHeader(metrics);else if(displayed.presentation.mode==='kiosk')applyOuterFrame();revision=snapshot.publishedRevision;lastLayout=layout;rendering=false;}
     else if(displayed.presentation.mode==='nsp')applyNspHeader(root.EduvizePublishedOutput.metrics);
