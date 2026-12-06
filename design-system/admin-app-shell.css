@@ -39,3 +39,13 @@ html[data-edu-embedded="1"] .workflow-app-shell main.edu-admin-page{width:auto;m
 .workflow-app-shell .edu-profile-current.workflow-app-status>.edu-admin__status{margin:0 0 6px}
 .workflow-app-shell .edu-profile-current.workflow-app-status>.edu-admin__actions:not(:has(:not([hidden]))){display:none}
 @media(max-width:780px){.workflow-app-shell{display:block}.workflow-app-sidebar{padding:10px 14px;gap:8px;border-right:0;border-bottom:1px solid var(--edu-admin-border)}.workflow-app-brand{padding:1px 5px;border:0}.workflow-app-brand img{width:155px}.workflow-app-label,.workflow-app-note{display:none}.workflow-app-nav{display:flex;overflow-x:auto}.workflow-app-nav a{white-space:nowrap;min-height:42px;padding:8px;font-size:12px}.workflow-app-nav a span{width:25px;height:25px;--edu-icon-size:25px}.workflow-app-topbar{min-height:62px;padding:10px 16px}.workflow-app-topbar strong{font-size:14px}.workflow-app-profile-slot .edu-profile-panel{width:clamp(170px,48vw,300px)}.workflow-app-profile-slot .edu-profile-panel__row>label{font-size:0}.workflow-app-profile-slot .edu-profile-panel__row select{min-height:42px;font-size:13px}.workflow-app-account{width:42px;height:42px}.workflow-app-shell main.edu-admin-page{padding:24px 15px 65px}.workflow-app-heading{display:block}}
+
+/* Field help applies to editors that use this shared shell without admin-shell.css. */
+.ev-admin{--edu-admin-help-gap:6px}
+.ev-admin .edu-admin__card :is(.edu-admin__field-grid,.edu-admin__control-row,form,fieldset,label)+:is(p.edu-admin__hint,p.config-help,p.help){margin-block-start:var(--edu-admin-help-gap)!important}
+.ev-admin .edu-admin__card .edu-checkbox-group:has(>label+:is(.edu-admin__hint,.config-help,.help)){row-gap:var(--edu-admin-help-gap)}
+.ev-admin .edu-admin__card .edu-checkbox-group>label+:is(p.edu-admin__hint,p.config-help,p.help){margin-block:0}
+.ev-admin .edu-admin__flow>:is(.edu-admin__field-grid,.edu-admin__control-row,form,fieldset,label)+:is(p.edu-admin__hint,p.config-help,p.help){margin-block-start:calc(var(--edu-admin-help-gap) - var(--edu-admin-flow-gap,20px))!important}
+.ev-admin form.edu-admin__card:has(>label+:is(p.edu-admin__hint,p.config-help,p.help))>label+:is(p.edu-admin__hint,p.config-help,p.help){margin-block-start:calc(var(--edu-admin-help-gap) - 16px)!important}
+.ev-admin .edu-admin__card .edu-admin__actions:not(:has(> :not([hidden],[aria-hidden="true"]))){display:none!important}
+.ev-admin .edu-admin__card .edu-admin__field-grid+.edu-admin__actions:not(:has(> :not([hidden],[aria-hidden="true"])))+:is(p.edu-admin__hint,p.config-help,p.help){margin-block-start:var(--edu-admin-help-gap)!important}
