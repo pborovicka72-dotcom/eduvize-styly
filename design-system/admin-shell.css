@@ -164,18 +164,21 @@ body.ev-admin .workflow-nav [data-operator-nav][hidden],body.ev-admin .workflow-
   body.ev-admin .workflow-account-link{width:44px;height:44px}
 }
 
-/* Help text stays close to the field above it across application editors. */
-.ev-admin{--edu-admin-help-gap:6px}
-.ev-admin .edu-admin__card :is(.edu-admin__field-grid,.edu-admin__control-row,form,fieldset,label)+:is(p.edu-admin__hint:not([role]),p.config-help:not([role]),p.help:not([role])){margin-block-start:var(--edu-admin-help-gap)}
-.ev-admin .edu-admin__card .edu-checkbox-group:has(>label+:is(.edu-admin__hint,.config-help,.help)){row-gap:var(--edu-admin-help-gap)}
-.ev-admin .edu-admin__card .edu-checkbox-group>label+:is(p.edu-admin__hint,p.config-help,p.help){margin-block:0}
-.ev-admin .edu-admin__flow>:is(.edu-admin__field-grid,.edu-admin__control-row,form,fieldset,label)+:is(p.edu-admin__hint:not([role]),p.config-help:not([role]),p.help:not([role])){margin-block-start:calc(var(--edu-admin-help-gap) - var(--edu-admin-flow-gap,20px))}
-.ev-admin .config-panel>label.full+p.config-help:not([role]){margin-block-start:calc(var(--edu-admin-help-gap) - 16px)}
-.ev-admin .edu-admin__card p.edu-admin__hint:not([role])+:is(label,.edu-admin__field-grid,.edu-admin__control-row,form,fieldset){margin-block-start:var(--edu-admin-flow-gap)}
-
 /* Statuses across app editors occupy one compact line when present. */
 .ev-admin .edu-admin-page [role="status"]:empty{display:none}
 .ev-admin .edu-admin-page p[role="status"]:not(:empty){margin-block:4px 0;font-size:var(--edu-admin-help-size,13px);line-height:1.5}
+
+/* A field's help and load status share the same spacing in every editor. */
+.ev-admin{--edu-admin-help-gap:6px}
+.ev-admin .edu-admin__card :is(.edu-admin__field-grid,.edu-admin__control-row,form,fieldset,label)+:is(p.edu-admin__hint,p.config-help,p.help){margin-block-start:var(--edu-admin-help-gap)!important}
+.ev-admin .edu-admin__card .edu-checkbox-group:has(>label+:is(.edu-admin__hint,.config-help,.help)){row-gap:var(--edu-admin-help-gap)}
+.ev-admin .edu-admin__card .edu-checkbox-group>label+:is(p.edu-admin__hint,p.config-help,p.help){margin-block:0}
+.ev-admin .edu-admin__flow>:is(.edu-admin__field-grid,.edu-admin__control-row,form,fieldset,label)+:is(p.edu-admin__hint,p.config-help,p.help){margin-block-start:calc(var(--edu-admin-help-gap) - var(--edu-admin-flow-gap,20px))!important}
+.ev-admin form.edu-admin__card:has(>label+:is(p.edu-admin__hint,p.config-help,p.help))>label+:is(p.edu-admin__hint,p.config-help,p.help){margin-block-start:calc(var(--edu-admin-help-gap) - 16px)!important}
+.ev-admin .edu-admin__card p.edu-admin__hint:not([role])+:is(label,.edu-admin__field-grid,.edu-admin__control-row,form,fieldset){margin-block-start:var(--edu-admin-flow-gap)}
+/* An action row whose controls are all hidden must not separate a field from its status. */
+.ev-admin .edu-admin__card .edu-admin__actions:not(:has(> :not([hidden],[aria-hidden="true"]))){display:none!important}
+.ev-admin .edu-admin__card .edu-admin__field-grid+.edu-admin__actions:not(:has(> :not([hidden],[aria-hidden="true"])))+:is(p.edu-admin__hint,p.config-help,p.help){margin-block-start:var(--edu-admin-help-gap)!important}
 
 /* Explanatory and status copy use one scale in every application editor. */
 .ev-admin .edu-admin-page :is(.edu-admin__hint,.config-help,.help,[data-edu-help]){
