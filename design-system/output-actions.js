@@ -361,7 +361,7 @@
    });
   }
   async function previewDraft(){
-   const c=context(),previewPresentation=clone(options.context().presentation),menuNativeHost=c.appId==='menu'&&previewPresentation.mode!=='web'&&options.previewHost==='menu-native-physical-v1',newsNativeHost=c.appId==='news'&&previewPresentation.mode!=='web'&&options.previewHost==='news-protected-physical-v1',documentsNativeHost=c.appId==='documents'&&previewPresentation.mode!=='web'&&options.previewHost==='documents-protected-physical-v1',galleryNativeHost=c.appId==='gallery'&&previewPresentation.mode!=='web'&&options.previewHost==='gallery-protected-physical-v1',weatherNativeHost=c.appId==='weather'&&previewPresentation.mode!=='web'&&options.previewHost==='weather-protected-physical-v1',transportNativeHost=c.appId==='transport'&&previewPresentation.mode!=='web'&&options.previewHost==='transport-protected-physical-v1',wisdomNativeHost=c.appId==='wisdom'&&previewPresentation.mode!=='web'&&options.previewHost==='wisdom-protected-physical-v1',holidaysNativeHost=c.appId==='holidays'&&previewPresentation.mode!=='web'&&options.previewHost==='holidays-protected-physical-v1',calendarProtected=c.appId==='school-calendar'&&options.previewHost==='school-calendar-protected-preview-v1';
+   const c=context(),previewPresentation=clone(options.context().presentation),authNativeHost=['school-systems','day-progress'].includes(c.appId)&&previewPresentation.mode!=='web',menuNativeHost=c.appId==='menu'&&previewPresentation.mode!=='web'&&options.previewHost==='menu-native-physical-v1',newsNativeHost=c.appId==='news'&&previewPresentation.mode!=='web'&&options.previewHost==='news-protected-physical-v1',documentsNativeHost=c.appId==='documents'&&previewPresentation.mode!=='web'&&options.previewHost==='documents-protected-physical-v1',galleryNativeHost=c.appId==='gallery'&&previewPresentation.mode!=='web'&&options.previewHost==='gallery-protected-physical-v1',weatherNativeHost=c.appId==='weather'&&previewPresentation.mode!=='web'&&options.previewHost==='weather-protected-physical-v1',transportNativeHost=c.appId==='transport'&&previewPresentation.mode!=='web'&&options.previewHost==='transport-protected-physical-v1',wisdomNativeHost=c.appId==='wisdom'&&previewPresentation.mode!=='web'&&options.previewHost==='wisdom-protected-physical-v1',holidaysNativeHost=c.appId==='holidays'&&previewPresentation.mode!=='web'&&options.previewHost==='holidays-protected-physical-v1',calendarProtected=c.appId==='school-calendar'&&options.previewHost==='school-calendar-protected-preview-v1';
    const validate=()=>{current(c);if(JSON.stringify(options.context().presentation)!==JSON.stringify(previewPresentation))fail('CONTEXT_CHANGED','Zobrazení náhledu se během otevírání změnilo. Zkuste akci znovu.');};validate();
    if(wisdomNativeHost||holidaysNativeHost||calendarProtected){
     // These draft URLs are synchronous. Give Safari the destination in the original click stack.
@@ -384,6 +384,14 @@
    return openResolved(async()=>{
     const value=await call(c,()=>options.previewDraftUrl()),url=new URL(String(value),origin);
     if(url.origin!==origin||url.username||url.password||url.searchParams.get('preview')!=='1')fail('INVALID_PREVIEW','Náhled musí zůstat v aplikaci Eduvize.');
+    if(authNativeHost){
+     const paths=c.appId==='school-systems'?['/eduvize-skolni-systemy/index.html','/skolni-systemy/index.html']:['/prubeh-dne/index.html'];
+     const code=new URLSearchParams(url.hash.slice(1));
+     if(!paths.includes(url.pathname)||url.searchParams.has('edu-output')||url.searchParams.getAll('preview').length!==1||url.searchParams.getAll('edu-profile').length!==1||url.searchParams.get('edu-profile')!==c.profileId||code.getAll('edu-auth-code').length!==1||code.size!==1)fail('INVALID_PREVIEW','Soukromý náhled má neplatnou adresu.');
+     canonicalSlot(previewPresentation);const g=previewPresentation.geometry,size=previewPresentation.mode==='nsp'?root.EduvizeNSPLayouts.layouts[g.orientation][g.layoutId][g.segmentId-1]:[g.width,g.height];
+     if(!Array.isArray(size)||size.length!==2||!size.every(n=>Number.isInteger(n)&&n>0&&n<=8192))fail('PREVIEW_VIEWPORT_REQUIRED','Fyzické rozměry náhledu nyní nejsou dostupné.');
+     const host=new URL('/eduvize-styly/design-system/news-preview.html',origin);host.searchParams.set('width',String(size[0]));host.searchParams.set('height',String(size[1]));host.searchParams.set('profile',c.profileId);host.searchParams.set('app',c.appId);host.hash=new URLSearchParams({native:kioskStyleOnePreview(url,previewPresentation,c.appId).href}).toString();return host.href;
+    }
     if(menuNativeHost){
      if(!['/jidelnicek/index.html','/eduvize-jidelnicek/index.html'].includes(url.pathname)||url.searchParams.has('edu-output')||['edu-menu-preview-viewport','edu-menu-preview-width','edu-menu-preview-height'].some(key=>url.searchParams.has(key)))fail('INVALID_PREVIEW','Náhled jídelníčku musí použít jeho aktuální rozpracovaná data.');
      canonicalSlot(previewPresentation);const g=previewPresentation.geometry,size=previewPresentation.mode==='nsp'?root.EduvizeNSPLayouts.layouts[g.orientation][g.layoutId][g.segmentId-1]:[g.width,g.height];
@@ -421,7 +429,7 @@
      const host=new URL('/eduvize-styly/design-system/transport-preview.html',origin);host.searchParams.set('native',kioskStyleOnePreview(url,previewPresentation,c.appId).href);host.searchParams.set('width',String(size[0]));host.searchParams.set('height',String(size[1]));host.searchParams.set('profile',c.profileId);return host.href;
     }
     return kioskStyleOnePreview(url,previewPresentation,c.appId).href;
-   },menuNativeHost||newsNativeHost||documentsNativeHost||galleryNativeHost||weatherNativeHost||transportNativeHost||wisdomNativeHost||holidaysNativeHost||calendarProtected?null:previewPresentation,validate);
+   },authNativeHost||menuNativeHost||newsNativeHost||documentsNativeHost||galleryNativeHost||weatherNativeHost||transportNativeHost||wisdomNativeHost||holidaysNativeHost||calendarProtected?null:previewPresentation,validate);
   }
   const savedActions=Object.freeze({...legacy,workflow:'saved-copy-preview',withSavedCommit,ensurePublishedFromSaved,previewDraft});
   actionValidators.set(savedActions,()=>{const captured=context();return ()=>current(captured);});
