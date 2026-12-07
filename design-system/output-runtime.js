@@ -140,6 +140,16 @@
   }
   const metrics=Object.freeze({geometry,header,text});
   const html=root.document.documentElement;
+  // NSP output is a fixed physical segment in both the editor and public URL.
+  // Its shared footer rules must not depend on the viewer's browser viewport.
+  if(p.mode==='nsp'){
+   const w=geometry.width,h=geometry.height;
+   html.dataset.eduCanvasWidth=w<=760?'xs':w<=1100?'sm':w<=1280?'md':'wide';
+   html.dataset.eduCanvasStrip=h<=960&&w/h>=1.5?'true':'false';
+  }else{
+   delete html.dataset.eduCanvasWidth;
+   delete html.dataset.eduCanvasStrip;
+  }
   if(!html.dataset.kioskApp)html.dataset.kioskApp=snapshot.appId;
   for(const mode of ['web','nsp','kiosk'])html.classList.toggle(mode+'-output',p.mode===mode);
   if(p.mode==='kiosk')for(const name of ['output-integrity.css','kiosk-reading.css']){
