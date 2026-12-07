@@ -58,10 +58,11 @@ html[data-kiosk-app="transport"][data-output-mode] :is(#pagination,#page){
  color:var(--ev-muted,var(--ev-text,#17304f))!important;
  font-variant-numeric:tabular-nums!important;white-space:nowrap!important;text-align:center!important;
 }
-/* In display-only strips the whole pager is absent. An interactive pager always keeps its count. */
+/* In display-only strips the generic pager is absent. News decides from its
+   verified segment geometry, not from the browser window used to scale it. */
 @media (max-height:960px) and (min-aspect-ratio:3/2){
  html[data-output-mode="nsp"]:is([data-edu-interaction="display"],[data-output-interaction="display"]) :is(
-  .edu-auto-pagination,#news-pages,.sis-ov-pager
+  .edu-auto-pagination,.sis-ov-pager
  ){display:none!important}
  html[data-output-mode="nsp"]:is([data-edu-interaction="display"],[data-output-interaction="display"])[data-kiosk-app="transport"] nav[aria-label="Stránkování"]{display:none!important}
 }
