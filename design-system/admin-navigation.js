@@ -16,6 +16,12 @@
   root.location.assign(url.href);return null;
  }
  function normalizeElement(element){
+  if(element.matches('a[href]:not([download])[data-ordinary-app="news"][data-edu-open-new-tab-output]')){
+   let url;try{url=new URL(element.href,root.location.href);}catch{}
+   const allowed=url?.origin===root.location.origin&&/^\/o\/[a-f0-9]{32}$/.test(url.pathname)&&!url.search&&!url.hash;
+   const target=allowed?'_blank':'_self';if(element.target!==target)element.target=target;
+   return;
+  }
   if(element.matches('a[href]:not([download])[data-edu-open-output]')){
    if(element.target!=='_self')element.target='_self';
    return;
