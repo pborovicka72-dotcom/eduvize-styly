@@ -374,6 +374,11 @@ html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] .shel
  grid-template-rows:auto auto minmax(0,1fr);
  grid-template-areas:"alerts alerts" "header header" "summary pages";
 }
+/* An empty alert row still contributes a grid gap. Remove that row when hidden. */
+html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] .shell:has(> .weather-alerts[hidden]){
+ grid-template-rows:auto minmax(0,1fr);
+ grid-template-areas:"header header" "summary pages";
+}
 html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] .weather-summary .temperature{
  font-size:clamp(48px,16vmin,104px);
 }
