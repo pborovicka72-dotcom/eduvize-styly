@@ -186,6 +186,12 @@ html[data-kiosk-app="gallery"][data-output-mode] .gallery-display footer>.galler
 html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.footer-caption{grid-column:1;grid-row:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html[data-kiosk-app="transport"][data-output-mode] #stage .footer>nav{grid-column:2;grid-row:1;justify-self:center;margin:0!important}
 html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.state{grid-column:3;grid-row:1;justify-self:end;min-width:0}
+/* The transport board also has a source verification timestamp. Keep it in
+   its own row so it cannot cover the live/planned-data status. */
+html[data-kiosk-app="transport"][data-output-mode]:not(.web-output) #stage .footer:has(>#updated){grid-template-rows:auto auto}
+html[data-kiosk-app="transport"][data-output-mode]:not(.web-output) #stage .footer:has(>#updated)>.footer-caption,
+html[data-kiosk-app="transport"][data-output-mode]:not(.web-output) #stage .footer:has(>#updated)>nav{grid-row:1/3}
+html[data-kiosk-app="transport"][data-output-mode]:not(.web-output) #stage .footer:has(>#updated)>#updated{grid-column:3;grid-row:2;justify-self:end}
 /* The transport editor keeps its pager next to the footer in the DOM. Give
    both the same grid row and reserve the centered control width in the footer. */
 html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination){
@@ -240,6 +246,7 @@ html[data-kiosk-app="transport"][data-output-mode] .panel>.edu-kiosk-pagination{
  }
  html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.state{grid-column:2;grid-row:1}
  html[data-kiosk-app="transport"][data-output-mode] #stage .footer>nav{grid-column:1/-1;grid-row:2}
+ html[data-kiosk-app="transport"][data-output-mode]:not(.web-output) #stage .footer:has(>#updated)>#updated{grid-column:2;grid-row:2}
 }
 @media (max-width:760px){
  html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,#stage .footer){
