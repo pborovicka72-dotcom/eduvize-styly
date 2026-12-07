@@ -58,14 +58,12 @@ html[data-kiosk-app="transport"][data-output-mode] :is(#pagination,#page){
  color:var(--ev-muted,var(--ev-text,#17304f))!important;
  font-variant-numeric:tabular-nums!important;white-space:nowrap!important;text-align:center!important;
 }
-/* In display-only strips the generic pager is absent. News decides from its
-   verified segment geometry, not from the browser window used to scale it. */
-@media (max-height:960px) and (min-aspect-ratio:3/2){
- html[data-output-mode="nsp"]:is([data-edu-interaction="display"],[data-output-interaction="display"]) :is(
+/* Use the verified physical segment for automatic display controls. News
+   already decides its own page count from the same geometry. */
+html[data-output-mode="nsp"][data-edu-canvas-strip="true"]:is([data-edu-interaction="display"],[data-output-interaction="display"]) :is(
   .edu-auto-pagination,.sis-ov-pager
- ){display:none!important}
- html[data-output-mode="nsp"]:is([data-edu-interaction="display"],[data-output-interaction="display"])[data-kiosk-app="transport"] nav[aria-label="Stránkování"]{display:none!important}
-}
+){display:none!important}
+html[data-output-mode="nsp"][data-edu-canvas-strip="true"]:is([data-edu-interaction="display"],[data-output-interaction="display"])[data-kiosk-app="transport"] nav[aria-label="Stránkování"]{display:none!important}
 html[data-kiosk-app="kiosk"][data-output-mode] #home{
  box-sizing:border-box!important;display:inline-grid;place-items:center;
  width:var(--edu-header-icon,64px)!important;height:var(--edu-header-icon,64px)!important;min-height:0!important;
@@ -228,44 +226,86 @@ html[data-kiosk-app="transport"][data-output-mode] .panel>.edu-kiosk-pagination{
 /* In a narrow segment the controls stay centered in the first row; source
    and update details share the second row and may wrap within their cells. */
 @media (max-width:1280px){
- html[data-kiosk-app][data-output-mode] .shell>footer.footer:has(.edu-footer-meta){
+ html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) .shell>footer.footer:has(.edu-footer-meta){
   grid-template-columns:max-content minmax(0,1fr)!important;
  }
- html[data-kiosk-app][data-output-mode] .shell>footer.footer:has(.edu-footer-meta)>:first-child{
+ html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) .shell>footer.footer:has(.edu-footer-meta)>:first-child{
   grid-column:1;grid-row:2;align-self:start;
  }
- html[data-kiosk-app][data-output-mode] .shell>footer.footer:has(.edu-footer-meta)>.edu-footer-meta{
+ html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) .shell>footer.footer:has(.edu-footer-meta)>.edu-footer-meta{
   grid-column:2;grid-row:2;justify-self:end;flex-wrap:nowrap;white-space:nowrap;
  }
- html[data-kiosk-app][data-output-mode] .shell>footer.footer:has(.edu-footer-meta)>:is(.edu-pagination,.edu-kiosk-pagination){
+ html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) .shell>footer.footer:has(.edu-footer-meta)>:is(.edu-pagination,.edu-kiosk-pagination){
   grid-column:1/-1;grid-row:1;justify-self:center;
  }
 }
+/* NSP responds to its verified segment width, independent of browser size. */
+
+ html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"],[data-edu-canvas-width="md"]) .shell>footer.footer:has(.edu-footer-meta){
+  grid-template-columns:max-content minmax(0,1fr)!important;
+ }
+ html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"],[data-edu-canvas-width="md"]) .shell>footer.footer:has(.edu-footer-meta)>:first-child{
+  grid-column:1;grid-row:2;align-self:start;
+ }
+ html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"],[data-edu-canvas-width="md"]) .shell>footer.footer:has(.edu-footer-meta)>.edu-footer-meta{
+  grid-column:2;grid-row:2;justify-self:end;flex-wrap:nowrap;white-space:nowrap;
+ }
+ html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"],[data-edu-canvas-width="md"]) .shell>footer.footer:has(.edu-footer-meta)>:is(.edu-pagination,.edu-kiosk-pagination){
+  grid-column:1/-1;grid-row:1;justify-self:center;
+ }
+
 @media (max-width:1100px){
- html[data-kiosk-app="transport"][data-output-mode] #stage .footer{
+ html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) #stage .footer{
   grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
  }
- html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.state{grid-column:2;grid-row:1}
- html[data-kiosk-app="transport"][data-output-mode] #stage .footer>nav{grid-column:1/-1;grid-row:2}
- html[data-kiosk-app="transport"][data-output-mode]:not(.web-output) #stage .footer:has(>#updated)>#updated{grid-column:2;grid-row:2}
+ html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) #stage .footer>.state{grid-column:2;grid-row:1}
+ html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) #stage .footer>nav{grid-column:1/-1;grid-row:2}
+ html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]):not(.web-output) #stage .footer:has(>#updated)>#updated{grid-column:2;grid-row:2}
 }
+/* NSP responds to its verified segment width, independent of browser size. */
+
+ html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) #stage .footer{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ }
+ html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) #stage .footer>.state{grid-column:2;grid-row:1}
+ html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) #stage .footer>nav{grid-column:1/-1;grid-row:2}
+ html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]):not(.web-output) #stage .footer:has(>#updated)>#updated{grid-column:2;grid-row:2}
+
 @media (max-width:760px){
- html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,#stage .footer){
+ html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source,#stage .footer){
   grid-template-columns:minmax(0,1fr)!important;
  }
- html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source)>:first-child,
- html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.footer-caption{
+ html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source)>:first-child,
+ html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) #stage .footer>.footer-caption{
   grid-column:1;grid-row:1;justify-self:start;
  }
- html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source)>:is(.edu-pagination,.edu-kiosk-pagination,#news-pages),
- html[data-kiosk-app="transport"][data-output-mode] #stage .footer>nav{
+ html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source)>:is(.edu-pagination,.edu-kiosk-pagination,#news-pages),
+ html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) #stage .footer>nav{
   grid-column:1;grid-row:2;justify-self:center;
  }
- html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.state{
+ html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) #stage .footer>.state{
   grid-column:1;grid-row:3;justify-self:start;justify-content:flex-start;
  }
- html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source)>.edu-footer-meta{grid-column:1;grid-row:3;justify-self:end}
+ html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source)>.edu-footer-meta{grid-column:1;grid-row:3;justify-self:end}
 }
+/* NSP responds to its verified segment width, independent of browser size. */
+
+ html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) :is(#news-footer,#menu-source,#stage .footer){
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+ html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) :is(#news-footer,#menu-source)>:first-child,
+ html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) #stage .footer>.footer-caption{
+  grid-column:1;grid-row:1;justify-self:start;
+ }
+ html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) :is(#news-footer,#menu-source)>:is(.edu-pagination,.edu-kiosk-pagination,#news-pages),
+ html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) #stage .footer>nav{
+  grid-column:1;grid-row:2;justify-self:center;
+ }
+ html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) #stage .footer>.state{
+  grid-column:1;grid-row:3;justify-self:start;justify-content:flex-start;
+ }
+ html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) :is(#news-footer,#menu-source)>.edu-footer-meta{grid-column:1;grid-row:3;justify-self:end}
+
 
 /* Keep the compact menu footer on one row, including narrow NSP segments. */
 html[data-kiosk-app="menu"][data-output-mode] #menu-source{
