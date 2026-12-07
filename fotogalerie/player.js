@@ -109,8 +109,9 @@
   if(!ready.length){const note=document.createElement('p');note.className='gallery-message';note.textContent=candidates.every(candidate=>candidate.failed)?'Média na této stránce nejsou dostupná.':'Připravuji galerii…';frame.append(note);firstPage=false;}
   for(const video of activeVideos)stopMedia(video);activeVideos=nextVideos;host.querySelector('#message')?.remove();
   updateHeading();updateControls();
-  const old=currentFrame;currentFrame=frame;frame.style.zIndex='1';if(old){old.style.zIndex='0';old.setAttribute('aria-hidden','true');}
-  if(s.transition==='fade')frame.classList.add('gallery-fade');if(s.transition==='slide')frame.classList.add('gallery-slide');host.prepend(frame);relayout();if(old)setTimeout(()=>old.remove(),650);
+  const old=currentFrame;currentFrame=frame;
+  if(s.transition==='fade')frame.classList.add('gallery-fade');if(s.transition==='slide')frame.classList.add('gallery-slide');
+  host.prepend(frame);old?.remove();relayout();
   elapsed=0;last=performance.now();minSeconds=ready.length?s.seconds:Math.min(s.seconds,2);pendingMedia=false;loading=false;
   for(const video of activeVideos)playVideo(video);soundButton();audioVolume();
   prefetchFollowing();
