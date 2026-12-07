@@ -33,6 +33,16 @@
   }else if(!embedded&&mode==='kiosk'){width=g.width;height=g.height;}
   const geo=profile.resolve(width,height),shared=projected?root.EduvizePublishedOutput?.metrics:null,header=shared?.header||profile.header(geo,displayMode),text=shared?.text||profile.text(geo,displayMode),style=main.style;
   style.setProperty('--gallery-vmin',Math.min(width,height)/100+'px');style.setProperty('--gallery-vw',width/100+'px');
+  // The shared footer uses viewport units by default. Published output is
+  // scaled into the browser viewport, so resolve those units from the segment.
+  if(mode==='web'){
+   document.documentElement.style.removeProperty('--edu-footer-control-size');
+   document.documentElement.style.removeProperty('--edu-footer-text-size');
+  }else{
+   const vmin=Math.min(width,height)/100;
+   document.documentElement.style.setProperty('--edu-footer-control-size',Math.max(48,Math.min(76,3.8*vmin))+'px');
+   document.documentElement.style.setProperty('--edu-footer-text-size',Math.max(18,Math.min(28,1.5*vmin))+'px');
+  }
   // The public page scales a physical segment into the browser viewport. Keep
   // its outer inset tied to that segment, as in the draft preview.
   style.setProperty('--edu-output-frame','clamp(8px, calc(var(--gallery-vmin, 1vmin) * 1.2), 24px)');
