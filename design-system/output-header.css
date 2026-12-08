@@ -140,11 +140,17 @@ html[data-kiosk-app="news"][data-output-mode] #news-footer{flex-wrap:wrap}
 html[data-kiosk-app="news"][data-output-mode] #news-source{flex:1 1 12em;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* A single bottom row: source at left, actions centered, secondary data at right. */
-html[data-kiosk-app][data-output-mode]{--edu-footer-row-height:calc(var(--edu-footer-control-size) + 16px)}
+html[data-kiosk-app][data-output-mode]{
+ --edu-footer-row-height:calc(var(--edu-footer-control-size) + 16px);
+ --edu-footer-padding-block:8px;
+ --edu-footer-padding-inline:12px;
+ --edu-footer-background:var(--ev-surface);
+}
 html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.gallery-display footer,.edu-document-navigation,#stage .footer,.edu-output-footer),
 html[data-kiosk-app][data-output-mode] .shell>footer.footer{
  box-sizing:border-box!important;min-height:var(--edu-footer-row-height)!important;
- padding:8px 12px!important;background:var(--ev-surface)!important;
+ padding:var(--edu-footer-padding-block) var(--edu-footer-padding-inline)!important;
+ background:var(--edu-footer-background)!important;
  display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
  align-items:center!important;gap:12px!important;
 }
