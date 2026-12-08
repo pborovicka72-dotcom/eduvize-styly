@@ -5,6 +5,8 @@ import vm from 'node:vm';
 
 const source=readFileSync(new URL('../editorial-output.js',import.meta.url),'utf8');
 const css=readFileSync(new URL('../wisdom-output.css',import.meta.url),'utf8');
+const editorialCss=readFileSync(new URL('../editorial-output.css',import.meta.url),'utf8');
+const runtime=readFileSync(new URL('../output-runtime.js',import.meta.url),'utf8');
 function context(){
  const vars=new Map(),attributes=new Map(),classes=new Map(),shellValues=new Map();
  const html={dataset:{},toggleAttribute:(key,on)=>attributes.set(key,on),classList:{toggle:(key,on)=>classes.set(key,on)},style:{setProperty:(key,value)=>vars.set(key,value),removeProperty:key=>vars.delete(key)}};
@@ -18,13 +20,22 @@ function context(){
 }
 test('same physical short side gives live and published Wisdom the same compact typography',()=>{
  const live=context(),published=context();
- live.api.setGeometry({mode:'nsp',short:488});
+ live.api.setGeometry({mode:'nsp',width:2968,height:488,short:488});
  published.api.applyPublished({shell:published.shell,presentation:{mode:'nsp'},metrics:{geometry:{width:2968,height:488,short:488},header:{height:70},text:{body:24}}});
  assert.equal(live.vars.get('--wisdom-segment-vmin'),'4.88px');
  assert.equal(published.vars.get('--wisdom-segment-vmin'),live.vars.get('--wisdom-segment-vmin'));
+ assert.equal(published.vars.get('--edu-output-physical-vmin'),live.vars.get('--edu-output-physical-vmin'));
+ assert.equal(published.html.dataset.wisdomWide,live.html.dataset.wisdomWide);
+ assert.equal(published.html.dataset.wisdomLarge,live.html.dataset.wisdomLarge);
  assert.equal(published.classes.get('nsp-output'),true);
  assert.equal(published.shellValues.get('--edu-text-body'),'24px');
  assert.match(published.shell.style.transform,/scale\(/);
+});
+test('Wisdom layout uses the physical canvas instead of the browser viewport',()=>{
+ assert.match(editorialCss,/--edu-output-physical-vmin/);
+ assert.match(editorialCss,/data-wisdom-wide="true"/);
+ assert.match(editorialCss,/data-wisdom-large="true"/);
+ assert.match(runtime,/physicalFrame=html\.dataset\.kioskApp==='wisdom'/);
 });
 test('Wisdom formatting is supplied by the shared stylesheet',()=>{
  assert.match(css,/\[data-wisdom-compact\].*\.wisdom-quotation/);
