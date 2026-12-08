@@ -18,7 +18,7 @@
    if(!header.getBoundingClientRect().width)continue;
    const frame=header.closest('.web-shell')||header.closest('.page')||header.closest('#news-stage')||header.closest('main');
    if(!frame||frame.classList.contains('wrap'))continue;
-   const physicalFrame=html.dataset.kioskApp==='wisdom'?'clamp(10px,calc(var(--edu-output-physical-vmin,1vmin)*1.5),28px)':'var(--edu-output-frame,24px)';
+   const physicalFrame=html.dataset.kioskApp==='wisdom'&&html.dataset.outputMode==='web'?'clamp(16px,3vw,36px)':'var(--edu-output-frame,24px)';
    frame.style.setProperty('padding',embedded?'0':physicalFrame,'important');
    frame.style.setProperty('box-sizing','border-box','important');
    header.style.setProperty('margin','0','important');

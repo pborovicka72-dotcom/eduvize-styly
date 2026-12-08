@@ -184,6 +184,18 @@ html[data-kiosk-app="documents"][data-output-mode] .edu-document-navigation .con
 html[data-kiosk-app="gallery"][data-output-mode] .gallery-display footer>.gallery-controls{grid-column:2;justify-self:center}
 html[data-kiosk-app][data-output-mode] .edu-output-footer>.footer-caption{grid-column:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 html[data-kiosk-app][data-output-mode] .edu-output-footer>.edu-footer-meta{grid-column:3;justify-self:end;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* A source-only footer uses its full width and never occupies a third row. */
+html[data-kiosk-app][data-output-mode] :is(#footer,.edu-output-footer):not(:has(.edu-footer-meta,.edu-pagination,.edu-kiosk-pagination)){
+ grid-template-columns:minmax(0,1fr)!important;
+}
+html[data-kiosk-app][data-output-mode] .edu-output-footer>.footer-caption{
+ font-size:inherit!important;line-height:inherit!important;grid-column:1!important;
+ display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+ white-space:normal!important;overflow:hidden!important;overflow-wrap:anywhere!important;
+}
+/* Display-only compact and elongated NSP segments omit optional footers by default. */
+html[data-output-mode="nsp"][data-edu-footer-compact]:is([data-edu-interaction="display"],[data-output-interaction="display"])
+ :is(#footer,.edu-output-footer):not([data-edu-footer-always]){display:none!important}
 html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.footer-caption{grid-column:1;grid-row:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html[data-kiosk-app="transport"][data-output-mode] #stage .footer>nav{grid-column:2;grid-row:1;justify-self:center;margin:0!important}
 html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.state{grid-column:3;grid-row:1;justify-self:end;min-width:0}

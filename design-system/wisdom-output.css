@@ -1,14 +1,105 @@
+/* One Wisdom presentation stylesheet for web, NSP, kiosk, preview and publication. */
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:var(--ev-font,system-ui);background:var(--ev-bg);color:var(--ev-text)}
+.edu-wisdom-output .web-shell{padding:clamp(10px,calc(var(--edu-output-physical-vmin,1vmin)*1.5),28px);width:100%;min-height:100dvh;margin:0}
+.edu-wisdom-output #display{min-height:0;min-width:0;flex:1;display:flex}.edu-wisdom-output .web-shell{height:100dvh;display:flex}.edu-wisdom-output .web-header{display:none}
+.edu-wisdom-output .panel{width:100%;min-width:0;display:flex;flex-direction:column;gap:clamp(8px,calc(var(--edu-output-physical-vmin,1vmin)*1.4),28px);min-height:0}
+.edu-wisdom-output .head{display:flex;align-items:center;gap:clamp(10px,calc(var(--edu-output-physical-vmin,1vmin)*2),32px);background:var(--ev-primary);color:var(--ev-primary-text);padding:clamp(10px,calc(var(--edu-output-physical-vmin,1vmin)*2),30px);border-radius:var(--ev-card-radius);flex-shrink:0}
+.edu-wisdom-output h1{font-size:clamp(18px,calc(var(--edu-output-physical-vmin,1vmin)*3.4),60px);font-weight:600;margin:0}.edu-wisdom-output .topic{margin-left:auto;font-size:clamp(12px,calc(var(--edu-output-physical-vmin,1vmin)*2),32px)}
+.edu-wisdom-output .content{background:var(--ev-surface);border:1px solid var(--ev-border);border-radius:var(--ev-card-radius);padding:clamp(12px,calc(var(--edu-output-physical-vmin,1vmin)*3),64px);display:flex;flex:1;min-height:0;min-width:0;flex-direction:column;justify-content:center;gap:clamp(10px,calc(var(--edu-output-physical-vmin,1vmin)*3),40px);overflow:hidden}
+.edu-wisdom-output .quote{margin:0;font-size:clamp(22px,calc(var(--edu-output-physical-vmin,1vmin)*6),100px);line-height:1.3;font-weight:500;overflow-wrap:break-word}.edu-wisdom-output .author{font-size:clamp(16px,calc(var(--edu-output-physical-vmin,1vmin)*3),48px);font-weight:600}.edu-wisdom-output .work,.edu-wisdom-output .source-link{font-size:clamp(12px,calc(var(--edu-output-physical-vmin,1vmin)*1.8),30px);color:var(--ev-muted)}
+.edu-wisdom-output .head .edu-app-icon{--edu-icon-size:clamp(36px,calc(var(--edu-output-physical-vmin,1vmin)*6),120px)}
+
+/* Wisdom: category belongs to the heading; quote, author and work form one figure. */
+html[data-kiosk-app="wisdom"][data-output-mode] .head.edu-output-header{display:flex!important;flex-wrap:nowrap!important;align-items:center!important}
+html[data-kiosk-app="wisdom"][data-output-mode] .wisdom-heading{display:flex;flex-direction:column;justify-content:center;gap:.3em;min-width:0;flex:1}
+html[data-kiosk-app="wisdom"][data-output-mode] .wisdom-heading .topic{margin:0!important;width:auto!important;line-height:1.25!important}
+html[data-kiosk-app="wisdom"][data-output-mode] .wisdom-quotation{margin:0;gap:clamp(20px,calc(var(--edu-output-physical-vmin,1vmin)*3),48px);text-align:left}
+html[data-kiosk-app="wisdom"][data-output-mode] .edu-wisdom-output .content>.quote{font-size:clamp(28px,calc(var(--edu-text-body,24px)*1.6),110px)!important;line-height:1.35!important;font-weight:500;max-width:100%;width:100%;flex:0 0 auto}
+html[data-kiosk-app="wisdom"][data-output-mode] .edu-wisdom-output .content>.quote[data-length="long"]{font-size:clamp(24px,calc(var(--edu-text-body,24px)*1.25),80px)!important}
+html[data-kiosk-app="wisdom"][data-output-mode] .attribution{display:flex;flex:0 0 auto;flex-direction:column;gap:.45em;align-items:flex-start;max-width:60em}
+html[data-kiosk-app="wisdom"][data-output-mode] .attribution .author{font-size:clamp(20px,var(--edu-text-body,24px),64px)!important;line-height:1.25!important;font-weight:700;color:var(--ev-text)}
+html[data-kiosk-app="wisdom"][data-output-mode] .attribution :is(.work,.source-link){font-size:clamp(16px,var(--edu-text-label,18px),40px)!important;line-height:1.4!important}
+html[data-kiosk-app="wisdom"].web-output .edu-wisdom-output .content>.quote{font-size:28px!important}
+html[data-kiosk-app="wisdom"].web-output .wisdom-quotation{gap:28px!important;padding:28px!important}
+html[data-kiosk-app="wisdom"].web-output .attribution :is(.work,.source-link){font-size:16px!important}
+
+/* The shared header owns the heading geometry in every segment. */
+html[data-kiosk-app="wisdom"][data-output-mode] .wisdom-heading{max-width:100%;overflow:hidden}
+html[data-kiosk-app="wisdom"][data-output-mode] .wisdom-quotation{min-width:0}
+html[data-kiosk-app="wisdom"][data-output-mode] .quote{width:100%;max-width:100%;min-width:0;overflow-wrap:break-word}
+/* Wisdom feature card: shared by web, kiosk and every Newline segment.
+   Header colors and geometry remain owned by the shared header/theme system. */
+html[data-kiosk-app="wisdom"][data-output-mode] .edu-wisdom-output #display .wisdom-quotation{
+ position:relative;isolation:isolate;overflow:hidden!important;justify-content:center;
+ padding:clamp(20px,calc(var(--edu-output-physical-vmin,1vmin)*5),96px)!important;gap:clamp(16px,calc(var(--edu-output-physical-vmin,1vmin)*3),48px)!important;
+ box-shadow:0 12px 36px color-mix(in srgb,var(--ev-text) 4%,transparent);
+}
+html[data-kiosk-app="wisdom"][data-output-mode] .wisdom-quotation::before{
+ content:"“";position:absolute;z-index:-1;pointer-events:none;right:4%;top:-.2em;
+ font-family:Georgia,serif;font-size:clamp(180px,calc(var(--edu-output-physical-vmin,1vmin)*35),640px);line-height:1;
+ color:var(--ev-primary);opacity:.07;
+}
+html[data-kiosk-app="wisdom"][data-output-mode] .wisdom-category{
+ display:flex;align-items:center;gap:.7em;flex:none;min-width:0;
+ font-size:clamp(14px,calc(var(--edu-output-physical-vmin,1vmin)*1.8),36px);line-height:1.3;font-weight:700;
+ letter-spacing:.09em;text-transform:uppercase;color:var(--ev-primary);
+}
+html[data-kiosk-app="wisdom"][data-output-mode] .wisdom-category::before{
+ content:"";width:2em;height:3px;flex:none;background:currentColor;
+}
+html[data-kiosk-app="wisdom"][data-output-mode] .wisdom-category:empty{display:none}
+html[data-kiosk-app="wisdom"][data-output-mode] .wisdom-heading .topic{display:none}
+html[data-kiosk-app="wisdom"][data-output-mode] .edu-wisdom-output .content>.quote{
+ font-size:clamp(38px,calc(var(--edu-output-physical-vmin,1vmin)*6),144px)!important;line-height:1.18!important;
+ font-weight:650;letter-spacing:-.025em;max-width:100%;
+}
+html[data-kiosk-app="wisdom"][data-output-mode] .edu-wisdom-output .content>.quote[data-length="long"]{
+ font-size:clamp(28px,calc(var(--edu-output-physical-vmin,1vmin)*4.5),100px)!important;
+}
+html[data-kiosk-app="wisdom"][data-output-mode] .edu-wisdom-output .attribution{
+ border-inline-start:4px solid var(--ev-primary);padding-inline-start:.8em;
+}
+html[data-kiosk-app="wisdom"][data-output-mode] .edu-wisdom-output .attribution .author{
+ font-size:clamp(22px,calc(var(--edu-output-physical-vmin,1vmin)*2.8),64px)!important;
+}
+html[data-kiosk-app="wisdom"].web-output .edu-wisdom-output #display .wisdom-quotation{
+ min-height:clamp(360px,56vh,760px)!important;margin-block:24px;
+}
+html[data-kiosk-app="wisdom"].web-output .edu-wisdom-output #display .content>.quote{
+ font-size:clamp(34px,5vw,76px)!important;
+}
+html[data-kiosk-app="wisdom"].web-output .edu-wisdom-output .attribution .author{
+ font-size:clamp(22px,2.4vw,32px)!important;
+}
+/* The existing kiosk feature card fills the viewport and centres short quotes. */
+html[data-kiosk-app="wisdom"].kiosk-output .edu-wisdom-output .web-shell{display:flex;flex-direction:column}
+html[data-kiosk-app="wisdom"].kiosk-output .edu-wisdom-output #display{flex:1 1 0;min-height:0}
+html[data-kiosk-app="wisdom"].kiosk-output .edu-wisdom-output #display>.panel{height:100%;flex:1 1 0;min-height:0}
+html[data-kiosk-app="wisdom"].kiosk-output .edu-wisdom-output #display .wisdom-quotation{flex:1 1 0!important;min-height:0!important;max-height:none!important}
+html[data-kiosk-app="wisdom"].kiosk-output[data-kiosk-header="light"] .edu-wisdom-output .head{
+ background:transparent;color:var(--ev-text);border-radius:0;border-bottom:0;
+}
+html[data-kiosk-app="wisdom"].kiosk-output[data-kiosk-header="light"] .edu-wisdom-output .head .head-icon{color:var(--ev-primary);background:var(--ev-secondary)}
+html[data-wisdom-wide="true"][data-kiosk-app="wisdom"][data-output-mode]:not(.web-output) .edu-wisdom-output #display .wisdom-quotation{
+ padding:clamp(12px,calc(var(--edu-output-physical-vmin,1vmin)*3),48px)!important;gap:clamp(8px,calc(var(--edu-output-physical-vmin,1vmin)*2),24px)!important;min-height:0!important;
+}
+/* Large wisdom segments: a readable, centred text block rather than a poster.
+   Small segments, shared headers and ordinary web keep their existing geometry. */
+html[data-wisdom-large="true"][data-kiosk-app="wisdom"].nsp-output .edu-wisdom-output #display .content>.quote,
+html[data-wisdom-large="true"][data-kiosk-app="wisdom"].nsp-output .edu-wisdom-output #display .content>.quote[data-length="long"]{
+  font-size:clamp(32px,calc(var(--edu-text-body,40px)*1.15),112px)!important;
+  line-height:1.3!important;
+}
+html[data-wisdom-large="true"][data-kiosk-app="wisdom"].nsp-output .edu-wisdom-output #display .content>:is(.wisdom-category,.quote,.attribution){
+  width:100%;max-width:1440px;align-self:center;
+}
+
 /* Lifecycle visibility and established Wisdom preview roles; no News typography. */
 .edu-wisdom-output [hidden]{display:none!important}
 .edu-wisdom-output{font-family:var(--edu-admin-font,system-ui)}
 html[data-kiosk-app="wisdom"] .edu-wisdom-output .edu-output-header .edu-header-title{font-weight:650!important;line-height:1.12!important}
-html[data-kiosk-app="wisdom"].kiosk-output .edu-wisdom-output .web-shell{padding:0!important}
-
-/* A published NSP segment is scaled inside a browser viewport. The native preview
-   instead has the segment as its viewport. Keep compact Wisdom measurements equal. */
-html[data-kiosk-app="wisdom"][data-output-mode="nsp"][data-wisdom-compact] .edu-wisdom-output .web-shell{
- padding:clamp(10px,calc(var(--wisdom-segment-vmin)*1.5),28px);
-}
+/* The shared output frame owns outer margins in NSP and kiosk, including embedded kiosk. */
+/* Compact text sizing follows the physical segment in both previews and publication. */
 html[data-kiosk-app="wisdom"][data-output-mode="nsp"][data-wisdom-compact] .edu-wisdom-output .panel{
  gap:clamp(8px,calc(var(--wisdom-segment-vmin)*1.4),28px);
 }

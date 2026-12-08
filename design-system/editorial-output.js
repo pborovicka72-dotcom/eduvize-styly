@@ -4,6 +4,7 @@
   const side=Number(short),w=Number(width),h=Number(height),compact=mode==='nsp'&&side<720;
   const html=document.documentElement;
   html.toggleAttribute('data-wisdom-compact',compact);
+  html.toggleAttribute('data-edu-footer-compact',mode==='nsp'&&(compact||w/h>=2.7||w/h<=.55));
   html.dataset.wisdomWide=String(mode!=='web'&&w/h>=2.7);
   html.dataset.wisdomLarge=String(mode==='nsp'&&w>1200&&h>720);
   if(mode!=='web'&&Number.isFinite(side)&&side>0)html.style.setProperty('--edu-output-physical-vmin',side/100+'px');
@@ -105,11 +106,12 @@
   const title=String(q?.work_title||'').trim();
   $('work').textContent=/^(Rozhovor nebo doložený veřejný výrok|.*u zahraničních autorů český překlad)/i.test(title)?'':title;
   $('work').hidden=!$('work').textContent;
-  const footer=$('footer'),source=$('footer-source'),meta=$('footer-meta');
-  if(!footer||!source||!meta)throw Error('Wisdom footer structure is missing');
+  const footer=$('footer'),source=$('footer-source');
+  if(!footer||!source)throw Error('Wisdom footer structure is missing');
   const provenance=String(q?.source||'').trim();
   source.textContent=provenance?'Původ citátu: '+provenance:'';
-  meta.hidden=!provenance;footer.hidden=!provenance;
+  source.title=source.textContent;
+  footer.hidden=!provenance;
   footer.dataset.rights=String(q?.license||q?.rights||'');
  }
  function show(){if(current)renderQuote(root.EduvizeWisdomSelection.choose(current.payload));}
