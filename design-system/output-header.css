@@ -116,11 +116,11 @@ html[data-kiosk-app][data-output-mode] :is(
 ) :is(.footer-caption,#news-source,.updated,[data-edu-source-details]){font-size:inherit!important;line-height:inherit!important}
 html[data-kiosk-app][data-output-mode] :is(
  .edu-pagination,.edu-kiosk-pagination,.news-page-controls,#news-pages,
- .sis-ov-pager,.gallery-controls,#stage .footer nav[aria-label="Stránkování"]
+ .sis-ov-pager,.gallery-controls,.footer nav[aria-label="Stránkování"]
 ){align-items:center!important;justify-content:center;gap:12px!important;flex-wrap:wrap;min-width:0}
 html[data-kiosk-app][data-output-mode] :is(
  .edu-pagination-button,.edu-kiosk-pagination:not(.edu-auto-pagination) button,
- .news-page-controls button,#news-pages button,#stage .footer nav[aria-label="Stránkování"] button,
+ .news-page-controls button,#news-pages button,.footer nav[aria-label="Stránkování"] button,
  .gallery-controls button,.sis-ov-pager button
 ){box-sizing:border-box!important;min-height:var(--edu-footer-control-size)!important;
  padding:8px 18px!important;border:1px solid var(--ev-border)!important;
@@ -129,26 +129,26 @@ html[data-kiosk-app][data-output-mode] :is(
  display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;touch-action:manipulation}
 html[data-kiosk-app][data-output-mode] :is(
  .edu-pagination-status,.edu-kiosk-pagination>span,.sis-ov-pager>span,
- #news-page,#page-info,#pageLabel,#stage .footer nav[aria-label="Stránkování"] #page
+ #news-page,#page-info,#pageLabel,.footer nav[aria-label="Stránkování"] #page
 ){display:inline-block!important;min-width:3ch;font:500 var(--edu-footer-control-font)/1.2 var(--edu-admin-font,system-ui)!important;
  color:var(--ev-muted,var(--ev-text))!important;font-variant-numeric:tabular-nums!important;
  white-space:nowrap!important;text-align:center!important}
 html[data-kiosk-app][data-output-mode] :is(.edu-pagination-status,.edu-kiosk-pagination>span,#news-page,#page-info,#pageLabel)[hidden],
 html[data-kiosk-app][data-output-mode] :is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.sis-ov-pager)[hidden]{display:none!important}
-html[data-kiosk-app][data-output-mode] :is(#news-footer,.gallery-display footer,#stage .footer){gap:12px!important}
+html[data-kiosk-app][data-output-mode] :is(#news-footer,.gallery-display footer){gap:12px!important}
 html[data-kiosk-app="news"][data-output-mode] #news-footer{flex-wrap:wrap}
 html[data-kiosk-app="news"][data-output-mode] #news-source{flex:1 1 12em;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* A single bottom row: source at left, actions centered, secondary data at right. */
 html[data-kiosk-app][data-output-mode]{--edu-footer-row-height:calc(var(--edu-footer-control-size) + 16px)}
-html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.gallery-display footer,.edu-document-navigation,#stage .footer,.edu-output-footer),
+html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.gallery-display footer,.edu-document-navigation,.edu-output-footer),
 html[data-kiosk-app][data-output-mode] .shell>footer.footer{
  box-sizing:border-box!important;min-height:var(--edu-footer-row-height)!important;
  padding:8px 12px!important;background:var(--ev-surface)!important;
  display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
  align-items:center!important;gap:12px!important;
 }
-html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.gallery-display footer,.edu-document-navigation,#stage .footer,.edu-output-footer)[hidden],
+html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.gallery-display footer,.edu-document-navigation,.edu-output-footer)[hidden],
 html[data-kiosk-app][data-output-mode] .shell>footer.footer[hidden]{display:none!important}
 html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source) > :first-child,
 html[data-kiosk-app][data-output-mode] .shell>footer.footer > :first-child{grid-column:1;min-width:0}
@@ -184,47 +184,6 @@ html[data-kiosk-app="documents"][data-output-mode] .edu-document-navigation .con
 html[data-kiosk-app="gallery"][data-output-mode] .gallery-display footer>.gallery-controls{grid-column:2;justify-self:center}
 html[data-kiosk-app][data-output-mode] .edu-output-footer>.footer-caption{grid-column:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 html[data-kiosk-app][data-output-mode] .edu-output-footer>.edu-footer-meta{grid-column:3;justify-self:end;min-width:0;overflow:hidden;text-overflow:ellipsis}
-html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.footer-caption{grid-column:1;grid-row:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html[data-kiosk-app="transport"][data-output-mode] #stage .footer>nav{grid-column:2;grid-row:1;justify-self:center;margin:0!important}
-html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.state{grid-column:3;grid-row:1;justify-self:end;min-width:0}
-/* The transport board also has a source verification timestamp. Keep it in
-   its own row so it cannot cover the live/planned-data status. */
-html[data-kiosk-app="transport"][data-output-mode]:not(.web-output) #stage .footer:has(>#updated){grid-template-rows:auto auto}
-html[data-kiosk-app="transport"][data-output-mode]:not(.web-output) #stage .footer:has(>#updated)>.footer-caption,
-html[data-kiosk-app="transport"][data-output-mode]:not(.web-output) #stage .footer:has(>#updated)>nav{grid-row:1/3}
-html[data-kiosk-app="transport"][data-output-mode]:not(.web-output) #stage .footer:has(>#updated)>#updated{grid-column:3;grid-row:2;justify-self:end}
-/* The transport editor keeps its pager next to the footer in the DOM. Give
-   both the same grid row and reserve the centered control width in the footer. */
-html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination){
- display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
-}
-html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.head{grid-row:1}
-html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.body{grid-row:2}
-html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.footer{
- grid-column:1;grid-row:3;display:grid!important;
- grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
- align-items:center;gap:4px 12px!important;min-height:var(--edu-footer-row-height);
- padding:8px 12px!important;background:var(--ev-surface)!important;
- font-size:var(--edu-footer-text-size)!important;line-height:1.3!important;
-}
-html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.footer>.state{
- grid-column:1;grid-row:1;min-width:0;font-size:inherit!important;
-}
-html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.footer>.footer-caption{
- grid-column:1;grid-row:2;min-width:0;font-size:inherit!important;
-}
-html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.footer>#pagination{
- grid-column:2;grid-row:1/3;min-width:calc(2*var(--edu-footer-control-size) + 10ch + 24px);
- visibility:hidden;
-}
-html[data-kiosk-app="transport"][data-output-mode] .panel:has(>.edu-kiosk-pagination)>.footer>#updated{
- grid-column:3;grid-row:1/3;justify-self:end;min-width:0;font-size:inherit!important;
-}
-html[data-kiosk-app="transport"][data-output-mode] .panel>.edu-kiosk-pagination{
- grid-column:1;grid-row:3;z-index:1;justify-self:center;align-self:center;
- margin:0!important;padding:0!important;min-height:0!important;background:transparent!important;
-}
-
 /* In a narrow segment the controls stay centered in the first row; source
    and update details share the second row and may wrap within their cells. */
 @media (max-width:1280px){
@@ -256,55 +215,28 @@ html[data-kiosk-app="transport"][data-output-mode] .panel>.edu-kiosk-pagination{
   grid-column:1/-1;grid-row:1;justify-self:center;
  }
 
-@media (max-width:1100px){
- html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) #stage .footer{
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
- }
- html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) #stage .footer>.state{grid-column:2;grid-row:1}
- html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) #stage .footer>nav{grid-column:1/-1;grid-row:2}
- html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]):not(.web-output) #stage .footer:has(>#updated)>#updated{grid-column:2;grid-row:2}
-}
-/* NSP responds to its verified segment width, independent of browser size. */
-
- html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) #stage .footer{
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
- }
- html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) #stage .footer>.state{grid-column:2;grid-row:1}
- html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) #stage .footer>nav{grid-column:1/-1;grid-row:2}
- html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]):not(.web-output) #stage .footer:has(>#updated)>#updated{grid-column:2;grid-row:2}
-
 @media (max-width:760px){
- html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source,#stage .footer){
+ html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source){
   grid-template-columns:minmax(0,1fr)!important;
  }
- html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source)>:first-child,
- html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) #stage .footer>.footer-caption{
+ html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source)>:first-child{
   grid-column:1;grid-row:1;justify-self:start;
  }
- html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source)>:is(.edu-pagination,.edu-kiosk-pagination,#news-pages),
- html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) #stage .footer>nav{
+ html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source)>:is(.edu-pagination,.edu-kiosk-pagination,#news-pages){
   grid-column:1;grid-row:2;justify-self:center;
- }
- html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) #stage .footer>.state{
-  grid-column:1;grid-row:3;justify-self:start;justify-content:flex-start;
  }
  html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source)>.edu-footer-meta{grid-column:1;grid-row:3;justify-self:end}
 }
 /* NSP responds to its verified segment width, independent of browser size. */
 
- html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) :is(#news-footer,#menu-source,#stage .footer){
+ html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) :is(#news-footer,#menu-source){
   grid-template-columns:minmax(0,1fr)!important;
  }
- html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) :is(#news-footer,#menu-source)>:first-child,
- html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) #stage .footer>.footer-caption{
+ html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) :is(#news-footer,#menu-source)>:first-child{
   grid-column:1;grid-row:1;justify-self:start;
  }
- html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) :is(#news-footer,#menu-source)>:is(.edu-pagination,.edu-kiosk-pagination,#news-pages),
- html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) #stage .footer>nav{
+ html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) :is(#news-footer,#menu-source)>:is(.edu-pagination,.edu-kiosk-pagination,#news-pages){
   grid-column:1;grid-row:2;justify-self:center;
- }
- html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) #stage .footer>.state{
-  grid-column:1;grid-row:3;justify-self:start;justify-content:flex-start;
  }
  html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) :is(#news-footer,#menu-source)>.edu-footer-meta{grid-column:1;grid-row:3;justify-self:end}
 
@@ -380,15 +312,4 @@ html[data-output-mode="nsp"][data-kiosk-app] .edu-output-header .edu-header-titl
  overflow-wrap:anywhere!important;
 }
 
-/* Keep the same global footer surface and grid with or without touch controls. */
-html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel:not(:has(>.edu-kiosk-pagination))>.footer{
- display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
- grid-template-rows:auto auto!important;align-items:center!important;gap:4px 12px!important;
- min-height:var(--edu-footer-row-height)!important;padding:8px 12px!important;
- background:var(--ev-surface)!important;font-size:var(--edu-footer-text-size)!important;line-height:1.3!important;
-}
-html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel:not(:has(>.edu-kiosk-pagination))>.footer>.state{grid-column:1!important;grid-row:1!important;min-width:0}
-html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel:not(:has(>.edu-kiosk-pagination))>.footer>.footer-caption{grid-column:1!important;grid-row:2!important;min-width:0}
-html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel:not(:has(>.edu-kiosk-pagination))>.footer>#pagination{grid-column:2!important;grid-row:1/3!important;justify-self:center!important;min-width:0;visibility:visible!important}
-html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel:not(:has(>.edu-kiosk-pagination))>.footer>#updated{grid-column:3!important;grid-row:1/3!important;justify-self:end!important;min-width:0}
 html[data-kiosk-app="transport"][data-output-mode] .page{container:transport-frame / inline-size}
