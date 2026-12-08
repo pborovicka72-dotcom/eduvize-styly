@@ -62,6 +62,74 @@
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })(window);
 
+/* One Wisdom view for the native preview and every published presentation.
+   Entry points supply verified data; this module owns DOM, geometry and rotation. */
+(function(root){'use strict';
+ let current=null,timer=null;
+ const $=id=>root.document.getElementById(id);
+ function stop(){root.clearInterval(timer);timer=null;current=null;}
+ function previewPresentation(){
+  const query=new URLSearchParams(root.location.search);
+  const display=$('display');
+  const mode=query.get('viewMode')==='nsp'||display?.dataset.signage==='true'?'nsp':query.get('viewMode')==='kiosk'?'kiosk':'web';
+  const rect=root.EduvizeNSPLayouts?.layouts?.[query.get('segment_orientation')||query.get('orientation')]
+   ?.[query.get('segment_style')||query.get('style')]
+   ?.[Number(query.get('segment_block')||query.get('block'))-1];
+  return {mode,short:rect?Math.min(...rect):Math.min(root.innerWidth,root.innerHeight)};
+ }
+ function layout(){
+  if(!current){
+   if($('wisdom-loading')){
+    const display=$('display');
+    display.dataset.mode=display.dataset.signage==='true'?'panel':'full';
+    display.dataset.size='auto';display.dataset.header='yes';display.dataset.footer='yes';
+    root.EduvizeWisdomLayout.setGeometry(previewPresentation());
+   }
+   return;
+  }
+  if(current.metrics)root.EduvizeWisdomLayout.applyPublished({shell:current.shell,presentation:current.presentation,metrics:current.metrics});
+  else root.EduvizeWisdomLayout.setGeometry(previewPresentation());
+ }
+ function renderQuote(quote){
+  const q=quote||null;
+  const loading=$('wisdom-loading');if(loading)loading.hidden=true;
+  $('quote').textContent=q?.text||'Pro zvolené nastavení nejsou dostupné citáty.';
+  $('quote').dataset.length=q?.text?.length>300?'long':q?.text?.length>170?'medium':'short';
+  $('author').textContent=q?.author||'';
+  $('topic').textContent=q?.topic||'';
+  const title=String(q?.work_title||'').trim();
+  $('work').textContent=/^(Rozhovor nebo doložený veřejný výrok|.*u zahraničních autorů český překlad)/i.test(title)?'':title;
+  $('work').hidden=!$('work').textContent;
+  const footer=$('footer'),source=$('footer-source'),meta=$('footer-meta');
+  if(!footer||!source||!meta)throw Error('Wisdom footer structure is missing');
+  const provenance=String(q?.source||'').trim();
+  source.textContent=provenance?'Původ citátu: '+provenance:'';
+  meta.hidden=!provenance;footer.hidden=!provenance;
+  footer.dataset.rights=String(q?.license||q?.rights||'');
+ }
+ function show(){if(current)renderQuote(root.EduvizeWisdomSelection.choose(current.payload));}
+ function mount({payload,presentation,metrics=null,shell=root.document.querySelector('.web-shell'),status=null,signal=null,allowEmpty=false}){
+  if(!payload?.settings||!Array.isArray(payload.quotes)||(!allowEmpty&&!payload.quotes.length)||payload.quotes.length>1000
+   ||!Number.isInteger(payload.settings.dailyCount)||payload.settings.dailyCount<1||payload.settings.dailyCount>3)throw Error('Invalid Wisdom output');
+  stop();if(signal?.aborted)return;
+  const entry={payload,presentation,metrics,shell};current=entry;
+  signal?.addEventListener('abort',()=>{if(current===entry)stop();},{once:true});
+  if(shell)shell.hidden=false;
+  if(status)status.hidden=true;
+  layout();show();
+  timer=root.setInterval(()=>{if(!root.document.hidden)show();},60000);
+ }
+ function clear({shell=root.document.querySelector('.web-shell'),status=null,message='Výstup není dostupný.'}={}){
+  stop();if(shell)shell.hidden=true;
+  $('quote').textContent='';
+  if(status){status.hidden=false;status.textContent=message;}
+ }
+ function previewError(message){renderQuote(null);$('quote').textContent=message;}
+ function statusError(status,message){if(status){status.hidden=false;status.textContent=message;}}
+ root.addEventListener('resize',layout);
+ root.EduvizeWisdomView=Object.freeze({mount,layout,clear,renderQuote,previewError,statusError,previewPresentation});
+})(window);
+
 /* News cards adapt to their available content area; shared headers keep their geometry. */
 (function(root){
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
