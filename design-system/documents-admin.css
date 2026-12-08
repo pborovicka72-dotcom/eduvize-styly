@@ -33,6 +33,9 @@
 .edu-output-section #document-output-status:empty{display:none}
 .edu-output-section .edu-profile-current{margin-top:12px}
 
-.edu-document-delete-dialog{width:min(640px,calc(100vw - 32px));max-height:85dvh;overflow:auto}
+.edu-document-delete-dialog{width:min(640px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto}
+.edu-document-delete-dialog[open]{box-sizing:border-box;block-size:min(350px,calc(100dvh - 32px));display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
 .edu-document-delete-dialog h2{margin-top:0}
+.edu-document-delete-dialog .edu-document-usage{min-block-size:0;overflow:auto;overscroll-behavior:contain}
+.edu-document-delete-dialog .edu-document-usage details>summary{padding:8px 0}
 .edu-document-delete-dialog .edu-admin__actions{justify-content:flex-end;margin-top:20px}
