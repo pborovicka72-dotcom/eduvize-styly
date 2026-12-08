@@ -64,7 +64,7 @@
  }
 
  function read(storage){try{const s=JSON.parse(storage.getItem(KEY)||'null');return s&&typeof s.token==='string'&&s.token.startsWith('edu_')&&Number.isFinite(s.expiresAt)&&s.expiresAt*1000>Date.now()?s:null;}catch{return null}}
- function stored(){try{const tab=read(sessionStorage),local=read(localStorage);return tab&&local?.token===tab.token?tab:sessionStorage.getItem('eduvize-admin-session-fallback')==='1'?tab||local:local||tab}catch{return null}}
+ function stored(){try{const tab=read(sessionStorage),local=read(localStorage);if(tab&&local&&tab.token!==local.token&&!isHub&&!isAccount&&tab.schoolId&&tab.schoolId===local.schoolId&&tab.scopes?.includes('configurations')&&!local.scopes?.includes('configurations'))return tab;return tab&&local?.token===tab.token?tab:sessionStorage.getItem('eduvize-admin-session-fallback')==='1'?tab||local:local||tab}catch{return null}}
  function persist(s,central=false){const value=JSON.stringify(s);sessionStorage.setItem(KEY,value);if(central||read(localStorage)?.token===s.token)localStorage.setItem(KEY,value);if(central)sessionStorage.removeItem('eduvize-admin-session-fallback')}
  function save(s,central=false){refreshVersion++;session=s;validated=true;try{persist(s,central)}catch{try{sessionStorage.setItem(KEY,JSON.stringify(s));sessionStorage.setItem('eduvize-admin-session-fallback','1');message='Prohlížeč nepovolil trvalé zapamatování. Přihlášení platí v této kartě.';}catch{message='Prohlížeč nepovolil zapamatování přihlášení.';}}changed();}
  function clear(all=false){refreshVersion++;const previous=session?.token;session=null;validated=false;try{if(all||read(sessionStorage)?.token===previous)sessionStorage.removeItem(KEY);if(all||read(localStorage)?.token===previous)localStorage.removeItem(KEY);}catch{}changed();}
@@ -97,6 +97,14 @@
   sessionStorage.setItem('eduvize-ms-login-v1',pending);try{localStorage.setItem('eduvize-ms-login-v1',pending);}catch{}
   const url=new URL(DOCS+'/auth/microsoft/login');url.searchParams.set('proof',proof);url.searchParams.set('remember',remember?'true':'false');root.top.location.assign(url.href);
  }
+ async function upgradeWisdomSession(){
+  if(location.pathname!=='/eduvize-moudrost-dne/config.html'||!session?.schoolId||getToken('configurations')||!getToken('documents'))return;
+  const parent=session;
+  const handoff=await json(await sessionFetch(CENTRAL+'/api/admin-session/handoff',{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+parent.token,'Content-Type':'application/json'},body:JSON.stringify({returnTo:cleanUrl().href})}));
+  const child=await json(await sessionFetch(CENTRAL+'/api/admin-session/redeem',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:handoff.code})}));
+  if(child.schoolId!==parent.schoolId||child.profileId!==parent.profileId||!child.scopes?.includes('configurations'))throw Error('Oprávnění pro správu výstupů se nepodařilo obnovit. Otevřete Moudrost dne z nabídky aplikací.');
+  save(child);
+ }
  async function initialize(){
   try{sessionStorage.removeItem('eduvize-documents-admin-token');}catch{}
   const u=new URL(location.href),hash=new URLSearchParams(u.hash.slice(1)),code=hash.get('edu-auth-code');
@@ -122,6 +130,7 @@
    catch(error){message=error.message;clear();return;}
   }
   await refresh();
+  try{await upgradeWisdomSession();}catch(error){message=error.message;changed();}
  }
  function need(scope){message=scope==='styles'?'Pro správu stylů se přihlaste na stránce Účet a konfigurace.':'Pro práci s aplikacemi se přihlaste na stránce Účet a konfigurace.';renderBanner();return message;}
  function failure(status,text=''){

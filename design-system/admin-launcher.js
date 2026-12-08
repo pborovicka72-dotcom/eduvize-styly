@@ -16,7 +16,7 @@
   if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
   const link=event.target.closest('a[href]'),auth=root.EduvizeAdminAuth;if(!link||!auth)return;
   const u=new URL(link.href),admin=(u.origin===auth.CENTRAL&&['/','/design-system','/design-system/'].includes(u.pathname))||(/\/config(?:\.html)?$/.test(u.pathname)&&[(location.origin+""),auth.DOCS,(location.origin+"/pocasi"),(location.origin+"/aktuality"),(location.origin+"/prubeh-dne"),(location.origin+"/skolni-systemy"),'http://127.0.0.1:8789',(location.origin+"/jidelnicek"),'http://127.0.0.1:8790'].includes(u.origin));
-  if(!admin||u.origin===location.origin)return;event.preventDefault();
+  if(!admin||(u.origin===location.origin&&u.pathname!=='/eduvize-moudrost-dne/config.html'))return;event.preventDefault();
   try{await auth.ready;if(auth.status().connected)location.assign(await auth.handoff(u.href));else location.assign(auth.loginUrl(u.href));}catch(error){const status=document.getElementById('application-launch-status');if(status)status.textContent=error.message;}
  });
 })(window);
