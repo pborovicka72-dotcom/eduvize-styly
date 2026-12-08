@@ -105,11 +105,14 @@
     const header = document.querySelector('.edu-output-header');
     if (header) {
       const position = () => {
-        const bottom = header.getBoundingClientRect().bottom;
-        if (bottom > 0) document.documentElement.style.setProperty('--edu-loading-top', `${Math.round(bottom)}px`);
+        const visible = header.getClientRects().length > 0;
+        const bottom = visible ? header.getBoundingClientRect().bottom : 0;
+        document.documentElement.style.setProperty('--edu-loading-top', `${Math.max(0, Math.round(bottom))}px`);
       };
       position();
       if (root.ResizeObserver) new ResizeObserver(position).observe(header);
+      const shell = header.closest('.web-shell, .shell');
+      if (shell) new MutationObserver(position).observe(shell, { attributes: true, attributeFilter: ['hidden'] });
     }
     const stage = document.getElementById('stage');
     if (stage?.classList.contains('gallery-stage')) {
