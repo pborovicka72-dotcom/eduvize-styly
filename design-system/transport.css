@@ -143,3 +143,16 @@ html[data-transport-single-stop="true"][data-kiosk-app="transport"][data-output-
 html[data-transport-single-stop="true"][data-kiosk-app="transport"][data-output-mode]:not(.web-output) :is(.table-header,.departure){grid-template-columns:calc(var(--transport-time)*2.85) calc(var(--transport-route)*3.9) minmax(0,1fr) calc(var(--transport-time)*3.1)!important}
 html.web-output[data-transport-single-stop="true"][data-kiosk-app="transport"][data-output-mode] :is(.table-header,.departure){grid-template-columns:4.5em 4em minmax(0,1fr) 4.7em!important}
 @media(max-width:600px){html[data-transport-single-stop="true"] :is(.table-header,.departure){grid-template-columns:3.3em 3em minmax(0,1fr) 2.8em!important}}
+
+/* Ordinary transport output: identical logo, header and responsive content framing in preview and publication. */
+.transport-web-brand{display:none}
+html.web-output[data-kiosk-app="transport"] .site-header{max-width:1440px!important;min-height:0!important;height:auto!important;margin:0 auto!important;padding:clamp(16px,3vw,40px) clamp(16px,3vw,40px) clamp(16px,2vw,24px)!important}
+html.web-output[data-kiosk-app="transport"] .site-header .edu-brand-logo{display:block!important;width:clamp(168px,22vw,260px)!important;height:auto!important;max-height:none!important}
+html.web-output[data-kiosk-app="transport"] .site-header .edu-web-heading{display:none!important}
+html.web-output[data-kiosk-app="transport"] body:not(.transport-public) .page{max-width:1440px!important;padding:0 clamp(16px,3vw,40px) clamp(16px,3vw,40px)!important}
+html.web-output[data-kiosk-app="transport"] body.transport-public #stage{display:flex!important;flex-direction:column!important;max-width:1440px!important;min-height:100dvh!important;padding:clamp(16px,3vw,40px)!important;gap:clamp(16px,2vw,24px)!important}
+html.web-output[data-kiosk-app="transport"] .transport-web-brand{display:block;flex:none}
+html.web-output[data-kiosk-app="transport"] .transport-web-brand img{display:block;width:clamp(168px,22vw,260px);max-width:100%;height:auto}
+html.web-output[data-kiosk-app="transport"] .page>.panel{height:auto;min-height:0;flex:none}
+html.web-output[data-kiosk-app="transport"] .head{height:96px!important;min-height:96px!important;max-height:96px!important}
+@media(max-width:650px){html.web-output[data-kiosk-app="transport"] .head{height:auto!important;min-height:72px!important;max-height:none!important}}

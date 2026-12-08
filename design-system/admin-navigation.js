@@ -16,7 +16,7 @@
   root.location.assign(url.href);return null;
  }
  function normalizeElement(element){
-  if(element.matches('a[href]:not([download])[data-edu-open-new-tab-output]')&&/^(news|docs|gallery|menu)$/.test(element.dataset.ordinaryApp||'')){
+  if(element.matches('a[href]:not([download])[data-edu-open-new-tab-output]')&&/^(news|docs|gallery|menu|transit)$/.test(element.dataset.ordinaryApp||'')){
    let url;try{url=new URL(element.href,root.location.href);}catch{}
    const allowed=url?.origin===root.location.origin&&/^\/o\/[a-f0-9]{32}$/.test(url.pathname)&&!url.search&&!url.hash;
    const target=allowed?'_blank':'_self';if(element.target!==target)element.target=target;
