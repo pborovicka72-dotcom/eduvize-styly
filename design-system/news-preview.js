@@ -24,7 +24,15 @@
    }
    throw Error('News preview did not finish loading');
   }
-  frame.addEventListener('load',async()=>{try{const actual=new URL(frame.contentWindow.location.href);if(actual.href==='about:blank')return;if(actual.origin!==url.origin||actual.pathname!==url.pathname||actual.search!==url.search||(!authPreview&&actual.hash)||(authPreview&&actual.hash&&actual.hash!==url.hash))throw Error('Redirected preview');if(!authPreview&&!isDocuments&&!isGallery&&!isWeather&&!isWisdom&&!isHolidays&&!isCalendar)await waitForNews();status.hidden=true;host.hidden=false;viewport.fit();}catch{fail();}});
+  async function waitForDocuments(){
+   const deadline=Date.now()+45000;
+   while(Date.now()<deadline){
+    if(frame.contentDocument?.documentElement?.dataset.eduPreviewReady==='true')return;
+    await new Promise(resolve=>root.setTimeout(resolve,100));
+   }
+   throw Error('Documents preview did not finish loading');
+  }
+  frame.addEventListener('load',async()=>{try{const actual=new URL(frame.contentWindow.location.href);if(actual.href==='about:blank')return;if(actual.origin!==url.origin||actual.pathname!==url.pathname||actual.search!==url.search||(!authPreview&&actual.hash)||(authPreview&&actual.hash&&actual.hash!==url.hash))throw Error('Redirected preview');if(isDocuments)await waitForDocuments();else if(!authPreview&&!isGallery&&!isWeather&&!isWisdom&&!isHolidays&&!isCalendar)await waitForNews();status.hidden=true;host.hidden=false;viewport.fit();}catch{fail();}});
   viewport=root.EduvizePreviewViewport.mount(frame,{host,width,height,aspect:false});frame.src=url.href;
  }catch{fail();}
 })(window);
