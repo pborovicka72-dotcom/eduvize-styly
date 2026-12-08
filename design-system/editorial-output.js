@@ -1,15 +1,19 @@
 /* Fit complete quotations to the actual content box in both NSP and kiosk. */
 (function(root){
- function setWisdomGeometry({mode,short}){
-  const side=Number(short),compact=mode==='nsp'&&side<720;
+ function setWisdomGeometry({mode,short,width,height}){
+  const side=Number(short),w=Number(width),h=Number(height),compact=mode==='nsp'&&side<720;
   const html=document.documentElement;
   html.toggleAttribute('data-wisdom-compact',compact);
+  html.dataset.wisdomWide=String(mode!=='web'&&w/h>=2.7);
+  html.dataset.wisdomLarge=String(mode==='nsp'&&w>1200&&h>720);
+  if(mode!=='web'&&Number.isFinite(side)&&side>0)html.style.setProperty('--edu-output-physical-vmin',side/100+'px');
+  else html.style.removeProperty('--edu-output-physical-vmin');
   if(compact)html.style.setProperty('--wisdom-segment-vmin',side/100+'px');
   else html.style.removeProperty('--wisdom-segment-vmin');
  }
  function applyWisdomPublished({shell,presentation:p,metrics:m}){
   const html=document.documentElement;
-  setWisdomGeometry({mode:p.mode,short:m.geometry.short});
+  setWisdomGeometry({mode:p.mode,...m.geometry});
   for(const mode of ['web','nsp','kiosk'])html.classList.toggle(mode+'-output',p.mode===mode);
   if(p.mode==='web'&&!shell.querySelector('.edu-web-header'))root.EduvizeBrand?.mount('web');
   html.dataset.secondarySources=p.mode!=='web'&&(m.geometry.width/m.geometry.height>=2.7||(m.geometry.width<=1200&&m.geometry.height<=720))?'hidden':'visible';
@@ -75,7 +79,8 @@
   const rect=root.EduvizeNSPLayouts?.layouts?.[query.get('segment_orientation')||query.get('orientation')]
    ?.[query.get('segment_style')||query.get('style')]
    ?.[Number(query.get('segment_block')||query.get('block'))-1];
-  return {mode,short:rect?Math.min(...rect):Math.min(root.innerWidth,root.innerHeight)};
+  const [width,height]=rect||[root.innerWidth,root.innerHeight];
+  return {mode,width,height,short:Math.min(width,height)};
  }
  function layout(){
   if(!current){
