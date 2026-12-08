@@ -9,10 +9,12 @@ function context(){
  const vars=new Map(),attributes=new Map(),classes=new Map(),shellValues=new Map();
  const html={dataset:{},toggleAttribute:(key,on)=>attributes.set(key,on),classList:{toggle:(key,on)=>classes.set(key,on)},style:{setProperty:(key,value)=>vars.set(key,value),removeProperty:key=>vars.delete(key)}};
  const shell={style:{setProperty:(key,value)=>shellValues.set(key,value),removeProperty:key=>shellValues.delete(key)},querySelector:()=>null};
- const document={documentElement:html,readyState:'loading',addEventListener(){}};
- const window={document,innerWidth:3072,innerHeight:1800,addEventListener(){},EduvizeOutputHeader:{update(){}}};
- vm.runInNewContext(source,{window,document,Number,Math,Object,MutationObserver(){},ResizeObserver(){}});
- return {api:window.EduvizeWisdomLayout,vars,attributes,classes,shellValues,shell,html};
+ const nodes=new Map();
+ for(const name of ['display','quote','author','topic','work','footer','footer-source','footer-meta','wisdom-loading'])nodes.set(name,{textContent:'',hidden:false,dataset:{}});
+ const document={documentElement:html,readyState:'loading',hidden:false,addEventListener(){},getElementById:id=>nodes.get(id),querySelector:()=>shell};
+ const window={document,location:{search:'?viewMode=nsp&segment_orientation=landscape&segment_style=6&segment_block=4'},innerWidth:3072,innerHeight:1800,addEventListener(){},setInterval:()=>1,clearInterval(){},EduvizeOutputHeader:{update(){}},EduvizeNSPLayouts:{layouts:{landscape:{6:[[2968,488],[2968,488],[2968,488],[2968,488]]}}},EduvizeWisdomSelection:{choose:payload=>payload.quotes[0]||null}};
+ vm.runInNewContext(source,{window,document,Number,Math,Object,URLSearchParams,MutationObserver(){},ResizeObserver(){}});
+ return {api:window.EduvizeWisdomLayout,view:window.EduvizeWisdomView,vars,attributes,classes,shellValues,shell,html,nodes,window};
 }
 test('same physical short side gives live and published Wisdom the same compact typography',()=>{
  const live=context(),published=context();
@@ -28,4 +30,21 @@ test('Wisdom formatting is supplied by the shared stylesheet',()=>{
  assert.match(css,/\[data-wisdom-compact\].*\.wisdom-quotation/);
  assert.match(css,/font-family:var\(--edu-admin-font,system-ui\)/);
  assert.match(css,/\.edu-wisdom-output \[hidden\]\{display:none!important\}/);
+});
+test('one shared view renders preview and publication from normalized data',()=>{
+ const quote={text:'Citát dne',author:'Autorka',topic:'Myšlenka',work_title:'Kniha',source:'Archiv školy',license:'CC BY'};
+ const payload={settings:{dailyCount:1},quotes:[quote]};
+ for(const mode of ['web','nsp','kiosk']){
+  const preview=context(),published=context();
+  preview.window.location.search='?viewMode='+mode+'&segment_orientation=landscape&segment_style=6&segment_block=4';
+  preview.view.mount({payload,presentation:preview.view.previewPresentation(),shell:preview.shell});
+  published.view.mount({payload,presentation:{mode},metrics:{geometry:{width:2968,height:488,short:488},header:{height:70},text:{body:24}},shell:published.shell});
+  for(const name of ['quote','author','topic','work','footer-source'])assert.equal(preview.nodes.get(name).textContent,published.nodes.get(name).textContent);
+  assert.equal(preview.nodes.get('footer').hidden,false);
+  assert.equal(published.nodes.get('footer').hidden,false);
+  assert.equal(preview.nodes.get('footer-source').textContent,'Původ citátu: Archiv školy');
+  if(mode==='nsp')assert.equal(preview.vars.get('--wisdom-segment-vmin'),published.vars.get('--wisdom-segment-vmin'));
+  preview.view.renderQuote({...quote,source:''});
+  assert.equal(preview.nodes.get('footer').hidden,true);
+ }
 });
