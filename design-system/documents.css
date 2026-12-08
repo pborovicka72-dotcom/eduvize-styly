@@ -125,3 +125,7 @@ html.web-output .docs-catalog-pagination{display:none!important}
 html.web-output #detail{min-height:0}
 html.web-output #detail .viewer{min-height:65vh}
 @media(max-width:650px){html.web-output #documentNavigation{min-height:72px;padding:12px}html.web-output .shell>.card{padding:12px}}
+
+/* Match the shared ordinary-page spacing despite output-integrity.css. */
+html[data-kiosk-app="documents"].web-output .shell{display:flex!important;flex-direction:column!important;padding:clamp(16px,3vw,40px)!important;gap:clamp(16px,2vw,24px)!important}
+html[data-kiosk-app="documents"].web-output #documentNavigation{margin:0!important}
