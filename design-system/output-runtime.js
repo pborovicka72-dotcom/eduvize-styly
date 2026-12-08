@@ -1,5 +1,11 @@
 /* Explicit published-output lifecycle. Applications own rendering and live data adapters. */
 (function(root){'use strict';
+ // Published pages without output-header.js still use the same loading state.
+ if(root.document.documentElement.dataset.kioskApp&&!root.document.querySelector('script[src*="/output-loading.js"]')){
+  const script=root.document.createElement('script');
+  script.src='/eduvize-styly/design-system/output-loading.js?v=20261208-shared-loading-r1';
+  root.document.head.append(script);
+ }
  const pageTiming=root.EduvizePageTiming||(root.EduvizePageTiming=(()=>{let extra=5,configured=false,loading=null;const used=new Set(),usedHosts=new WeakSet();const set=value=>{if(Number.isInteger(value)&&value>=0&&value<=120){extra=value;configured=true;}};const load=()=>configured?Promise.resolve():loading||(loading=root.fetch('/api/public/v1/outputs/00000000000000000000000000000000/theme',{cache:'no-store',credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(v=>set(v?.firstPageExtraSeconds)).catch(()=>{}));function firstInterval(callback,ms,key){let timeout=0,interval=0,stopped=false;load().then(()=>{if(stopped)return;let first=true;if(key){const hosts=typeof key==='object'?usedHosts:used;if(hosts.has(key))first=false;else hosts.add(key);}timeout=root.setTimeout(()=>{if(stopped)return;callback();if(!stopped)interval=root.setInterval(callback,ms);},ms+(first?extra:0)*1000);});return()=>{stopped=true;root.clearTimeout(timeout);root.clearInterval(interval);};}return Object.freeze({load,set,extra:()=>extra,firstInterval});})());
  const roles={background:'--ev-bg',text:'--ev-text',muted:'--ev-muted',surface:'--ev-surface',primary:'--ev-primary',primaryText:'--ev-primary-text',secondary:'--ev-secondary',secondaryText:'--ev-secondary-text',accent:'--ev-accent',border:'--ev-border'},activePagers=new WeakMap();
  function applyOuterFrame(){
