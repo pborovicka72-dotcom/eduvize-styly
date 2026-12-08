@@ -1,5 +1,12 @@
 /* One physical header and text scale for equal viewport dimensions. */
 (function(root){
+ // One loading presentation for live previews and published pages, including
+ // applications whose published header is managed by output-runtime.js.
+ if(document.documentElement.dataset.kioskApp&&!document.querySelector('script[src*="/output-loading.js"]')){
+  const script=document.createElement('script');
+  script.src='/eduvize-styly/design-system/output-loading.js?v=20261208-shared-loading-r1';
+  document.head.append(script);
+ }
  const published=new URLSearchParams(root.location.search).has('edu-output'),publishedMenu=published&&document.documentElement.dataset.menuPublished==='true',publishedWeather=published&&document.documentElement.dataset.kioskApp==='weather',publishedWisdom=published&&document.documentElement.dataset.kioskApp==='wisdom';
  if(published&&!publishedMenu&&!publishedWeather&&!publishedWisdom)return; // Other publications retain their existing lifecycle boundary.
  let parentHeight=null,queued=false,lastParentLayout='';const headerStates=new WeakMap();

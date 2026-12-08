@@ -2,20 +2,23 @@
 (function (root) {
   'use strict';
   const document = root.document;
-  if (!document || !/^\/eduvize-[^/]+\/(?:index\.html|published\.html)?$/.test(root.location.pathname) &&
-      !/^\/eduvize-styly\/fotogalerie\/(?:index\.html|published\.html)?$/.test(root.location.pathname)) return;
-  const app = root.location.pathname.split('/')[1];
+  if (!document?.documentElement?.dataset?.kioskApp) return;
+  if (root.EduvizeOutputLoadingInstalled) return;
+  root.EduvizeOutputLoadingInstalled = true;
+  const app = document.documentElement.dataset.kioskApp;
   const labels = {
-    'eduvize-dokumenty': 'Načítám dokumenty…',
-    'eduvize-fotogalerie': 'Načítám fotogalerii…',
-    'eduvize-kiosek': 'Načítám kiosek…',
-    'eduvize-skolni-kalendar': 'Načítám školní kalendář…',
-    'eduvize-svatky': 'Načítám svátky…',
+    documents: 'Načítám dokumenty…',
+    gallery: 'Načítám fotogalerii…',
+    kiosk: 'Načítám kiosek…',
+    'school-calendar': 'Načítám školní kalendář…',
+    holidays: 'Načítám svátky…',
   };
-  const stylesheet = document.createElement('link');
-  stylesheet.rel = 'stylesheet';
-  stylesheet.href = '/eduvize-styly/design-system/output-loading.css?v=20261203-1';
-  document.head.append(stylesheet);
+  if (!document.querySelector('link[href*="/output-loading.css"]')) {
+    const stylesheet = document.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = '/eduvize-styly/design-system/output-loading.css?v=20261208-shared-loading-r1';
+    document.head.append(stylesheet);
+  }
   const loadingText = /^(?:Načítám|Načítání|Připravuji)(?:\s|…|$)/i;
   const tracked = new WeakSet();
   function decorate(node) {
