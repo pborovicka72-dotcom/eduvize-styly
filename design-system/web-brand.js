@@ -3,11 +3,11 @@
  'use strict';
  const source=new URL('assets/eduvize-logo-compact-animated.svg?v=1',document.currentScript.src).href;
  function logo(){const image=document.createElement('img');image.src=source;image.alt='Eduvize';image.className='edu-brand-logo';image.width=220;image.height=64;return image;}
- function mount(){
+ function mount(mode){
   const html=document.documentElement,app=html.dataset.kioskApp;
   const admin=/\/(?:config(?:\.html)?|editor\.html|aplikace\.html)\/?$/.test(location.pathname)||(!app&&!!document.querySelector('.edu-admin-page'));
   if(admin)return;
-  if(!app||app==='kiosk'||root.EduvizeOutputModes?.mode()!=='web')return;
+  if(!app||app==='kiosk'||(mode||root.EduvizeOutputModes?.mode())!=='web')return;
   let header=document.querySelector('.edu-web-header,.web-header,.site-header');
   if(!header){header=document.createElement('header');document.body.prepend(header);}
   header.classList.add('edu-web-header');header.replaceChildren(logo());
