@@ -25,7 +25,9 @@
    for(const k of ['width','height','min-height','position','left','top','transform','transform-origin'])shell.style.removeProperty(k);
   }else{
    const w=m.geometry.width,h=m.geometry.height;
-   Object.assign(shell.style,{width:w+'px',height:h+'px',minHeight:'0',position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%) scale('+Math.min(root.innerWidth/w,root.innerHeight/h)+')',transformOrigin:'center center'});
+   const placement=root.EduvizePreviewViewport?.fitGeometry?.(w,h,root.innerWidth,root.innerHeight);
+   if(!placement)throw new Error('Shared output viewport unavailable');
+   Object.assign(shell.style,{width:w+'px',height:h+'px',minHeight:'0',position:'absolute',left:placement.left+'px',top:placement.top+'px',transform:placement.transform,transformOrigin:placement.transformOrigin});
   }
   root.EduvizeOutputHeader?.update?.();
  }

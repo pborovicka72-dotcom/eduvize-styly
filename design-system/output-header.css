@@ -372,9 +372,6 @@ html:is([data-output-mode="nsp"],[data-output-mode="kiosk"]) :is(
  box-sizing:border-box!important;
  padding:var(--edu-output-frame)!important;
 }
-html[data-kiosk-app="wisdom"][data-output-mode="web"] .web-shell:has(.edu-output-header){
- padding:var(--edu-output-frame)!important;
-}
 html[data-output-mode="kiosk"][data-kiosk-app="kiosk"] body:not(.embedded-subpage) main.wrap{
  padding:var(--edu-output-frame)!important;
 }

@@ -7,7 +7,9 @@ const source=readFileSync(new URL('../editorial-output.js',import.meta.url),'utf
 const css=readFileSync(new URL('../wisdom-output.css',import.meta.url),'utf8');
 const editorialCss=readFileSync(new URL('../editorial-output.css',import.meta.url),'utf8');
 const headerCss=readFileSync(new URL('../output-header.css',import.meta.url),'utf8');
+const integrityCss=readFileSync(new URL('../output-integrity.css',import.meta.url),'utf8');
 const runtime=readFileSync(new URL('../output-runtime.js',import.meta.url),'utf8');
+const previewViewport=readFileSync(new URL('../preview-viewport.js',import.meta.url),'utf8');
 function context(){
  const vars=new Map(),attributes=new Map(),classes=new Map(),shellValues=new Map();
  const html={dataset:{},toggleAttribute:(key,on)=>attributes.set(key,on),classList:{toggle:(key,on)=>classes.set(key,on)},style:{setProperty:(key,value)=>vars.set(key,value),removeProperty:key=>vars.delete(key)}};
@@ -16,6 +18,7 @@ function context(){
  for(const name of ['display','quote','author','topic','work','footer','footer-source','wisdom-loading'])nodes.set(name,{textContent:'',hidden:false,dataset:{}});
  const document={documentElement:html,readyState:'loading',hidden:false,addEventListener(){},getElementById:id=>nodes.get(id),querySelector:()=>shell};
  const window={document,location:{search:'?viewMode=nsp&segment_orientation=landscape&segment_style=6&segment_block=4'},innerWidth:3072,innerHeight:1800,addEventListener(){},setInterval:()=>1,clearInterval(){},EduvizeOutputHeader:{update(){}},EduvizeNSPLayouts:{layouts:{landscape:{6:[[2968,488],[2968,488],[2968,488],[2968,488]]}}},EduvizeWisdomSelection:{choose:payload=>payload.quotes[0]||null}};
+ vm.runInNewContext(previewViewport,{window});
  vm.runInNewContext(source,{window,document,Number,Math,Object,URLSearchParams,MutationObserver(){},ResizeObserver(){}});
  return {api:window.EduvizeWisdomLayout,view:window.EduvizeWisdomView,vars,attributes,classes,shellValues,shell,html,nodes,window};
 }
@@ -43,13 +46,23 @@ test('ordinary NSP and web outputs keep the footer available',()=>{
  output.api.setGeometry({mode:'web',width:500,height:400,short:400});
  assert.equal(output.attributes.get('data-edu-footer-compact'),false);
 });
+test('published NSP aligns its top edge with the live preview when the viewport has spare height',()=>{
+ const output=context();
+ output.api.applyPublished({shell:output.shell,presentation:{mode:'nsp'},metrics:{geometry:{width:2968,height:1672,short:1672},header:{height:120},text:{body:24}}});
+ assert.equal(output.shell.style.left,'0px');
+ assert.equal(output.shell.style.top,'0px');
+ assert.equal(output.shell.style.transformOrigin,'top left');
+ assert.equal(output.shell.style.transform,output.window.EduvizePreviewViewport.fitGeometry(2968,1672,3072,1800).transform);
+ assert.equal((previewViewport.match(/fitGeometry\(renderWidth,renderHeight,host\.clientWidth,host\.clientHeight\)/g)||[]).length,2);
+});
 test('Wisdom layout uses the physical canvas instead of the browser viewport',()=>{
  assert.match(css,/--edu-output-physical-vmin/);
  assert.match(css,/data-wisdom-wide="true"/);
  assert.match(css,/data-wisdom-large="true"/);
  assert.doesNotMatch(editorialCss,/wisdom/i);
  assert.match(runtime,/frame\.style\.setProperty\('padding',embedded\?'0':'var\(--edu-output-frame,24px\)'/);
- assert.match(headerCss,/html\[data-kiosk-app="wisdom"\]\[data-output-mode="web"\] \.web-shell:has\(\.edu-output-header\)/);
+ assert.match(headerCss,/html\[data-kiosk-app="wisdom"\]\[data-output-mode="web"\]\{--edu-output-frame:24px\}/);
+ assert.match(integrityCss,/padding:var\(--edu-output-frame,clamp\(16px,3vw,36px\)\)!important/);
 });
 test('Wisdom formatting is supplied by the shared stylesheet',()=>{
  assert.match(css,/\[data-wisdom-compact\].*\.wisdom-quotation/);

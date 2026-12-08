@@ -20,7 +20,7 @@ html[data-kiosk-app][data-output-mode] :is(.footer,.work,.source-link,.edu-kiosk
 html[data-kiosk-app][data-output-mode="nsp"] :is(.footer,.work,.source-link,.edu-kiosk-pagination,.edu-auto-pagination,.page-indicator){font-size:24px!important}
 /* The standard website never clips content into a viewport or rotates pages. */
 html.web-output,html.web-output body{height:auto!important;min-height:100%!important;overflow:visible!important;overscroll-behavior:auto}
-html.web-output :is(.shell,.web-shell,.page){box-sizing:border-box;display:block!important;width:100%!important;max-width:1440px!important;height:auto!important;min-height:0!important;margin:0 auto!important;padding:clamp(16px,3vw,36px)!important;overflow:visible!important}
+html.web-output :is(.shell,.web-shell,.page){box-sizing:border-box;display:block!important;width:100%!important;max-width:1440px!important;height:auto!important;min-height:0!important;margin:0 auto!important;padding:var(--edu-output-frame,clamp(16px,3vw,36px))!important;overflow:visible!important}
 html.web-output :is(.shell>.card,.web-shell>#display,.panel,#detail,.viewer,.content){height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important}
 html.web-output .edu-web-header{display:flex!important}
 html.web-output :is(.edu-kiosk-pagination,.edu-pagination,.page-indicator,#pagination,#controls){display:none!important}
