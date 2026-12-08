@@ -130,6 +130,10 @@ html.web-output[data-kiosk-app="transport"] .time{font-size:22px!important;line-
  html:is(.nsp-output,.kiosk-output) :is([data-edu-source-details],.work,.source-link,#source){display:none!important}
  html:is(.nsp-output,.kiosk-output):not([data-kiosk-app="transport"]):not([data-kiosk-app="wisdom"]) .footer:not(:has(nav,button,#page,[role="navigation"],.edu-kiosk-pagination)){display:none!important}
 }
+/* A published NSP segment may be scaled into a larger browser window. The
+   segment's own geometry, not that window, decides which details can fit. */
+html.nsp-output[data-edu-canvas-strip="true"] :is([data-edu-source-details],.work,.source-link,#source){display:none!important}
+html.nsp-output[data-edu-canvas-strip="true"]:not([data-kiosk-app="transport"]):not([data-kiosk-app="wisdom"]) .footer:not(:has(nav,button,#page,[role="navigation"],.edu-kiosk-pagination)){display:none!important}
 
 /* Light application headings belong only to kiosk output.
    All colors follow the active global theme; geometry and text scale stay shared. */
