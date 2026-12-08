@@ -363,7 +363,7 @@
     function resetEditState(message='Bez neuložených změn.'){changeStatus.hidden=!!recoveryStatus;userChanged=false;editBaseline=fingerprint(adapter.read());changeStatus.textContent=message;changeStatus.dataset.state='saved';}
     function showEditState(){if(!editBaseline)return;if(recoveryStatus){changeStatus.hidden=true;if(!busy&&!errorText)recoveryStatus.settings((adapter.app==='documents'?recoveryDirty():dirty())?'Máte neuložené změny.':loaded?'Všechny změny jsou uložené.':'Načítání nastavení…',(adapter.app==='documents'?recoveryDirty():dirty())?'dirty':loaded?'saved':'loading');return;}changeStatus.hidden=false;const changed=fingerprint(adapter.read())!==editBaseline;changeStatus.textContent=userChanged&&changed?'Neuložené změny.':'Bez neuložených změn.';changeStatus.dataset.state=userChanged&&changed?'dirty':'saved';}
     const ui={status};
-    let verifiedIdentity=null,identityVerified=false,visualBusy=false,busy=false,profileId='',profileTitle='',revision=0,baseline='',backup=null,errorText='',loaded=false,ready=false,initialized=false,tracked='',needsLogin=false,restored=false,needsReload=false,profileApplyFailed=false,manualLoad=false,timer,kioskEdited=false,browserBaseline='';
+    let verifiedIdentity=null,identityVerified=false,visualBusy=false,busy=false,profileId='',profileTitle='',revision=0,baseline='',backup=null,errorText='',loaded=false,ready=false,initialized=false,tracked='',needsLogin=false,restored=false,needsReload=false,profileApplyFailed=false,manualLoad=false,timer,kioskEdited=false,browserBaseline='',authRefreshQueued=false;
     let outputProfileSchoolId='',outputReadGeneration=0,outputReadPending=false,outputApplyTail=Promise.resolve(),renderedProfileScope=null,initialConfiguration=null;
     const auth=()=>root.EduvizeAdminAuth;
     const canSave=()=>!!(auth()?.getToken('configurations')||auth()?.getToken('documents'));
@@ -392,7 +392,7 @@
     function departureDirty(){if(!baseline||(['kiosk','transport'].includes(adapter.app)&&!kioskEdited))return false;const current=departureFingerprint(adapter.read()),saved=departureFingerprint(JSON.parse(baseline));return current!==saved&&current!==browserBaseline;}
     function recoveryDepartureDirty(){return departureDirty()||!!nativeDeparture?.dirty()||!!legacyIncompleteCommit();}
     function state(){save.disabled=visualBusy||!ready||needsReload||!documentsNativeReady;load.disabled=visualBusy||!ready||!canSave();load.hidden=!needsReload;undo.disabled=visualBusy;actions.hidden=load.hidden&&undo.hidden;manage.hidden=true;profileText.hidden=false;profileText.textContent='Profil: '+(profileTitle||(identityVerified?(profileId?'vybraný profil':'není vybrán'):'ověřuji výběr…'));if(profilePicker){profilePicker.select.disabled=visualBusy||!ready||!canSave();profilePicker.select.value=profileId;}}
-    async function work(text,fn,{warm=false}={}){if(busy)return;clearTimeout(timer);busy=true;let loadingTimer;const loading=()=>{visualBusy=true;state();say(text);};if(warm)loadingTimer=setTimeout(loading,120);else loading();try{errorText='';return await fn();}catch(e){errorText=e.message;needsLogin=[401,403].includes(e.status);if(e.status===409)needsReload=true;say(e.message,e.settingsSaved===true?'partial':'error');if(adapter.app==='school-identity')root.dispatchEvent(new CustomEvent('eduvize-school-card-error',{detail:{schoolId:auth()?.status().schoolId||'',profileId:activeId(),message:e.message}}));}finally{clearTimeout(loadingTimer);busy=false;visualBusy=false;state();}}
+    async function work(text,fn,{warm=false}={}){if(busy)return;clearTimeout(timer);busy=true;let loadingTimer;const loading=()=>{visualBusy=true;state();say(text);};if(warm)loadingTimer=setTimeout(loading,120);else loading();try{errorText='';return await fn();}catch(e){errorText=e.message;needsLogin=[401,403].includes(e.status);if(e.status===409)needsReload=true;say(e.message,e.settingsSaved===true?'partial':'error');if(adapter.app==='school-identity')root.dispatchEvent(new CustomEvent('eduvize-school-card-error',{detail:{schoolId:auth()?.status().schoolId||'',profileId:activeId(),message:e.message}}));}finally{clearTimeout(loadingTimer);busy=false;visualBusy=false;state();if(authRefreshQueued){authRefreshQueued=false;setTimeout(()=>{if(busy)authRefreshQueued=true;else if(ready&&initialized)void work('Ověřuji aktivní profil…',()=>list(false));},0);}}}
     function login(){
       const auth=root.EduvizeAdminAuth;if(!auth)throw Error('Přihlášení se nepodařilo načíst. Obnovte stránku.');
       // No local draft or baseline reset: the existing unsaved-change guard remains active.
@@ -445,7 +445,15 @@
       if(!active){profileId='';profileTitle='';say('Přihlaste se k účtu školy.');return;}
       if(tracked&&(active!==profileId||renderedProfileScope?.schoolId!==String(auth()?.status().schoolId||''))&&!restored){if(dirty()){needsReload=true;say('Změnil se vybraný profil. Uložte rozpracované změny před načtením jiného profilu.','error');return;}profileId=active;revision=0;tracked='';select(profileId);manualLoad=true;try{await readProfile(true);}finally{manualLoad=false;}backup=null;undo.hidden=true;return;}
       if(active!==profileId){profileId=active;revision=0;tracked='';}
-      needsLogin=false;select(profileId);await readProfile(initial);
+      needsLogin=false;select(profileId);
+      // A read-only refresh cannot certify a form that has never been hydrated,
+      // or clear a stale revision. Reapply the saved profile when there are no
+      // local edits; keep the explicit recovery action for real edit conflicts.
+      const rehydrate=!initial&&!profileApplyFailed&&(needsReload||tracked!==profileId||!identityVerified);
+      if(rehydrate&&!dirty()){
+        manualLoad=true;
+        try{await readProfile(true,{fresh:true});backup=null;undo.hidden=true;}finally{manualLoad=false;}
+      }else await readProfile(initial);
       if(restored){if(!needsReload)say('Rozpracované změny obnoveny. Uloží se do nastavení školy.','dirty');restored=false;requestAnimationFrame(()=>panel.scrollIntoView({block:'nearest'}));}
     }
     load.onclick=()=>work('Načítám uložené nastavení…',async()=>{if(dirty()&&!confirm('Nahradit rozpracované změny uloženým nastavením? Původní místní stav půjde vrátit.'))return;await auth().refresh();if(!activeId())throw Error('Nejprve připojte účet školy na stránce Účet a konfigurace.');profileId=activeId();tracked='';manualLoad=true;try{await readProfile(true);}finally{manualLoad=false;}});
@@ -651,8 +659,8 @@
       if(!recoveryEnabled&&adapter.app==='kiosk'&&copy)copy.addEventListener('click',()=>queueMicrotask(()=>{browserBaseline=departureFingerprint(adapter.read());kioskEdited=false;}));
     }
     root.addEventListener('beforeunload',event=>{if(adapter.app==='school-identity'&&cardDeparture)return;if(recoveryEnabled&&consumeRecoveryApproval(event,'shared'))return;if(legacyIncompleteCommit()){event.preventDefault();event.returnValue='';return;}if(!profileId)return;if(departureDirty()){event.preventDefault();event.returnValue='';}});
-    root.addEventListener('eduvize-admin-auth-change',()=>{if(verifiedIdentity?.valid()||verifiedIdentity?.sameIdentity?.())return;identityVerified=false;profileTitle='';state();if(ready&&initialized&&!busy)work('Ověřuji aktivní profil…',()=>list(false));});
-    watchAuth(()=>{state();if(ready&&initialized&&!busy)work('Ověřuji aktivní profil…',()=>list(false));});
+    root.addEventListener('eduvize-admin-auth-change',()=>{if(verifiedIdentity?.valid()||verifiedIdentity?.sameIdentity?.())return;identityVerified=false;profileTitle='';state();if(busy)authRefreshQueued=true;else if(ready&&initialized)void work('Ověřuji aktivní profil…',()=>list(false));});
+    watchAuth(()=>{state();if(busy)authRefreshQueued=true;else if(ready&&initialized)void work('Ověřuji aktivní profil…',()=>list(false));});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&!busy)auth()?.refresh();});
     const picker=make('section',null,'edu-profile-panel edu-admin__card');picker.setAttribute('aria-label','Aktivní profil školy');const globalPicker=!!document.getElementById('workflow-profile-select');
     const header=main.querySelector('.edu-page-header');if(header)header.after(picker);else main.prepend(picker);
