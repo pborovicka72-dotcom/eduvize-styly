@@ -67,6 +67,8 @@
   const inset=(metrics.height-metrics.icon)/2;
   metrics={...metrics,gap:inset};
   const html=document.documentElement;
+  // Live output measures the actual segment iframe, not its scaled wrapper.
+  writeStyle(html,'--edu-footer-physical-short',geometry.short+'px');
   // Activate common output bindings before slower theme/integrity scripts finish.
   if(html.dataset.kioskApp&&!/\/(?:config(?:\.html)?|editor\.html|ucet\.html)(?:\/|$)/.test(root.location.pathname)){
    html.dataset.outputMode=mode;

@@ -140,6 +140,8 @@
   }
   const metrics=Object.freeze({geometry,header,text});
   const html=root.document.documentElement;
+  // Publication uses the same physical segment length as the live iframe.
+  html.style.setProperty('--edu-footer-physical-short',geometry.short+'px');
   // NSP output is a fixed physical segment in both the editor and public URL.
   // Its shared footer rules must not depend on the viewer's browser viewport.
   if(p.mode==='nsp'){

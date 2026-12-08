@@ -104,8 +104,8 @@ html[data-kiosk-app][data-output-mode] [data-sis-automatic="true"] .edu-paginati
 
 /* Footer typography and controls share the output scale in web, NSP and kiosk. */
 html[data-kiosk-app][data-output-mode]{
- --edu-footer-text-size:clamp(18px,1.5vmin,28px);
- --edu-footer-control-size:clamp(48px,3.8vmin,76px);
+ --edu-footer-text-size:clamp(18px,calc(var(--edu-footer-physical-short,100vmin)*.015),28px);
+ --edu-footer-control-size:clamp(48px,calc(var(--edu-footer-physical-short,100vmin)*.038),76px);
  --edu-footer-control-font:clamp(17px,calc(var(--edu-footer-control-size)*.33),25px);
 }
 html[data-kiosk-app][data-output-mode] :is(
