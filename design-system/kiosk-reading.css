@@ -6,12 +6,6 @@ html.kiosk-output .edu-output-header .edu-header-meta{font-size:var(--edu-header
 html.kiosk-output :is(.edu-pagination-button,.edu-kiosk-pagination button,.edu-document-tool,.navigation button,.gallery-controls button){min-height:max(44px,calc(var(--edu-text-body,24px)*1.6))!important;font-size:var(--edu-text-caption,18px)!important}
 html.kiosk-output :is(.edu-pagination-status,.edu-kiosk-pagination>span){font-size:var(--edu-text-caption,18px)!important}
 
-html[data-kiosk-app="wisdom"].kiosk-output .edu-wisdom-output .content>.quote{font-size:var(--edu-text-value)!important;max-width:24em;line-height:1.25!important}
-html[data-kiosk-app="wisdom"].kiosk-output .edu-wisdom-output .content>.quote[data-length="long"]{font-size:var(--edu-text-title)!important}
-html[data-kiosk-app="wisdom"].kiosk-output .attribution .author{font-size:var(--edu-text-body)!important}
-html[data-kiosk-app="wisdom"].kiosk-output .attribution :is(.work,.source-link){font-size:var(--edu-text-caption)!important}
-html[data-kiosk-app="wisdom"].kiosk-output .wisdom-quotation{padding:var(--edu-kiosk-space)!important;gap:var(--edu-kiosk-space)!important;justify-content:center;flex:0 1 auto!important;min-height: min(56vh,900px)!important;max-height:100%;overflow:hidden}
-html[data-kiosk-app="wisdom"].kiosk-output #display>.panel{gap:var(--edu-kiosk-space)!important}
 
 html[data-kiosk-app="holidays"].kiosk-output body.ev-modern .upcoming-name{font-size:var(--edu-text-title)!important}
 html[data-kiosk-app="holidays"].kiosk-output body.ev-modern .upcoming-date{font-size:var(--edu-text-label)!important}

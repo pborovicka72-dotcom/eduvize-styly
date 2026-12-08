@@ -164,7 +164,7 @@
   if(p.mode==='kiosk')for(const name of ['output-integrity.css','kiosk-reading.css']){
    if(root.document.querySelector('link[href*="/'+name+'"]'))continue;
    const style=root.document.createElement('link');style.rel='stylesheet';
-   style.href='/eduvize-styly/design-system/'+name+'?v=20261203-kiosk-style-parity';
+   style.href='/eduvize-styly/design-system/'+name+'?v=20261209-wisdom-style-audit-r1';
    root.document.head.append(style);
   }
   if(p.mode==='kiosk')root.document.documentElement.dataset.kioskHeader=p.kioskLayout==='menu'?'light':'dark';

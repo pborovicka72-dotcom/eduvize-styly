@@ -5,7 +5,7 @@
 .edu-wisdom-output .panel{width:100%;min-width:0;display:flex;flex-direction:column;gap:clamp(8px,calc(var(--edu-output-physical-vmin,1vmin)*1.4),28px);min-height:0}
 .edu-wisdom-output .head{display:flex;align-items:center;gap:clamp(10px,calc(var(--edu-output-physical-vmin,1vmin)*2),32px);background:var(--ev-primary);color:var(--ev-primary-text);padding:clamp(10px,calc(var(--edu-output-physical-vmin,1vmin)*2),30px);border-radius:var(--ev-card-radius);flex-shrink:0}
 .edu-wisdom-output h1{font-size:clamp(18px,calc(var(--edu-output-physical-vmin,1vmin)*3.4),60px);font-weight:600;margin:0}.edu-wisdom-output .topic{margin-left:auto;font-size:clamp(12px,calc(var(--edu-output-physical-vmin,1vmin)*2),32px)}
-.edu-wisdom-output .content{background:var(--ev-surface);border:1px solid var(--ev-border);border-radius:var(--ev-card-radius);padding:clamp(12px,calc(var(--edu-output-physical-vmin,1vmin)*3),64px);display:flex;flex:1;min-height:0;min-width:0;flex-direction:column;justify-content:center;gap:clamp(10px,calc(var(--edu-output-physical-vmin,1vmin)*3),40px);overflow:hidden}
+.edu-wisdom-output .content{background:var(--ev-surface);border-radius:var(--ev-card-radius);padding:clamp(12px,calc(var(--edu-output-physical-vmin,1vmin)*3),64px);display:flex;flex:1;min-height:0;min-width:0;flex-direction:column;justify-content:center;gap:clamp(10px,calc(var(--edu-output-physical-vmin,1vmin)*3),40px);overflow:hidden}
 .edu-wisdom-output .quote{margin:0;font-size:clamp(22px,calc(var(--edu-output-physical-vmin,1vmin)*6),100px);line-height:1.3;font-weight:500;overflow-wrap:break-word}.edu-wisdom-output .author{font-size:clamp(16px,calc(var(--edu-output-physical-vmin,1vmin)*3),48px);font-weight:600}.edu-wisdom-output .work,.edu-wisdom-output .source-link{font-size:clamp(12px,calc(var(--edu-output-physical-vmin,1vmin)*1.8),30px);color:var(--ev-muted)}
 .edu-wisdom-output .head .edu-app-icon{--edu-icon-size:clamp(36px,calc(var(--edu-output-physical-vmin,1vmin)*6),120px)}
 
@@ -72,9 +72,10 @@ html[data-kiosk-app="wisdom"].web-output .edu-wisdom-output .attribution .author
  font-size:clamp(22px,2.4vw,32px)!important;
 }
 /* The existing kiosk feature card fills the viewport and centres short quotes. */
-html[data-kiosk-app="wisdom"].kiosk-output .edu-wisdom-output .web-shell{display:flex;flex-direction:column}
-html[data-kiosk-app="wisdom"].kiosk-output .edu-wisdom-output #display{flex:1 1 0;min-height:0}
-html[data-kiosk-app="wisdom"].kiosk-output .edu-wisdom-output #display>.panel{height:100%;flex:1 1 0;min-height:0}
+html[data-kiosk-app="wisdom"].kiosk-output .edu-wisdom-output .web-shell{display:flex!important;flex-direction:column!important;min-height:0!important;height:100%!important}
+html[data-kiosk-app="wisdom"].kiosk-output .edu-wisdom-output .web-header{display:none!important}
+html[data-kiosk-app="wisdom"].kiosk-output .edu-wisdom-output #display{display:flex!important;flex:1 1 0;flex-direction:column!important;min-height:0!important;height:100%!important}
+html[data-kiosk-app="wisdom"].kiosk-output .edu-wisdom-output #display>.panel{display:flex!important;flex:1 1 0;flex-direction:column!important;min-height:0!important;height:100%!important;padding:0!important;width:100%!important;max-width:none!important}
 html[data-kiosk-app="wisdom"].kiosk-output .edu-wisdom-output #display .wisdom-quotation{flex:1 1 0!important;min-height:0!important;max-height:none!important}
 html[data-kiosk-app="wisdom"].kiosk-output[data-kiosk-header="light"] .edu-wisdom-output .head{
  background:transparent;color:var(--ev-text);border-radius:0;border-bottom:0;

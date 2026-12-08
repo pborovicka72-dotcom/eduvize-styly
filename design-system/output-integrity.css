@@ -36,9 +36,9 @@ html.web-output #news .card{display:flex!important;flex-direction:column!importa
 html.web-output #news .media{flex:none!important;width:100%!important;height:clamp(180px,30vw,400px)!important}
 html.web-output #news .content{padding:24px;flex:none!important}
 html.web-output #news .media img{object-fit:contain}
-html.web-output #display>.panel{display:flex!important;flex-direction:column!important;gap:20px}
-html.web-output #display .content{padding:24px}
-html.web-output #display .quote{margin:0 0 24px;font-size:var(--edu-text-title)!important}
+html.web-output:not([data-kiosk-app="wisdom"]) #display>.panel{display:flex!important;flex-direction:column!important;gap:20px}
+html.web-output:not([data-kiosk-app="wisdom"]) #display .content{padding:24px}
+html.web-output:not([data-kiosk-app="wisdom"]) #display .quote{margin:0 0 24px;font-size:var(--edu-text-title)!important}
 html.web-output .departures-viewport{height:auto!important;overflow:visible!important;flex:none!important}
 html.web-output .body{height:auto!important;overflow:visible!important;flex:none!important}
 html.web-output .weather-page{display:block!important;margin:0;height:auto!important;overflow:visible!important}

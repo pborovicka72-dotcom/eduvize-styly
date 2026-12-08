@@ -10,6 +10,9 @@ const headerCss=readFileSync(new URL('../output-header.css',import.meta.url),'ut
 const integrityCss=readFileSync(new URL('../output-integrity.css',import.meta.url),'utf8');
 const runtime=readFileSync(new URL('../output-runtime.js',import.meta.url),'utf8');
 const previewViewport=readFileSync(new URL('../preview-viewport.js',import.meta.url),'utf8');
+const kioskCss=readFileSync(new URL('../kiosk-output.css',import.meta.url),'utf8');
+const kioskReadingCss=readFileSync(new URL('../kiosk-reading.css',import.meta.url),'utf8');
+const cardsCss=readFileSync(new URL('../card-layout.css',import.meta.url),'utf8');
 function context(){
  const vars=new Map(),attributes=new Map(),classes=new Map(),shellValues=new Map();
  const html={dataset:{},toggleAttribute:(key,on)=>attributes.set(key,on),classList:{toggle:(key,on)=>classes.set(key,on)},style:{setProperty:(key,value)=>vars.set(key,value),removeProperty:key=>vars.delete(key)}};
@@ -69,6 +72,11 @@ test('Wisdom formatting is supplied by the shared stylesheet',()=>{
  assert.match(css,/font-family:var\(--edu-admin-font,system-ui\)/);
  assert.match(css,/\.edu-wisdom-output \[hidden\]\{display:none!important\}/);
  assert.doesNotMatch(css,/\.web-shell\{padding:0!important\}/);
+ assert.doesNotMatch(kioskCss,/data-kiosk-app="wisdom"/);
+ assert.doesNotMatch(kioskReadingCss,/data-kiosk-app="wisdom"/);
+ assert.match(integrityCss,/html\.web-output:not\(\[data-kiosk-app="wisdom"\]\) #display \.quote/);
+ assert.match(cardsCss,/html body\.edu-wisdom-output \.content/);
+ assert.doesNotMatch(css,/\.content\{[^}]*border:/);
 });
 test('one shared view renders preview and publication from normalized data',()=>{
  const quote={text:'Citát dne',author:'Autorka',topic:'Myšlenka',work_title:'Kniha',source:'Archiv školy',license:'CC BY'};
