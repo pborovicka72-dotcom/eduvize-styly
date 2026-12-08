@@ -154,11 +154,19 @@ html[data-kiosk-app][data-output-mode] .shell>footer.footer{
  display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
  align-items:center!important;gap:12px!important;
 }
+/* Quiet footer keeps the shared button and counter layout, without a card surface. */
+html[data-kiosk-app][data-output-mode] .edu-output-footer[data-edu-footer-quiet]{
+ --edu-footer-row-height:auto;
+ --edu-footer-padding-block:2px;
+ --edu-footer-padding-inline:0px;
+ --edu-footer-background:transparent;
+}
 html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.gallery-display footer,.edu-document-navigation,#stage .footer,.edu-output-footer)[hidden],
 html[data-kiosk-app][data-output-mode] .shell>footer.footer[hidden]{display:none!important}
 html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source) > :first-child,
 html[data-kiosk-app][data-output-mode] .shell>footer.footer > :first-child{grid-column:1;min-width:0}
 html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source) > :is(.edu-pagination,.edu-kiosk-pagination,#news-pages),
+html[data-kiosk-app][data-output-mode] .edu-output-footer > :is(.edu-pagination,.edu-kiosk-pagination),
 html[data-kiosk-app][data-output-mode] .shell>footer.footer > :is(.edu-pagination,.edu-kiosk-pagination){
  grid-column:2;justify-self:center;margin:0!important;padding:0!important;
  background:transparent!important;min-height:0!important;

@@ -98,13 +98,6 @@ html[data-wisdom-large="true"][data-kiosk-app="wisdom"].nsp-output .edu-wisdom-o
 /* Lifecycle visibility and established Wisdom preview roles; no News typography. */
 .edu-wisdom-output [hidden]{display:none!important}
 .edu-wisdom-output{font-family:var(--edu-admin-font,system-ui)}
-/* A source-only footer should read as quiet metadata, without its own card. */
-html[data-kiosk-app="wisdom"][data-output-mode]{
- --edu-footer-row-height:auto;
- --edu-footer-padding-block:2px;
- --edu-footer-padding-inline:0px;
- --edu-footer-background:transparent;
-}
 html[data-kiosk-app="wisdom"] .edu-wisdom-output .edu-output-header .edu-header-title{font-weight:650!important;line-height:1.12!important}
 /* The shared output frame owns outer margins in NSP and kiosk, including embedded kiosk. */
 /* Compact text sizing follows the physical segment in both previews and publication. */
