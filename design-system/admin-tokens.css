@@ -17,6 +17,7 @@
   --edu-admin-card-radius: 20px;
   --edu-admin-gap: 16px;
   --edu-admin-font: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --edu-output-status-font: 600 clamp(18px,2vw,28px) var(--edu-admin-font);
 }
 
 /* Safe baseline before asynchronous active theme loading. */
@@ -62,6 +63,14 @@ html[data-edu-profile-hydration]::after{background-color:var(--ev-bg,var(--edu-a
 :where(body > #publication-status:not([hidden]),body > #status:not([hidden])){
  position:fixed;inset:0;z-index:10;display:grid;place-items:center;
  box-sizing:border-box;margin:0;padding:24px;text-align:center;
- font:600 clamp(18px,2vw,28px) var(--edu-admin-font,system-ui,sans-serif);
+ font:var(--edu-output-status-font);
  background:var(--edu-admin-surface,#fff);color:var(--edu-admin-ink,#142c46);
 }
+
+/* A message without News cards fills the content area beneath its header. */
+#news-stage:has(#news-items:empty) #news-status:not(:empty){
+ flex:1;display:grid;place-items:center;box-sizing:border-box;
+ padding:24px;text-align:center;font:var(--edu-output-status-font);
+ color:var(--ev-text,var(--edu-admin-ink,#142c46));
+}
+#news-stage:has(#news-status:not(:empty)) #news-items:empty{display:none}
