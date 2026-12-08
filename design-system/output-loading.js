@@ -43,7 +43,7 @@
     new MutationObserver(update).observe(node, { childList: true, characterData: true, subtree: true });
   }
   function scan(host) {
-    host.querySelectorAll('[role="status"], .gallery-message, .gallery-page-loading, #quote, #names, #holiday, #rows .message').forEach(decorate);
+    host.querySelectorAll('[data-edu-loading], [role="status"], .gallery-message, .gallery-page-loading, #quote, #names, #holiday, #rows .message').forEach(decorate);
   }
   function init() {
     scan(document);
