@@ -6,6 +6,7 @@ import vm from 'node:vm';
 const source=readFileSync(new URL('../editorial-output.js',import.meta.url),'utf8');
 const css=readFileSync(new URL('../wisdom-output.css',import.meta.url),'utf8');
 const editorialCss=readFileSync(new URL('../editorial-output.css',import.meta.url),'utf8');
+const headerCss=readFileSync(new URL('../output-header.css',import.meta.url),'utf8');
 const runtime=readFileSync(new URL('../output-runtime.js',import.meta.url),'utf8');
 function context(){
  const vars=new Map(),attributes=new Map(),classes=new Map(),shellValues=new Map();
@@ -47,7 +48,8 @@ test('Wisdom layout uses the physical canvas instead of the browser viewport',()
  assert.match(css,/data-wisdom-wide="true"/);
  assert.match(css,/data-wisdom-large="true"/);
  assert.doesNotMatch(editorialCss,/wisdom/i);
- assert.match(runtime,/html\.dataset\.outputMode==='web'\?'clamp\(16px,3vw,36px\)':'var\(--edu-output-frame,24px\)'/);
+ assert.match(runtime,/frame\.style\.setProperty\('padding',embedded\?'0':'var\(--edu-output-frame,24px\)'/);
+ assert.match(headerCss,/html\[data-kiosk-app="wisdom"\]\[data-output-mode="web"\] \.web-shell:has\(\.edu-output-header\)/);
 });
 test('Wisdom formatting is supplied by the shared stylesheet',()=>{
  assert.match(css,/\[data-wisdom-compact\].*\.wisdom-quotation/);

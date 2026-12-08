@@ -360,8 +360,8 @@ html[data-kiosk-header="dark"].kiosk-output .edu-output-header :is(.edu-header-t
  color:inherit!important;
 }
 
-/* The NSP segment, rather than each app, owns the outer header frame. */
-html[data-output-mode="nsp"],html[data-output-mode="kiosk"]{--edu-output-frame:24px}
+/* One shared outer frame for NSP, kiosk and Wisdom web output. */
+html[data-output-mode="nsp"],html[data-output-mode="kiosk"],html[data-kiosk-app="wisdom"][data-output-mode="web"]{--edu-output-frame:24px}
 html[data-output-mode="kiosk"][data-kiosk-embedded="true"]{--edu-output-frame:0px}
 html:is([data-output-mode="nsp"],[data-output-mode="kiosk"]) :is(
  main:has(> .edu-output-header):not(.wrap),
@@ -370,6 +370,9 @@ html:is([data-output-mode="nsp"],[data-output-mode="kiosk"]) :is(
  #news-stage:has(> .edu-output-header)
 ){
  box-sizing:border-box!important;
+ padding:var(--edu-output-frame)!important;
+}
+html[data-kiosk-app="wisdom"][data-output-mode="web"] .web-shell:has(.edu-output-header){
  padding:var(--edu-output-frame)!important;
 }
 html[data-output-mode="kiosk"][data-kiosk-app="kiosk"] body:not(.embedded-subpage) main.wrap{

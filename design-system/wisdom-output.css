@@ -1,6 +1,6 @@
 /* One Wisdom presentation stylesheet for web, NSP, kiosk, preview and publication. */
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:var(--ev-font,system-ui);background:var(--ev-bg);color:var(--ev-text)}
-.edu-wisdom-output .web-shell{padding:clamp(10px,calc(var(--edu-output-physical-vmin,1vmin)*1.5),28px);width:100%;min-height:100dvh;margin:0}
+.edu-wisdom-output .web-shell{width:100%;min-height:100dvh;margin:0}
 .edu-wisdom-output #display{min-height:0;min-width:0;flex:1;display:flex}.edu-wisdom-output .web-shell{height:100dvh;display:flex}.edu-wisdom-output .web-header{display:none}
 .edu-wisdom-output .panel{width:100%;min-width:0;display:flex;flex-direction:column;gap:clamp(8px,calc(var(--edu-output-physical-vmin,1vmin)*1.4),28px);min-height:0}
 .edu-wisdom-output .head{display:flex;align-items:center;gap:clamp(10px,calc(var(--edu-output-physical-vmin,1vmin)*2),32px);background:var(--ev-primary);color:var(--ev-primary-text);padding:clamp(10px,calc(var(--edu-output-physical-vmin,1vmin)*2),30px);border-radius:var(--ev-card-radius);flex-shrink:0}
@@ -63,7 +63,7 @@ html[data-kiosk-app="wisdom"][data-output-mode] .edu-wisdom-output .attribution 
  font-size:clamp(22px,calc(var(--edu-output-physical-vmin,1vmin)*2.8),64px)!important;
 }
 html[data-kiosk-app="wisdom"].web-output .edu-wisdom-output #display .wisdom-quotation{
- min-height:clamp(360px,56vh,760px)!important;margin-block:24px;
+ min-height:clamp(360px,56vh,760px)!important;
 }
 html[data-kiosk-app="wisdom"].web-output .edu-wisdom-output #display .content>.quote{
  font-size:clamp(34px,5vw,76px)!important;
