@@ -40,9 +40,13 @@ test('same physical short side gives live and published Wisdom the same compact 
  assert.equal(published.shellValues.get('--edu-text-body'),'24px');
  assert.match(published.shell.style.transform,/scale\(/);
 });
-test('ordinary NSP and web outputs keep the footer available',()=>{
+test('portrait NSP keeps the footer; only tiny and long strips hide it',()=>{
  const output=context();
  output.api.setGeometry({mode:'nsp',width:872,height:1672,short:872});
+ assert.equal(output.attributes.get('data-edu-footer-compact'),false);
+ output.api.setGeometry({mode:'nsp',width:872,height:488,short:488});
+ assert.equal(output.attributes.get('data-edu-footer-compact'),true);
+ output.api.setGeometry({mode:'nsp',width:2968,height:488,short:488});
  assert.equal(output.attributes.get('data-edu-footer-compact'),true);
  output.api.setGeometry({mode:'nsp',width:2968,height:1672,short:1672});
  assert.equal(output.attributes.get('data-edu-footer-compact'),false);
