@@ -1,5 +1,30 @@
 /* Fit complete quotations to the actual content box in both NSP and kiosk. */
 (function(root){
+ function setWisdomGeometry({mode,short}){
+  const side=Number(short),compact=mode==='nsp'&&side<720;
+  const html=document.documentElement;
+  html.toggleAttribute('data-wisdom-compact',compact);
+  if(compact)html.style.setProperty('--wisdom-segment-vmin',side/100+'px');
+  else html.style.removeProperty('--wisdom-segment-vmin');
+ }
+ function applyWisdomPublished({shell,presentation:p,metrics:m}){
+  const html=document.documentElement;
+  setWisdomGeometry({mode:p.mode,short:m.geometry.short});
+  for(const mode of ['web','nsp','kiosk'])html.classList.toggle(mode+'-output',p.mode===mode);
+  if(p.mode==='web'&&!shell.querySelector('.edu-web-header'))root.EduvizeBrand?.mount('web');
+  html.dataset.secondarySources=p.mode!=='web'&&(m.geometry.width/m.geometry.height>=2.7||(m.geometry.width<=1200&&m.geometry.height<=720))?'hidden':'visible';
+  for(const [k,v] of Object.entries(m.header))shell.style.setProperty('--edu-header-'+k,v+'px');
+  for(const [k,v] of Object.entries(m.text))shell.style.setProperty('--edu-text-'+k,v+'px');
+  root.EduvizeWisdomPublishedHeaderMetrics={width:m.geometry?.width||root.innerWidth,height:m.geometry?.height||root.innerHeight,header:m.header};
+  if(p.mode==='web'){
+   for(const k of ['width','height','min-height','position','left','top','transform','transform-origin'])shell.style.removeProperty(k);
+  }else{
+   const w=m.geometry.width,h=m.geometry.height;
+   Object.assign(shell.style,{width:w+'px',height:h+'px',minHeight:'0',position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%) scale('+Math.min(root.innerWidth/w,root.innerHeight/h)+')',transformOrigin:'center center'});
+  }
+  root.EduvizeOutputHeader?.update?.();
+ }
+ root.EduvizeWisdomLayout=Object.freeze({setGeometry:setWisdomGeometry,applyPublished:applyWisdomPublished});
  let queued=false;
  function fit(){
   queued=false;
