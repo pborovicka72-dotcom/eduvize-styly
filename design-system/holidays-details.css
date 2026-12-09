@@ -49,9 +49,8 @@ html body.calendar-reading.holiday-editorial section.hero.edu-output-header>.hol
 html body.calendar-reading.holiday-editorial section.hero.edu-output-header{padding:clamp(12px,1.5vmin,28px)!important}
 
 /* Touch navigation shares the reading panel and never advances on a timer. */
-.calendar-detail-controls{display:flex;align-items:center;justify-content:center;gap:20px;grid-column:1 / -1;grid-row:4}
+.calendar-detail-controls{grid-column:1 / -1;grid-row:4}
 .calendar-detail-controls[hidden]{display:none!important}
-.calendar-detail-controls button{font:inherit;min-height:48px;padding:8px 20px;border:1px solid var(--ev-border);border-radius:var(--ev-control-radius,8px);background:var(--ev-surface);color:var(--ev-text);cursor:pointer}
 .calendar-reading-only .calendar-detail-controls{grid-row:2}
 @media(min-aspect-ratio:3/1){.calendar-detail-controls{grid-row:3}}
 
@@ -126,17 +125,14 @@ body.calendar-reading.ev-modern .shell>#upcoming.calendar-reading-only:has(.cale
  grid-template-rows:minmax(0,1fr)!important;
 }
 body.calendar-reading:not(.calendar-reading-web) #upcoming>.calendar-details:has(.calendar-detail-controls:not([hidden])){
- grid-template-rows:minmax(0,1fr)!important;
+ position:relative;grid-template-rows:minmax(0,1fr)!important;
 }
-body.calendar-reading .name-profile:has(>.calendar-detail-controls:not([hidden])){
- grid-template-rows:minmax(0,1fr) auto!important;
+body.calendar-reading:not(.calendar-reading-web) #upcoming>.calendar-details:has(>.calendar-detail-controls:not([hidden]))>.name-profile{
+ padding-bottom:max(var(--ev-card-pad,24px),clamp(28px,6vmin,68px));
 }
-body.calendar-reading .name-profile>.calendar-detail-controls{
- grid-column:1 / -1!important;grid-row:2!important;align-self:center;justify-self:center;
- margin:0;padding:4px 8px;max-width:100%;
-}
-body.calendar-reading .name-profile>.calendar-detail-controls .edu-pagination-status{
- font-size:var(--edu-footer-control-font,17px)!important;
+body.calendar-reading:not(.calendar-reading-web) #upcoming>.calendar-details>.calendar-detail-controls:not([hidden]){
+ position:absolute;left:50%;bottom:clamp(4px,.5vmin,14px);z-index:1;
+ transform:translateX(-50%);margin:0;max-width:calc(100% - 16px);
 }
 
 /* A wide, shallow NSP segment has one content row below its fixed header.
