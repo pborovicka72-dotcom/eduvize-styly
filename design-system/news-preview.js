@@ -38,10 +38,10 @@
    }
    throw Error('Holidays preview did not finish loading');
   }
-  frame.addEventListener('load',async()=>{try{const actual=new URL(frame.contentWindow.location.href);if(actual.href==='about:blank')return;if(actual.origin!==url.origin||actual.pathname!==url.pathname||actual.search!==url.search||(!authPreview&&actual.hash)||(authPreview&&actual.hash&&actual.hash!==url.hash))throw Error('Redirected preview');if(isHolidays)await waitForHolidays();else if(!authPreview&&!isDocuments&&!isGallery&&!isWeather&&!isWisdom&&!isCalendar)await waitForNews();host.style.removeProperty('visibility');status.hidden=true;host.hidden=false;viewport.fit();}catch{fail();}});
-  // Keep the frame laid out while the loading status covers it. Safari may defer
-  // an iframe inside a display:none host, so the app could never signal readiness.
-  host.hidden=false;host.style.visibility='hidden';
+  frame.addEventListener('load',async()=>{try{const actual=new URL(frame.contentWindow.location.href);if(actual.href==='about:blank')return;if(actual.origin!==url.origin||actual.pathname!==url.pathname||actual.search!==url.search||(!authPreview&&actual.hash)||(authPreview&&actual.hash&&actual.hash!==url.hash))throw Error('Redirected preview');if(isHolidays)await waitForHolidays();else if(!authPreview&&!isDocuments&&!isGallery&&!isWeather&&!isWisdom&&!isCalendar)await waitForNews();status.hidden=true;host.hidden=false;viewport.fit();}catch{fail();}});
+  // Keep the frame laid out and visible to the rendering engine while the opaque
+  // loading status covers it. Safari may defer work in a hidden iframe.
+  host.hidden=false;
   viewport=root.EduvizePreviewViewport.mount(frame,{host,width,height,aspect:false});frame.src=url.href;
  }catch{fail();}
 })(window);
