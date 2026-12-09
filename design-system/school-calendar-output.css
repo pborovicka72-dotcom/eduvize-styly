@@ -343,6 +343,8 @@ html[data-kiosk-app="school-calendar"][data-orientation="portrait"] .display:not
 html[data-kiosk-app="school-calendar"][data-orientation="portrait"] .display:not(.compact) .day-detail-list{flex:1;min-height:0;overflow:auto;padding-bottom:calc(.7 * var(--cal-unit,1vmin))}
 html[data-kiosk-app="school-calendar"][data-orientation="portrait"] .display:not(.compact) .day-detail-list:has(>.detail-event:nth-child(2)){
  grid-template-columns:repeat(2,minmax(0,1fr));
+ grid-template-rows:repeat(3,max-content);
+ grid-auto-flow:column;
 }
 html[data-kiosk-app="school-calendar"][data-orientation="portrait"] .display:not(.compact) .cal-detail-pages{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;flex:none;min-height:calc(3.2 * var(--cal-unit,1vmin));margin:0;padding:0 calc(1.7 * var(--cal-unit,1vmin));border-top:1px solid var(--cal-line);color:var(--cal-muted);font-size:var(--edu-text-footnote)}
 html[data-kiosk-app="school-calendar"][data-orientation="portrait"] .display:not(.compact) .cal-detail-pages-label{grid-column:2}
