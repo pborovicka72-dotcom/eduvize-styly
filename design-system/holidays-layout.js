@@ -34,6 +34,17 @@
   if(date&&year&&!date.parentElement.classList.contains('calendar-date-year')){const row=document.createElement('div');row.className='calendar-date-year';date.before(row);row.append(date,year);}
   return policy;
  }
+ function present(body,options,width,height){
+  applyOutputMode(options.viewMode);
+  if(options.viewMode==='web'){
+   body.classList.remove('ev-modern');
+   body.dataset.segmentLayout='web';
+   body.dataset.showUpcoming='true';
+   body.dataset.upcomingHeading='true';
+   return {upcomingDays:6,columns:3,minFont:12};
+  }
+  return apply(body,options,width,height);
+ }
 function fit(body,minFont){
  fitWordColumns(body);
  body.querySelectorAll(".upcoming-date,.metric-name,.metric-note").forEach(el=>el.style.fontSize="");
@@ -125,5 +136,5 @@ function fitCardText(body,minFont){
    if(parseFloat(getComputedStyle(element).fontSize)>ceiling)element.style.setProperty('font-size',ceiling+'px','important');
   });
  }
- root.EduvizeHolidaysLayout=Object.freeze({apply,applyOutputMode,applyPublished,fit,observe,fitHierarchy});
+ root.EduvizeHolidaysLayout=Object.freeze({apply,present,applyOutputMode,applyPublished,fit,observe,fitHierarchy});
 })(window);
