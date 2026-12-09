@@ -11,8 +11,6 @@
   let header=document.querySelector('.edu-web-header,.web-header,.site-header');
   if(!header){header=document.createElement('header');document.body.prepend(header);}
   header.classList.add('edu-web-header');header.replaceChildren(logo());
-  const title=document.createElement('span');title.className='edu-web-heading';
-  title.textContent=html.dataset.eduOutputTitle||({menu:'Jídelníček',weather:'Počasí ČHMÚ',transport:'Jízdní řády',documents:'Dokumenty školy',news:'Aktuality školy',wisdom:'Moudrost dne',holidays:'Svátky a jmeniny'})[app]||'';header.append(title);
  }
  root.EduvizeBrand=Object.freeze({mount,source});
  function autoMount(){if(document.documentElement.dataset.kioskApp==='menu'&&document.documentElement.dataset.menuPublished==='true')return;mount();}

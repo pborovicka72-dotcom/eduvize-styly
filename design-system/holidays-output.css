@@ -1,0 +1,86 @@
+/* One presentation, identical reading scale for NSP and kiosk. */
+.holiday-editorial .hero{--art-bg:var(--ev-primary);--art-main:var(--ev-primary-text);--art-soft:var(--ev-secondary);--art-ink:var(--ev-primary-text);--art-accent:var(--ev-accent);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) minmax(0,1fr);gap:var(--edu-header-inset,24px);overflow:hidden;align-items:center}
+.holiday-editorial .hero>.calendar-art{display:none!important}
+.holiday-editorial .hero>div:first-child{display:flex;flex-direction:column!important;align-items:flex-start!important;gap:.15em;min-width:0;border-right:1px solid currentColor;padding-right:var(--edu-header-inset,24px)}
+.holiday-editorial .calendar-date-year{display:flex;flex-direction:column!important;align-items:flex-start!important;gap:.15em}
+.holiday-editorial .calendar-date{font-size:var(--edu-text-title,var(--ev-name,44px));white-space:normal;line-height:1.15}
+.holiday-feature-copy{min-width:0;max-height:100%;display:flex;flex-direction:column;justify-content:center;gap:.35em}
+.holiday-feature-label{font-size:var(--edu-text-label,var(--ev-subtitle,20px));font-weight:550;line-height:1.25}
+.holiday-feature-title{font-size:var(--edu-text-title,var(--ev-name,44px));font-weight:700;line-height:1.12;overflow-wrap:normal;word-break:normal;hyphens:none;max-height:3.5em;overflow:hidden}
+.holiday-feature-art{min-width:0;min-height:0;height:100%;max-height:100%;display:flex;align-items:center;justify-content:flex-end}
+.holiday-feature-art svg{display:block;width:100%;height:100%;max-height:100%;aspect-ratio:32/21;object-fit:contain}
+.holiday-editorial .hero.holiday-light{background:var(--ev-surface)!important;color:var(--ev-text)!important;--art-bg:var(--ev-surface);--art-main:var(--ev-primary);--art-soft:var(--ev-secondary);--art-ink:var(--ev-text);--art-accent:var(--ev-accent);border:1px solid var(--ev-border)}
+.holiday-editorial .hero.holiday-light .edu-header-title,.holiday-editorial .hero.holiday-light .edu-header-meta{color:var(--ev-text)!important}
+.holiday-editorial .hero.holiday-compact{grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto}
+.holiday-compact .holiday-feature-art{width:var(--edu-header-icon,64px);height:var(--edu-header-icon,64px);max-height:100%}
+.holiday-compact .holiday-feature-art svg{width:100%;height:100%}
+.holiday-compact .holiday-feature-label{display:block}
+.holiday-compact .holiday-feature-title{font-size:var(--edu-text-label,var(--ev-subtitle,20px));max-height:3.5em}
+.holiday-editorial .upcoming-date{align-self:flex-start;background:var(--ev-secondary);color:var(--ev-secondary-text);border-radius:var(--ev-control-radius);padding:.18em .5em;white-space:nowrap}
+.holiday-editorial .upcoming-name{margin-top:.1em}
+body.web-mode.holiday-editorial .holiday-feature-art{max-height:220px}
+@media(max-width:620px){body.web-mode.holiday-editorial .hero{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:18px;}body.web-mode.holiday-editorial .holiday-feature-art{display:none}}
+
+body.holiday-editorial section.hero.edu-output-header{display:grid!important;grid-template-columns:var(--edu-header-icon,96px) minmax(0,1fr) minmax(0,calc(var(--edu-header-icon,96px)*1.5))!important}
+body.holiday-editorial section.hero.edu-output-header.holiday-compact{grid-template-columns:var(--edu-header-icon,96px) minmax(0,1fr) auto!important}
+body.holiday-editorial section.hero.edu-output-header>.calendar-art{display:none!important}
+body.holiday-editorial .holiday-feature-title{font-size:var(--edu-header-title,var(--edu-text-title,44px))}
+body.holiday-editorial .holiday-compact .holiday-feature-title{font-size:var(--edu-header-title,var(--edu-text-title,44px))}
+/* Reserve each date column before fitting the adjacent headline. */
+body.holiday-editorial section.hero #date{font-size:var(--holiday-date-size,calc(var(--edu-header-title,64px)*.72))!important;max-width:100%}
+body.holiday-editorial section.hero .calendar-date-year{max-width:100%}
+body.holiday-editorial section.hero .holiday-feature-copy{overflow:hidden}
+body.holiday-editorial section.hero .calendar-weekday,body.holiday-editorial section.hero .calendar-year{font-size:var(--edu-header-meta,24px)!important}
+.holiday-feature-note{font-size:var(--edu-header-meta,20px);line-height:1.3}.holiday-feature-note:empty,.holiday-compact .holiday-feature-note{display:none}
+
+.holiday-feature-copy{height:100%;min-height:0}.holiday-feature-title{flex:0 0 auto}
+body[data-holidays-compact-portrait="true"].holiday-editorial section.hero.edu-output-header.holiday-compact{grid-template-columns:var(--edu-header-icon,96px) minmax(0,1fr)!important}body[data-holidays-compact-portrait="true"] .holiday-compact .holiday-feature-art{display:none!important}
+
+/* Date uses the same square icon box as the shared transport header. */
+body.holiday-editorial section.hero.edu-output-header>div:first-child{border:0;padding:0;height:100%;justify-content:center}
+.holiday-date-panel{width:var(--edu-header-icon,96px);height:var(--edu-header-icon,96px);min-height:0;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--edu-header-icon,96px)*.045);padding:calc(var(--edu-header-icon,96px)*.08);border-radius:var(--ev-icon-radius,10px);background:var(--ev-secondary);color:var(--ev-secondary-text);text-align:center}
+.holiday-date-day{font-size:calc(var(--edu-header-icon,96px)*.55);font-weight:750;line-height:.9;letter-spacing:-.04em}
+.holiday-date-month{font-size:calc(var(--edu-header-icon,96px)*.115);font-weight:700;line-height:1.15;text-transform:uppercase;white-space:nowrap;max-width:100%}
+.holiday-date-foot{display:none}
+
+/* Compact strips retain the same headline hierarchy as larger segments. */
+body.holiday-editorial .holiday-compact .holiday-feature-label{font-size:var(--edu-header-meta,22px);line-height:1.2;flex:0 0 auto}
+
+.holiday-compact .holiday-feature-note[data-namedays]{display:block}
+/* Today's name or holiday remains the clear header headline in each segment. */
+body.calendar-reading.holiday-editorial .holiday-feature-title{font-weight:800;letter-spacing:-.015em}
+body.calendar-reading.holiday-editorial .holiday-feature-label{font-weight:700}
+
+.holiday-feature-label[hidden]{display:none!important}
+
+/* The shared NSP header owns the physical type scale in every segment. */
+body.holiday-editorial .holiday-feature-label,
+body.holiday-editorial .holiday-compact .holiday-feature-label{font-size:var(--edu-header-meta,24px);line-height:1.2}
+body.holiday-editorial .holiday-feature-title,
+body.holiday-editorial .holiday-compact .holiday-feature-title{font-size:var(--edu-header-title,54px);line-height:1.12}
+body.calendar-reading.holiday-editorial .holiday-feature-label{display:none!important}
+body.calendar-reading.holiday-editorial .holiday-feature-note[data-namedays]{display:none!important}
+
+/* Calendar-specific content only. Header geometry and ordinary-page frame belong
+   to output-header.css and output-integrity.css for both entry points. */
+html,body{margin:0;width:100%;min-height:100%;background:var(--ev-bg);color:var(--ev-text)}
+html[data-kiosk-app="holidays"].kiosk-output .shell{height:var(--ev-canvas-height)!important}
+/* The shared header supplies the complete 12 px gap. The shell must not add another one. */
+html[data-kiosk-app="holidays"][data-output-mode] .shell{row-gap:0}
+html[data-kiosk-app="holidays"][data-output-mode] .calendar-metrics:has(+ #upcoming:not(.hidden)){margin-block-end:var(--ev-gap,20px)}
+body.ev-modern{overflow:auto}
+body.ev-modern>.shell{height:var(--published-height,100%);overflow:auto}
+#publication-status{padding:24px;font:var(--edu-output-status-font,600 20px var(--edu-admin-font,system-ui,sans-serif));color:var(--ev-text)}
+html[data-secondary-sources=hidden] [data-edu-source-details]{display:none!important}
+html.kiosk-output body.calendar-reading.ev-modern .shell>#upcoming{display:flex!important;flex-direction:column!important;flex:none!important;gap:20px!important}
+html.kiosk-output body.calendar-reading #upcoming>#upcoming-grid{flex:none!important;height:auto!important;grid-template-rows:none!important;grid-auto-rows:1fr!important}
+
+/* Significant days retain their own themed treatment in the shared renderer. */
+body.calendar-reading #upcoming .upcoming-day.is-significant-day{opacity:1;border-color:color-mix(in srgb,var(--ev-secondary) 65%,var(--ev-border))!important;background:color-mix(in srgb,var(--ev-secondary) 18%,var(--ev-surface))!important}
+body.calendar-reading #upcoming .upcoming-day.is-significant-day .upcoming-event{font-weight:700!important;background:color-mix(in srgb,var(--ev-secondary) 36%,var(--ev-surface))!important;color:var(--ev-text)!important}
+
+/* Event category comes from data, while artwork inherits the active theme. */
+.holiday-editorial .hero.holiday-significant{--art-main:var(--ev-accent);--art-accent:var(--ev-secondary);}
+.holiday-editorial .hero.holiday-state{--art-main:var(--ev-primary);--art-accent:var(--ev-secondary)}
+body.calendar-reading #upcoming .upcoming-day.is-state-holiday{opacity:1;border-color:color-mix(in srgb,var(--ev-primary) 40%,var(--ev-border))!important;background:color-mix(in srgb,var(--ev-primary) 8%,var(--ev-surface))!important}
+body.calendar-reading #upcoming .upcoming-day.is-state-holiday .upcoming-event{font-weight:700!important;background:color-mix(in srgb,var(--ev-primary) 15%,var(--ev-surface))!important;color:var(--ev-text)!important}
