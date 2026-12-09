@@ -42,6 +42,6 @@
   // Keep the frame laid out and visible to the rendering engine while the opaque
   // loading status covers it. Safari may defer work in a hidden iframe.
   host.hidden=false;
-  viewport=root.EduvizePreviewViewport.mount(frame,{host,width,height,aspect:false});frame.src=url.href;
+  viewport=root.EduvizePreviewViewport.mount(frame,{host,width,height,aspect:false,preservePhysicalResolution:isHolidays});frame.src=url.href;
  }catch{fail();}
 })(window);

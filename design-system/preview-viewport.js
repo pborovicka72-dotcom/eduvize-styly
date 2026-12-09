@@ -22,7 +22,7 @@
    frame.style.setProperty('transform-origin',placement.transformOrigin,'important');
    frame.style.setProperty('transform',placement.transform,'important');
   }
-  function mobilePreview(){return root.matchMedia?.('(max-width: 1100px) and (pointer: coarse)').matches===true;}
+  function mobilePreview(){return options.preservePhysicalResolution!==true&&root.matchMedia?.('(max-width: 1100px) and (pointer: coarse)').matches===true;}
   const guardedDocuments=new WeakSet();
   function guardDocument(doc){
    if(!doc||guardedDocuments.has(doc))return;
