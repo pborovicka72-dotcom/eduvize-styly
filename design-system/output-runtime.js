@@ -18,10 +18,8 @@
    if(!header.getBoundingClientRect().width)continue;
    const frame=header.closest('.web-shell')||header.closest('.page')||header.closest('#news-stage')||header.closest('main');
    if(!frame||frame.classList.contains('wrap'))continue;
-   const physicalFrame=html.dataset.kioskApp==='wisdom'?'clamp(10px,calc(var(--edu-output-physical-vmin,1vmin)*1.5),28px)':'var(--edu-output-frame,24px)';
-   frame.style.setProperty('padding',embedded?'0':physicalFrame,'important');
+   frame.style.setProperty('padding',embedded?'0':'var(--edu-output-frame,24px)','important');
    frame.style.setProperty('box-sizing','border-box','important');
-   header.style.setProperty('margin','0','important');
    if(frame.classList.contains('web-shell')){
     const inner=header.closest('main');
     if(inner&&inner!==frame){inner.style.setProperty('padding','0','important');inner.style.setProperty('margin','0','important');}
@@ -33,6 +31,9 @@
   for(const [key,value] of Object.entries({...head,inset,gap:inset}))html.style.setProperty('--edu-header-'+key,value+'px');
   for(const [key,value] of Object.entries(metrics.text))html.style.setProperty('--edu-text-'+key,value+'px');
   applyOuterFrame();
+  // The school calendar uses the same presentation and shared CSS in its live
+  // preview and public output. Do not add a public-only inline header layer.
+  if(html.dataset.kioskApp==='school-calendar')return;
   for(const header of root.document.querySelectorAll('.edu-output-header')){
    if(!header.getBoundingClientRect().width)continue;
    for(const property of ['height','min-height','max-height'])header.style.setProperty(property,head.height+'px','important');
@@ -140,12 +141,16 @@
   if(!profile)throw Error('Load shared segment-profile.js before published runtime');
   const geometry=profile.resolve(width,height);
   if(snapshot.appId==='wisdom'&&p.mode!=='web')root.document.documentElement.style.setProperty('--edu-output-physical-vmin',geometry.short/100+'px');
-  let header=profile.header(geometry,p.mode),text=profile.text(geometry,p.mode);
+  const styleOne=p.mode==='nsp'&&root.document.documentElement.dataset.kioskStyleOne==='true';
+  let header=profile.header(geometry,p.mode);
   if(p.mode==='nsp'&&root.document.documentElement.dataset.kioskStyleOne==='true'){
    const base=root.EduvizeNSPLayouts.layouts[g.orientation][1][0],reference=profile.resolve(base[0],base[1]);
    header=profile.header(reference,'nsp');
-   text=profile.text(reference,'nsp');
   }
+  // Older published pages can retain a cached segment-profile.js. Its text()
+  // policy is identical for applications that predate textFor().
+  const legacyGeometry=styleOne?profile.resolve(...root.EduvizeNSPLayouts.layouts[g.orientation][1][0]):geometry;
+  const text=typeof profile.textFor==='function'?profile.textFor(geometry,p.mode,snapshot.appId,styleOne):profile.text(legacyGeometry,p.mode);
   const metrics=Object.freeze({geometry,header,text});
   const html=root.document.documentElement;
   // Publication uses the same physical segment length as the live iframe.
@@ -165,7 +170,7 @@
   if(p.mode==='kiosk')for(const name of ['output-integrity.css','kiosk-reading.css']){
    if(root.document.querySelector('link[href*="/'+name+'"]'))continue;
    const style=root.document.createElement('link');style.rel='stylesheet';
-   style.href='/eduvize-styly/design-system/'+name+'?v=20261203-kiosk-style-parity';
+   style.href='/eduvize-styly/design-system/'+name+'?v=20261209-wisdom-style-audit-r1';
    root.document.head.append(style);
   }
   if(p.mode==='kiosk')root.document.documentElement.dataset.kioskHeader=p.kioskLayout==='menu'?'light':'dark';

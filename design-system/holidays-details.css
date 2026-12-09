@@ -1,0 +1,189 @@
+/* Shared Holidays editorial details for preview and published output. */
+/* One readable editorial panel. Source data never changes layout geometry. */
+.calendar-details{min-width:0;min-height:0}
+.name-profile{box-sizing:border-box;min-width:0;min-height:0;padding:var(--ev-card-pad,24px);background:var(--ev-surface);color:var(--ev-text);border:var(--edu-card-border-width,2px) solid var(--edu-card-border-color,var(--ev-border));border-radius:var(--ev-card-radius);display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--ev-gap,24px)}
+.name-profile[hidden],.calendar-details[hidden]{display:none!important}
+.name-profile-copy{display:flex;flex-direction:column;min-width:0;min-height:0;gap:.6em}
+.name-profile-heading{margin:0;font-size:1.12em;font-weight:700;line-height:1.25}
+.name-profile-text{margin:0;line-height:1.5;word-break:normal;overflow-wrap:normal;hyphens:none}
+.name-profile-footer{display:flex;align-items:end;justify-content:space-between;gap:1em;margin-top:auto}
+.name-profile-source{font-size:max(12px,.45em);line-height:1.35;color:var(--ev-muted)}
+.name-profile-source a{color:inherit;text-decoration:underline}
+.name-profile-count{font-size:.55em;white-space:nowrap;color:var(--ev-muted)}
+.name-profile-art{display:flex;align-items:center;justify-content:center;color:var(--ev-primary);min-width:0;min-height:0;--art-bg:var(--ev-surface);--art-main:var(--ev-primary);--art-ink:var(--ev-text);--art-soft:var(--ev-secondary);--art-accent:var(--ev-accent,var(--ev-primary))}
+.name-profile-art svg{display:block;width:100%;height:100%;max-height:100%;object-fit:contain}
+body.calendar-reading .calendar-metrics{display:none!important}
+body.calendar-reading.ev-modern .shell{display:flex!important;flex-direction:column!important}
+body.calendar-reading.ev-modern .shell>#upcoming{display:grid!important;flex:1 1 0!important;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.8fr) auto minmax(0,1fr);gap:var(--ev-gap,20px);background:transparent;border:0;padding:0}
+body.calendar-reading.ev-modern .shell>#upcoming.calendar-reading-only{grid-template-rows:minmax(0,1fr)}
+body.calendar-reading:not(.calendar-reading-web) #upcoming>.calendar-details{grid-row:1;display:block;font-size:var(--edu-text-description,40px)}
+body.calendar-reading.ev-modern .name-profile{height:100%;overflow:hidden}
+body.calendar-reading.ev-modern .name-profile-text{flex:1 1 0;min-height:0;overflow:hidden}
+body.calendar-reading #upcoming>.section-heading{display:flex!important;grid-row:2;margin:0;padding:0}
+body.calendar-reading #upcoming>.section-heading[hidden],body.calendar-reading #upcoming>#upcoming-grid[hidden]{display:none!important}
+body.calendar-reading #upcoming>#upcoming-grid{grid-row:3;min-height:0;grid-auto-rows:1fr!important}
+body.calendar-reading .hero .holiday-feature-art{visibility:hidden}
+body.calendar-reading .hero.edu-output-header{grid-template-columns:var(--edu-header-icon,96px) minmax(0,1fr)!important}
+body.calendar-reading .name-profile-art{max-height:100%}
+body.calendar-reading-web #upcoming{display:flex!important;flex-direction:column;gap:24px}
+body.calendar-reading-web .calendar-details{display:grid;gap:24px;font-size:clamp(18px,calc(1.5 * var(--ev-unit-vw)),24px)}
+body.calendar-reading-web .name-profile-text{overflow:visible;flex:none}
+body.calendar-reading-web .name-profile-art{max-height:300px}
+body.calendar-reading-web .name-profile-count{display:none}
+body[data-holidays-narrow="true"].calendar-reading.ev-modern .name-profile{grid-template-columns:minmax(0,3fr) minmax(0,1fr)}
+body[data-holidays-wide="true"].calendar-reading.ev-modern .shell>#upcoming{grid-template-columns:minmax(0,2.5fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}body[data-holidays-wide="true"].calendar-reading #upcoming>.calendar-details{grid-row:1/3;grid-column:1}body[data-holidays-wide="true"].calendar-reading #upcoming>.section-heading{grid-row:1;grid-column:2}body[data-holidays-wide="true"].calendar-reading #upcoming>#upcoming-grid{grid-row:2;grid-column:2}body[data-holidays-wide="true"].calendar-reading .name-profile{grid-template-columns:minmax(0,1fr) minmax(0,.18fr)}
+@media(max-width:600px){body.calendar-reading-web .name-profile{grid-template-columns:minmax(0,1fr)}body.calendar-reading-web .name-profile-art{display:none}}
+
+body.calendar-reading #upcoming>.section-heading h2{font-size:clamp(20px,calc(var(--edu-text-body,40px)*.65),72px)!important;line-height:1.25;margin:0}
+body.calendar-reading #upcoming .upcoming-day{padding:clamp(12px,calc(1 * var(--ev-unit-vmin)),24px)!important;gap:.2em}
+body.calendar-reading #upcoming .upcoming-date{font-size:clamp(32px,calc(var(--edu-text-body,40px)*.45),48px)!important}
+body.calendar-reading #upcoming .upcoming-name{font-size:min(var(--edu-text-upcoming-name,64px),var(--edu-header-title,54px))!important;line-height:1.2}
+body.calendar-reading #upcoming .upcoming-event{font-size:clamp(16px,calc(var(--edu-text-body,40px)*.45),48px)!important;line-height:1.25}
+
+body.calendar-reading.ev-modern .shell{padding:clamp(12px,calc(1.5 * var(--ev-unit-vmin)),28px)!important}
+/* Clear panoramic header grid placement when using the editorial reading surface. */
+html body.calendar-reading.holiday-editorial section.hero.edu-output-header,
+html body.calendar-reading.holiday-editorial section.hero.edu-output-header.holiday-compact{width:100%!important;max-width:100%!important;min-width:0!important;grid-template-columns:var(--edu-header-icon,96px) minmax(0,1fr)!important;justify-content:normal!important;justify-items:stretch!important}
+html body.calendar-reading.holiday-editorial section.hero.edu-output-header>div{grid-area:auto!important;margin:0!important;min-width:0!important}
+html body.calendar-reading.holiday-editorial section.hero.edu-output-header>.holiday-feature-art{display:none!important}
+html body.calendar-reading.holiday-editorial section.hero.edu-output-header{padding:clamp(12px,calc(1.5 * var(--ev-unit-vmin)),28px)!important}
+
+/* Touch navigation shares the reading panel and never advances on a timer. */
+.calendar-detail-controls{grid-column:1 / -1;grid-row:4}
+.calendar-detail-controls[hidden]{display:none!important}
+.calendar-reading-only .calendar-detail-controls{grid-row:2}
+body[data-holidays-wide="true"] .calendar-detail-controls{grid-row:3}
+
+/* Touch users can read the complete copy in natural document flow. */
+html.kiosk-output body.calendar-reading .name-profile-art{max-height:240px}
+body.calendar-reading:has(.calendar-detail-controls:not([hidden])) .name-profile-count{display:none}
+
+/* With no following days, the reading panel owns the entire assigned segment. */
+body.calendar-reading.ev-modern .shell>#upcoming.calendar-reading-only{grid-template-columns:minmax(0,1fr)}
+body.calendar-reading #upcoming.calendar-reading-only>.calendar-details{grid-column:1;grid-row:1}
+body.calendar-reading #upcoming.calendar-reading-only>.calendar-detail-controls{grid-column:1;grid-row:2}
+
+/* Keep the existing detail card readable when its allotted row is very short. */
+body.calendar-short-reading .name-profile{grid-template-columns:minmax(0,1fr) 56px;gap:8px;padding:4px 8px}
+body.calendar-short-reading .name-profile-copy{display:flex;align-items:stretch;justify-content:center}
+body.calendar-short-reading .name-profile-heading{font-size:20px;line-height:1.1;max-height:2.2em;overflow:hidden}
+body.calendar-short-reading .name-profile-text{font-size:18px!important;line-height:1.2;min-height:0;flex:1 1 auto;overflow:hidden}
+body.calendar-short-reading .name-profile-footer{display:none}
+
+/* The date header already names today's celebrant. Give the reading copy its space. */
+body.calendar-reading.ev-modern .name-profile{grid-template-columns:minmax(0,3fr) minmax(0,.7fr);border-left:max(6px,.12em) solid var(--ev-accent,var(--ev-primary))}
+body.calendar-reading.ev-modern .name-profile-heading{display:block;font-size:var(--edu-text-description-heading,36px);line-height:1.2}
+body.calendar-reading.ev-modern .name-profile-heading--event{display:none}
+body.calendar-reading.ev-modern .name-profile-copy{gap:.25em}
+body.calendar-short-reading.calendar-reading.ev-modern .name-profile-heading{font-size:20px}
+body.calendar-reading #upcoming .upcoming-day{opacity:.82}
+body.calendar-reading #upcoming .upcoming-day.is-public-holiday{opacity:1}
+body.calendar-reading #upcoming .upcoming-day.is-public-holiday{border-color:color-mix(in srgb,var(--ev-accent,var(--ev-primary)) 55%,var(--ev-border))!important;background:color-mix(in srgb,var(--ev-accent,var(--ev-primary)) 12%,var(--ev-surface))!important;box-shadow:none!important}
+body.calendar-reading #upcoming .upcoming-day.is-public-holiday .upcoming-event{font-weight:700!important;background:color-mix(in srgb,var(--ev-accent,var(--ev-primary)) 22%,var(--ev-surface))!important;color:var(--ev-text)!important}
+
+/* Readability is based on the physical display, including narrow portrait cells. */
+
+/* Every subject of the day stays in one view; text is fitted to its own card. */
+body.calendar-reading:not(.calendar-reading-web) #upcoming>.calendar-details{
+ display:grid!important;grid-template-rows:repeat(var(--name-profile-count,1),minmax(0,1fr));
+ gap:clamp(4px,calc(0.5 * var(--ev-unit-vmin)),14px);overflow:hidden;
+}
+body.calendar-reading .name-profile.name-profile-short{
+ grid-template-columns:minmax(0,1fr)!important;gap:4px;padding:6px 10px;
+}
+body.calendar-reading .name-profile-short .name-profile-art,
+body.calendar-reading .name-profile-short .name-profile-footer{display:none!important}
+body.calendar-reading .name-profile-short .name-profile-heading{font-size:clamp(18px,calc(2 * var(--ev-unit-vmin)),26px);line-height:1.1}
+body.calendar-reading .name-profile-short .name-profile-copy{gap:2px}
+html.kiosk-output body.calendar-reading .name-profile{height:100%!important;overflow:hidden!important;min-height:0}
+html.kiosk-output body.calendar-reading .name-profile-text{flex:1 1 0!important;min-height:0!important;overflow:hidden!important}
+html.kiosk-output body.calendar-reading.ev-modern .name-profile-text{height:auto!important;min-height:0!important;flex:1 1 0!important;overflow:hidden!important}
+
+/* Preserve a reading row when upcoming days are also visible. The shared
+   kiosk stylesheet is loaded later by the output runtime. */
+html[data-kiosk-app="holidays"][data-output-mode="kiosk"].kiosk-output body.calendar-reading.ev-modern .shell>#upcoming:not(.calendar-reading-only){
+ grid-template-rows:minmax(0,1.8fr) auto minmax(0,1fr)!important;
+ align-content:stretch!important;
+}
+
+/* Interactive names reuse the existing reading card. */
+.calendar-name-button{appearance:none;display:inline;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:inherit;line-height:inherit;text-align:inherit;text-decoration:underline;text-decoration-color:var(--ev-primary);text-decoration-thickness:1px;text-underline-offset:.14em;cursor:pointer}
+.calendar-name-clickable{cursor:pointer}
+.calendar-name-button:hover,.calendar-name-button:focus-visible{color:var(--ev-primary);text-decoration-thickness:2px}
+.calendar-name-button:focus-visible{outline:2px solid var(--ev-accent,var(--ev-primary));outline-offset:3px;border-radius:2px}
+.calendar-name-item{display:inline}
+body.calendar-reading.ev-modern:is([data-holidays-narrow="true"],[data-holidays-wide="true"]) :is(.upcoming-name,.holiday-feature-title) .calendar-name-item{display:block}
+body.calendar-reading.ev-modern:is([data-holidays-narrow="true"],[data-holidays-wide="true"]) :is(.upcoming-name,.holiday-feature-title) .calendar-name-separator{display:none}
+.name-profile-return{flex:none;padding:6px 12px;border:1px solid var(--ev-border);border-radius:var(--ev-control-radius,10px);background:var(--ev-secondary);color:var(--ev-secondary-text);font:600 max(15px,.55em) var(--edu-admin-font,system-ui,sans-serif);cursor:pointer}
+.name-profile-return:hover,.name-profile-return:focus-visible{border-color:var(--ev-primary);color:var(--ev-primary)}
+body.calendar-reading .name-profile-short .name-profile-footer:has(.name-profile-return){display:flex!important}
+/* A selected name keeps its return control inside the text card. */
+body.calendar-reading .name-profile-footer:has(.name-profile-return){display:flex!important;min-height:44px}
+
+/* Paging belongs to the supplementary reading window, not the whole day. */
+body.calendar-reading.ev-modern .shell>#upcoming:has(> .calendar-detail-controls:not([hidden])):not(.calendar-reading-only){
+ grid-template-rows:minmax(0,1.8fr) auto minmax(0,1fr)!important;
+}
+body.calendar-reading.ev-modern .shell>#upcoming.calendar-reading-only:has(.calendar-detail-controls:not([hidden])){
+ grid-template-rows:minmax(0,1fr)!important;
+}
+body.calendar-reading:not(.calendar-reading-web) #upcoming>.calendar-details:has(.calendar-detail-controls:not([hidden])){
+ position:relative;grid-template-rows:minmax(0,1fr)!important;
+}
+body.calendar-reading:not(.calendar-reading-web) #upcoming>.calendar-details:has(>.calendar-detail-controls:not([hidden]))>.name-profile{
+ padding-bottom:max(var(--ev-card-pad,24px),clamp(28px,calc(6 * var(--ev-unit-vmin)),68px));
+}
+body.calendar-reading:not(.calendar-reading-web) #upcoming>.calendar-details>.calendar-detail-controls:not([hidden]){
+ position:absolute;left:50%;bottom:clamp(4px,calc(0.5 * var(--ev-unit-vmin)),14px);z-index:1;
+ transform:translateX(-50%);margin:0;max-width:calc(100% - 16px);
+}
+
+/* A wide, shallow NSP segment has one content row below its fixed header.
+   Keep both the reading card and the next days in that row. The generic
+   editorial grid otherwise leaves the next-day cards with almost no height. */
+body.calendar-reading.ev-modern[data-segment-layout="panoramic"] .shell>#upcoming:not(.calendar-reading-only){
+ grid-template-columns:minmax(0,2.35fr) minmax(0,1fr)!important;
+ grid-template-rows:auto minmax(0,1fr)!important;
+ column-gap:clamp(12px,calc(1.5 * var(--ev-unit-vmin)),24px)!important;
+ row-gap:clamp(4px,calc(0.75 * var(--ev-unit-vmin)),12px)!important;
+ align-items:stretch!important;
+}
+body.calendar-reading.ev-modern[data-segment-layout="panoramic"] #upcoming>.calendar-details{
+ grid-column:1!important;grid-row:1 / 3!important;
+ min-height:0;height:100%;
+}
+body.calendar-reading.ev-modern[data-segment-layout="panoramic"] #upcoming>.section-heading{
+ grid-column:2!important;grid-row:1!important;
+ min-height:0;
+}
+body.calendar-reading.ev-modern[data-segment-layout="panoramic"] #upcoming>.section-heading h2{
+ font-size:clamp(20px,calc(4.5 * var(--ev-unit-vh)),28px)!important;
+ line-height:1.1!important;
+}
+body.calendar-reading.ev-modern[data-segment-layout="panoramic"] #upcoming>#upcoming-grid{
+ grid-column:2!important;grid-row:2!important;
+ align-self:stretch!important;
+ height:100%;min-height:0;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ grid-template-rows:minmax(0,1fr)!important;
+ grid-auto-rows:minmax(0,1fr)!important;
+ gap:clamp(4px,calc(0.6 * var(--ev-unit-vmin)),10px)!important;
+}
+body.calendar-reading.ev-modern[data-segment-layout="panoramic"] #upcoming .upcoming-day{
+ min-height:0;padding:clamp(8px,calc(1.25 * var(--ev-unit-vh)),14px)!important;
+ gap:clamp(4px,calc(0.7 * var(--ev-unit-vh)),8px)!important;
+}
+body.calendar-reading.ev-modern[data-segment-layout="panoramic"] #upcoming .upcoming-date{
+ font-size:clamp(16px,calc(3.8 * var(--ev-unit-vh)),22px)!important;
+}
+body.calendar-reading.ev-modern[data-segment-layout="panoramic"] #upcoming .upcoming-name{
+ line-height:1.1!important;
+}
+body.calendar-reading.ev-modern[data-segment-layout="panoramic"] #upcoming .upcoming-event{
+ font-size:clamp(16px,calc(3.6 * var(--ev-unit-vh)),21px)!important;
+ line-height:1.15!important;
+ padding:4px 6px!important;
+}
+body.calendar-reading.ev-modern[data-segment-layout="panoramic"] #upcoming>.calendar-details{
+ font-size:var(--edu-text-description,30px)!important;
+}
