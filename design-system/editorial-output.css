@@ -1,18 +1,12 @@
 /* Shared editorial outputs use the active theme and viewport geometry. */
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:var(--ev-font,system-ui);background:var(--ev-bg);color:var(--ev-text)}
-.edu-wisdom-output .web-shell,.edu-news-output .shell{padding:clamp(10px,calc(var(--edu-output-physical-vmin,1vmin)*1.5),28px);width:100%;min-height:100dvh;margin:0}
-.edu-wisdom-output #display{min-height:0;min-width:0;flex:1;display:flex}.edu-wisdom-output .web-shell{height:100dvh;display:flex}.edu-wisdom-output .web-header{display:none}
-.edu-wisdom-output .panel{width:100%;min-width:0;display:flex;flex-direction:column;gap:clamp(8px,calc(var(--edu-output-physical-vmin,1vmin)*1.4),28px);min-height:0}
-.edu-wisdom-output .head,.edu-news-output .header{display:flex;align-items:center;gap:clamp(10px,calc(var(--edu-output-physical-vmin,1vmin)*2),32px);background:var(--ev-primary);color:var(--ev-primary-text);padding:clamp(10px,calc(var(--edu-output-physical-vmin,1vmin)*2),30px);border-radius:var(--ev-card-radius);flex-shrink:0}
-.edu-wisdom-output h1{font-size:clamp(18px,calc(var(--edu-output-physical-vmin,1vmin)*3.4),60px);font-weight:600;margin:0}.edu-wisdom-output .topic{margin-left:auto;font-size:clamp(12px,calc(var(--edu-output-physical-vmin,1vmin)*2),32px)}
-.edu-wisdom-output .content{background:var(--ev-surface);border:1px solid var(--ev-border);border-radius:var(--ev-card-radius);padding:clamp(12px,calc(var(--edu-output-physical-vmin,1vmin)*3),64px);display:flex;flex:1;min-height:0;min-width:0;flex-direction:column;justify-content:center;gap:clamp(10px,calc(var(--edu-output-physical-vmin,1vmin)*3),40px);overflow:hidden}
-.edu-wisdom-output .quote{margin:0;font-size:clamp(22px,calc(var(--edu-output-physical-vmin,1vmin)*6),100px);line-height:1.3;font-weight:500;overflow-wrap:break-word}.edu-wisdom-output .author{font-size:clamp(16px,calc(var(--edu-output-physical-vmin,1vmin)*3),48px);font-weight:600}.edu-wisdom-output .work,.edu-wisdom-output .source-link{font-size:clamp(12px,calc(var(--edu-output-physical-vmin,1vmin)*1.8),30px);color:var(--ev-muted)}.edu-wisdom-output .footer{font-size:clamp(10px,calc(var(--edu-output-physical-vmin,1vmin)*1.3),20px);color:var(--ev-muted)}
+.edu-news-output .shell{padding:clamp(10px,calc(var(--edu-output-physical-vmin,1vmin)*1.5),28px);width:100%;min-height:100dvh;margin:0}
+.edu-news-output .header{display:flex;align-items:center;gap:clamp(10px,calc(var(--edu-output-physical-vmin,1vmin)*2),32px);background:var(--ev-primary);color:var(--ev-primary-text);padding:clamp(10px,calc(var(--edu-output-physical-vmin,1vmin)*2),30px);border-radius:var(--ev-card-radius);flex-shrink:0}
 .edu-news-output .shell{display:flex;flex-direction:column;gap:clamp(8px,calc(var(--edu-output-physical-vmin,1vmin)*1.2),24px)}.edu-news-output.nsp .shell{height:100dvh;overflow:hidden}.edu-news-output .brand{display:flex;gap:16px;align-items:center}.edu-news-output .edu-app-label{font-size:clamp(20px,calc(var(--edu-output-physical-vmin,1vmin)*3.4),60px);font-weight:600}.edu-news-output .status{margin-left:auto;font-size:clamp(12px,calc(var(--edu-output-physical-vmin,1vmin)*1.6),28px)}
 .edu-news-output .grid{display:grid;gap:clamp(8px,calc(var(--edu-output-physical-vmin,1vmin)*1.2),24px);grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));flex:1;min-height:0}.edu-news-output .card{display:flex;flex-direction:column;background:var(--ev-surface);border:1px solid var(--ev-border);border-radius:var(--ev-card-radius);overflow:hidden;min-width:0;min-height:0}.edu-news-output .card.side-media{flex-direction:row}.edu-news-output .media{position:relative;flex:0 0 35%;min-height:0;overflow:hidden;background:var(--ev-secondary);color:var(--ev-secondary-text);display:grid;place-items:center}.edu-news-output .media svg{width:30%;max-height:60%;stroke:currentColor}.edu-news-output .media img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.edu-news-output.image-contain .media img{object-fit:contain}.edu-news-output .loaded-photo svg{display:none}.edu-news-output .media.missing-photo{display:none}.edu-news-output.no-image .media{display:none}.edu-news-output .content{display:flex;flex-direction:column;gap:clamp(6px,calc(var(--edu-output-physical-vmin,1vmin)*1),18px);padding:clamp(12px,calc(var(--edu-output-physical-vmin,1vmin)*2),36px);min-height:0;min-width:0;flex:1;overflow:hidden}.edu-news-output .title{font-size:var(--news-title,clamp(20px,calc(var(--edu-output-physical-vmin,1vmin)*2.8),54px));line-height:1.25;margin:0;font-weight:600;overflow:hidden;overflow-wrap:break-word}.edu-news-output .summary{font-size:var(--news-text,clamp(16px,calc(var(--edu-output-physical-vmin,1vmin)*2),36px));line-height:1.5;margin:0;overflow:hidden}.edu-news-output .date,.edu-news-output .detail,.edu-news-output .footer{font-size:clamp(12px,calc(var(--edu-output-physical-vmin,1vmin)*1.6),26px);color:var(--ev-muted)}.edu-news-output .footer{display:flex;justify-content:space-between;flex-shrink:0}.edu-news-output a{color:var(--ev-primary)}
 @media(max-aspect-ratio:4/5){.edu-news-output .header .brand{flex:1}.edu-news-output .edu-app-label{font-size:clamp(20px,calc(var(--edu-output-physical-vmin,1vmin)*3.4),60px);font-weight:600}.edu-news-output .status{display:none}}
 @media(min-aspect-ratio:27/10){.edu-news-output .header{padding:calc(var(--edu-output-physical-vmin,1vmin)*1)}.edu-news-output .content{padding:calc(var(--edu-output-physical-vmin,1vmin)*2)}}
 
-.edu-wisdom-output .head .edu-app-icon,.edu-news-output .header .edu-app-icon{--edu-icon-size:clamp(36px,calc(var(--edu-output-physical-vmin,1vmin)*6),120px)}
 
 /* News-specific cards use the same active theme in all three output modes. */
 html[data-kiosk-app="news"][data-output-mode] #news{gap:var(--news-card-gap,18px)!important;min-width:0}
@@ -49,26 +43,6 @@ html[data-kiosk-app="news"][data-output-mode].web-output #news :is(.date,.detail
 /* Kiosk uses the landscape 6/2 and portrait 2/2 signage card composition. */
 html[data-kiosk-app="news"].kiosk-output .footer{align-items:center;gap:12px}
 
-/* Wisdom: category belongs to the heading; quote, author and work form one figure. */
-html[data-kiosk-app="wisdom"][data-output-mode] .head.edu-output-header{display:flex!important;flex-wrap:nowrap!important;align-items:center!important}
-html[data-kiosk-app="wisdom"][data-output-mode] .wisdom-heading{display:flex;flex-direction:column;justify-content:center;gap:.3em;min-width:0;flex:1}
-html[data-kiosk-app="wisdom"][data-output-mode] .wisdom-heading .topic{margin:0!important;width:auto!important;line-height:1.25!important}
-html[data-kiosk-app="wisdom"][data-output-mode] .wisdom-quotation{margin:0;gap:clamp(20px,calc(var(--edu-output-physical-vmin,1vmin)*3),48px);text-align:left}
-html[data-kiosk-app="wisdom"][data-output-mode] .edu-wisdom-output .content>.quote{font-size:clamp(28px,calc(var(--edu-text-body,24px)*1.6),110px)!important;line-height:1.35!important;font-weight:500;max-width:100%;width:100%;flex:0 0 auto}
-html[data-kiosk-app="wisdom"][data-output-mode] .edu-wisdom-output .content>.quote[data-length="long"]{font-size:clamp(24px,calc(var(--edu-text-body,24px)*1.25),80px)!important}
-html[data-kiosk-app="wisdom"][data-output-mode] .attribution{display:flex;flex:0 0 auto;flex-direction:column;gap:.45em;align-items:flex-start;max-width:60em}
-html[data-kiosk-app="wisdom"][data-output-mode] .attribution .author{font-size:clamp(20px,var(--edu-text-body,24px),64px)!important;line-height:1.25!important;font-weight:700;color:var(--ev-text)}
-html[data-kiosk-app="wisdom"][data-output-mode] .attribution :is(.work,.source-link){font-size:clamp(16px,var(--edu-text-label,18px),40px)!important;line-height:1.4!important}
-html[data-kiosk-app="wisdom"][data-output-mode] .footer{font-size:clamp(14px,var(--edu-text-caption,16px),30px)!important;line-height:1.4!important}
-html[data-kiosk-app="wisdom"].web-output .edu-wisdom-output .content>.quote{font-size:28px!important}
-html[data-kiosk-app="wisdom"].web-output .wisdom-quotation{gap:28px!important;padding:28px!important}
-html[data-kiosk-app="wisdom"].web-output .attribution :is(.work,.source-link){font-size:16px!important}
-html[data-kiosk-app="wisdom"].web-output .footer{font-size:14px!important}
-
-/* The shared header owns the heading geometry in every segment. */
-html[data-kiosk-app="wisdom"][data-output-mode] .wisdom-heading{max-width:100%;overflow:hidden}
-html[data-kiosk-app="wisdom"][data-output-mode] .wisdom-quotation{min-width:0}
-html[data-kiosk-app="wisdom"][data-output-mode] .quote{width:100%;max-width:100%;min-width:0;overflow-wrap:break-word}
 
 html[data-kiosk-app="news"][data-output-mode]:not(.web-output) #news .card{container-type:normal}
 
@@ -88,62 +62,6 @@ html[data-kiosk-app="news"][data-output-mode]:not(.web-output) #news .card.side-
 html[data-kiosk-app="news"][data-output-mode]:not(.web-output) #news .card.side-media .content{width:auto;height:100%;min-width:0;min-height:0;overflow:hidden;position:relative}
 html[data-kiosk-app="news"][data-output-mode] #news .card.side-media:not(.has-photo){grid-template-columns:minmax(0,1fr)!important}
 
-/* Wisdom feature card: shared by web, kiosk and every Newline segment.
-   Header colors and geometry remain owned by the shared header/theme system. */
-html[data-kiosk-app="wisdom"][data-output-mode] .edu-wisdom-output #display .wisdom-quotation{
- position:relative;isolation:isolate;overflow:hidden!important;justify-content:center;
- padding:clamp(20px,calc(var(--edu-output-physical-vmin,1vmin)*5),96px)!important;gap:clamp(16px,calc(var(--edu-output-physical-vmin,1vmin)*3),48px)!important;
- box-shadow:0 12px 36px color-mix(in srgb,var(--ev-text) 4%,transparent);
-}
-html[data-kiosk-app="wisdom"][data-output-mode] .wisdom-quotation::before{
- content:"“";position:absolute;z-index:-1;pointer-events:none;right:4%;top:-.2em;
- font-family:Georgia,serif;font-size:clamp(180px,calc(var(--edu-output-physical-vmin,1vmin)*35),640px);line-height:1;
- color:var(--ev-primary);opacity:.07;
-}
-html[data-kiosk-app="wisdom"][data-output-mode] .wisdom-category{
- display:flex;align-items:center;gap:.7em;flex:none;min-width:0;
- font-size:clamp(14px,calc(var(--edu-output-physical-vmin,1vmin)*1.8),36px);line-height:1.3;font-weight:700;
- letter-spacing:.09em;text-transform:uppercase;color:var(--ev-primary);
-}
-html[data-kiosk-app="wisdom"][data-output-mode] .wisdom-category::before{
- content:"";width:2em;height:3px;flex:none;background:currentColor;
-}
-html[data-kiosk-app="wisdom"][data-output-mode] .wisdom-category:empty{display:none}
-html[data-kiosk-app="wisdom"][data-output-mode] .wisdom-heading .topic{display:none}
-html[data-kiosk-app="wisdom"][data-output-mode] .edu-wisdom-output .content>.quote{
- font-size:clamp(38px,calc(var(--edu-output-physical-vmin,1vmin)*6),144px)!important;line-height:1.18!important;
- font-weight:650;letter-spacing:-.025em;max-width:100%;
-}
-html[data-kiosk-app="wisdom"][data-output-mode] .edu-wisdom-output .content>.quote[data-length="long"]{
- font-size:clamp(28px,calc(var(--edu-output-physical-vmin,1vmin)*4.5),100px)!important;
-}
-html[data-kiosk-app="wisdom"][data-output-mode] .edu-wisdom-output .attribution{
- border-inline-start:4px solid var(--ev-primary);padding-inline-start:.8em;
-}
-html[data-kiosk-app="wisdom"][data-output-mode] .edu-wisdom-output .attribution .author{
- font-size:clamp(22px,calc(var(--edu-output-physical-vmin,1vmin)*2.8),64px)!important;
-}
-html[data-kiosk-app="wisdom"].web-output .edu-wisdom-output #display .wisdom-quotation{
- min-height:clamp(360px,56vh,760px)!important;margin-block:24px;
-}
-html[data-kiosk-app="wisdom"].web-output .edu-wisdom-output #display .content>.quote{
- font-size:clamp(34px,5vw,76px)!important;
-}
-html[data-kiosk-app="wisdom"].web-output .edu-wisdom-output .attribution .author{
- font-size:clamp(22px,2.4vw,32px)!important;
-}
-/* The existing kiosk feature card fills the viewport and centres short quotes. */
-html[data-kiosk-app="wisdom"].kiosk-output .edu-wisdom-output .web-shell{display:flex;flex-direction:column}
-html[data-kiosk-app="wisdom"].kiosk-output .edu-wisdom-output #display{flex:1 1 0;min-height:0}
-html[data-kiosk-app="wisdom"].kiosk-output .edu-wisdom-output #display>.panel{height:100%;flex:1 1 0;min-height:0}
-html[data-kiosk-app="wisdom"].kiosk-output .edu-wisdom-output #display .wisdom-quotation{flex:1 1 0!important;min-height:0!important;max-height:none!important}
-html[data-kiosk-app="wisdom"].kiosk-output[data-kiosk-header="light"] .edu-wisdom-output .head{
- background:transparent;color:var(--ev-text);border-radius:0;border-bottom:0;
-}
-html[data-kiosk-app="wisdom"].kiosk-output[data-kiosk-header="light"] .edu-wisdom-output .head .head-icon{color:var(--ev-primary);background:var(--ev-secondary)}
-html[data-wisdom-wide="true"][data-kiosk-app="wisdom"][data-output-mode]:not(.web-output) .edu-wisdom-output #display .wisdom-quotation{
- padding:clamp(12px,calc(var(--edu-output-physical-vmin,1vmin)*3),48px)!important;gap:clamp(8px,calc(var(--edu-output-physical-vmin,1vmin)*2),24px)!important;min-height:0!important;
-}
 
 /* Stable identity geometry and painting inside scaled administration iframes. */
 html[data-kiosk-app="news"][data-output-mode] .edu-news-output .header.edu-output-header{
@@ -167,14 +85,3 @@ html[data-kiosk-app="news"][data-output-mode] .edu-news-output .header.edu-outpu
 }
 html[data-kiosk-app="news"][data-output-mode] .edu-news-output .header.edu-output-header>.status:empty{display:none!important}
 html[data-kiosk-app="news"].edu-menu-app-header .edu-news-output .header.edu-output-header>.brand{grid-template-columns:minmax(0,1fr)}
-
-/* Large wisdom segments: a readable, centred text block rather than a poster.
-   Small segments, shared headers and ordinary web keep their existing geometry. */
-html[data-wisdom-large="true"][data-kiosk-app="wisdom"].nsp-output .edu-wisdom-output #display .content>.quote,
-html[data-wisdom-large="true"][data-kiosk-app="wisdom"].nsp-output .edu-wisdom-output #display .content>.quote[data-length="long"]{
-  font-size:clamp(32px,calc(var(--edu-text-body,40px)*1.15),112px)!important;
-  line-height:1.3!important;
-}
-html[data-wisdom-large="true"][data-kiosk-app="wisdom"].nsp-output .edu-wisdom-output #display .content>:is(.wisdom-category,.quote,.attribution){
-  width:100%;max-width:1440px;align-self:center;
-}

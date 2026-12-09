@@ -1,5 +1,6 @@
 @import url("kiosk-reading.css?v=71d22a46bba8006dd932");
 /* Shared sizing only: colors, surfaces and corner radii continue to come from the active theme. */
+html[data-kiosk-app][data-output-mode]{--edu-header-following-gap:12px}
 .edu-output-header{box-sizing:border-box;height:var(--edu-header-height,16vmin);min-height:var(--edu-header-height,16vmin);max-height:var(--edu-header-height,16vmin);flex:0 0 auto;padding:var(--edu-header-padding,1.92vmin) var(--edu-header-inset,2.88vmin);gap:var(--edu-header-gap,1.92vmin);align-items:center;overflow:hidden;position:relative;isolation:isolate;transform:translateZ(0)}
 .edu-output-header .edu-app-icon{--edu-icon-size:var(--edu-header-icon,9.6vmin);width:var(--edu-icon-size);height:var(--edu-icon-size);flex:0 0 var(--edu-icon-size);padding:0}
 .edu-output-header .edu-app-icon>svg{width:60%;height:60%;transform:none}
@@ -140,19 +141,37 @@ html[data-kiosk-app="news"][data-output-mode] #news-footer{flex-wrap:wrap}
 html[data-kiosk-app="news"][data-output-mode] #news-source{flex:1 1 12em;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* A single bottom row: source at left, actions centered, secondary data at right. */
-html[data-kiosk-app][data-output-mode]{--edu-footer-row-height:calc(var(--edu-footer-control-size) + 16px)}
+html[data-kiosk-app][data-output-mode]{
+ --edu-footer-row-height:calc(var(--edu-footer-control-size) + 16px);
+ --edu-footer-padding-block:8px;
+ --edu-footer-padding-inline:12px;
+ --edu-footer-background:var(--ev-surface);
+}
 html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.gallery-display footer,.edu-document-navigation,#stage .footer,.edu-output-footer),
 html[data-kiosk-app][data-output-mode] .shell>footer.footer{
  box-sizing:border-box!important;min-height:var(--edu-footer-row-height)!important;
- padding:8px 12px!important;background:var(--ev-surface)!important;
+ padding:var(--edu-footer-padding-block) var(--edu-footer-padding-inline)!important;
+ background:var(--edu-footer-background)!important;
  display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
  align-items:center!important;gap:12px!important;
+}
+/* Quiet footer keeps one physical row, including optional buttons and counter. */
+html[data-kiosk-app][data-output-mode] .edu-output-footer[data-edu-footer-quiet]{
+ --edu-footer-row-height:48px;
+ --edu-footer-text-size:20px;
+ --edu-footer-control-size:44px;
+ --edu-footer-control-font:20px;
+ --edu-footer-padding-block:2px;
+ --edu-footer-padding-inline:0px;
+ --edu-footer-background:transparent;
+ height:48px!important;max-height:48px!important;overflow:hidden!important;
 }
 html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.gallery-display footer,.edu-document-navigation,#stage .footer,.edu-output-footer)[hidden],
 html[data-kiosk-app][data-output-mode] .shell>footer.footer[hidden]{display:none!important}
 html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source) > :first-child,
 html[data-kiosk-app][data-output-mode] .shell>footer.footer > :first-child{grid-column:1;min-width:0}
 html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source) > :is(.edu-pagination,.edu-kiosk-pagination,#news-pages),
+html[data-kiosk-app][data-output-mode] .edu-output-footer > :is(.edu-pagination,.edu-kiosk-pagination),
 html[data-kiosk-app][data-output-mode] .shell>footer.footer > :is(.edu-pagination,.edu-kiosk-pagination){
  grid-column:2;justify-self:center;margin:0!important;padding:0!important;
  background:transparent!important;min-height:0!important;
@@ -184,6 +203,24 @@ html[data-kiosk-app="documents"][data-output-mode] .edu-document-navigation .con
 html[data-kiosk-app="gallery"][data-output-mode] .gallery-display footer>.gallery-controls{grid-column:2;justify-self:center}
 html[data-kiosk-app][data-output-mode] .edu-output-footer>.footer-caption{grid-column:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 html[data-kiosk-app][data-output-mode] .edu-output-footer>.edu-footer-meta{grid-column:3;justify-self:end;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* A source-only footer uses its full width and never occupies a third row. */
+html[data-kiosk-app][data-output-mode] :is(#footer,.edu-output-footer):not(:has(.edu-footer-meta,.edu-pagination,.edu-kiosk-pagination)){
+ grid-template-columns:minmax(0,1fr)!important;
+}
+html[data-kiosk-app][data-output-mode] .edu-output-footer>.footer-caption{
+ font-size:inherit!important;line-height:inherit!important;grid-column:1!important;
+ display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+ white-space:normal!important;overflow:hidden!important;overflow-wrap:anywhere!important;
+}
+html[data-kiosk-app][data-output-mode] .edu-output-footer[data-edu-footer-quiet]>.footer-caption{
+ display:block!important;white-space:nowrap!important;text-overflow:ellipsis;
+}
+html[data-kiosk-app][data-output-mode] .edu-output-footer[data-edu-footer-quiet] :is(.edu-pagination,.edu-kiosk-pagination){
+ flex-wrap:nowrap!important;
+}
+/* Display-only compact and elongated NSP segments omit optional footers by default. */
+html[data-output-mode="nsp"][data-edu-footer-compact]:is([data-edu-interaction="display"],[data-output-interaction="display"])
+ :is(#footer,.edu-output-footer):not([data-edu-footer-always]){display:none!important}
 html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.footer-caption{grid-column:1;grid-row:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html[data-kiosk-app="transport"][data-output-mode] #stage .footer>nav{grid-column:2;grid-row:1;justify-self:center;margin:0!important}
 html[data-kiosk-app="transport"][data-output-mode] #stage .footer>.state{grid-column:3;grid-row:1;justify-self:end;min-width:0}
@@ -348,8 +385,8 @@ html[data-kiosk-header="dark"].kiosk-output .edu-output-header :is(.edu-header-t
  color:inherit!important;
 }
 
-/* The NSP segment, rather than each app, owns the outer header frame. */
-html[data-output-mode="nsp"],html[data-output-mode="kiosk"]{--edu-output-frame:24px}
+/* One shared outer frame for NSP, kiosk and Wisdom web output. */
+html[data-output-mode="nsp"],html[data-output-mode="kiosk"],html[data-kiosk-app="wisdom"][data-output-mode="web"]{--edu-output-frame:24px}
 html[data-output-mode="kiosk"][data-kiosk-embedded="true"]{--edu-output-frame:0px}
 html:is([data-output-mode="nsp"],[data-output-mode="kiosk"]) :is(
  main:has(> .edu-output-header):not(.wrap),
@@ -366,6 +403,9 @@ html[data-output-mode="kiosk"][data-kiosk-app="kiosk"] body:not(.embedded-subpag
 html:is([data-output-mode="nsp"],[data-output-mode="kiosk"]) .edu-output-header{
  box-sizing:border-box!important;
  margin:0!important;
+}
+html[data-kiosk-app][data-output-mode] .edu-output-header{
+ margin-block-end:var(--edu-header-following-gap,0px)!important;
 }
 html:is([data-output-mode="nsp"],[data-output-mode="kiosk"]) .web-shell:has(.edu-output-header) > main{
  padding:0!important;

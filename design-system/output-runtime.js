@@ -18,10 +18,8 @@
    if(!header.getBoundingClientRect().width)continue;
    const frame=header.closest('.web-shell')||header.closest('.page')||header.closest('#news-stage')||header.closest('main');
    if(!frame||frame.classList.contains('wrap'))continue;
-   const physicalFrame=html.dataset.kioskApp==='wisdom'?'clamp(10px,calc(var(--edu-output-physical-vmin,1vmin)*1.5),28px)':'var(--edu-output-frame,24px)';
-   frame.style.setProperty('padding',embedded?'0':physicalFrame,'important');
+   frame.style.setProperty('padding',embedded?'0':'var(--edu-output-frame,24px)','important');
    frame.style.setProperty('box-sizing','border-box','important');
-   header.style.setProperty('margin','0','important');
    if(frame.classList.contains('web-shell')){
     const inner=header.closest('main');
     if(inner&&inner!==frame){inner.style.setProperty('padding','0','important');inner.style.setProperty('margin','0','important');}
@@ -165,7 +163,7 @@
   if(p.mode==='kiosk')for(const name of ['output-integrity.css','kiosk-reading.css']){
    if(root.document.querySelector('link[href*="/'+name+'"]'))continue;
    const style=root.document.createElement('link');style.rel='stylesheet';
-   style.href='/eduvize-styly/design-system/'+name+'?v=20261203-kiosk-style-parity';
+   style.href='/eduvize-styly/design-system/'+name+'?v=20261209-wisdom-style-audit-r1';
    root.document.head.append(style);
   }
   if(p.mode==='kiosk')root.document.documentElement.dataset.kioskHeader=p.kioskLayout==='menu'?'light':'dark';

@@ -1,6 +1,6 @@
 @import url('./segment-display.css?v=71d22a46bba8006dd932');
 @import url('/eduvize-styly/design-system/card-layout.css?v=20261129-weather-initial-frame-r1');
-@import url('./web-brand.css?v=71d22a46bba8006dd932');
+@import url('./web-brand.css?v=20261209-web-brand-r1');
 /* Shared roles, applied after app components: identical viewport = identical typography. */
 html[data-kiosk-app][data-output-mode]{font-family:var(--edu-admin-font,system-ui);font-size:var(--edu-text-body,18px);color:var(--ev-text);background:var(--ev-bg)}
 html[data-kiosk-app][data-output-mode] body{font-family:inherit;color:var(--ev-text);background:var(--ev-bg)}
@@ -20,9 +20,8 @@ html[data-kiosk-app][data-output-mode] :is(.footer,.work,.source-link,.edu-kiosk
 html[data-kiosk-app][data-output-mode="nsp"] :is(.footer,.work,.source-link,.edu-kiosk-pagination,.edu-auto-pagination,.page-indicator){font-size:24px!important}
 /* The standard website never clips content into a viewport or rotates pages. */
 html.web-output,html.web-output body{height:auto!important;min-height:100%!important;overflow:visible!important;overscroll-behavior:auto}
-html.web-output :is(.shell,.web-shell,.page){box-sizing:border-box;display:block!important;width:100%!important;max-width:1440px!important;height:auto!important;min-height:0!important;margin:0 auto!important;padding:clamp(16px,3vw,36px)!important;overflow:visible!important}
+html.web-output :is(.shell,.web-shell,.page){box-sizing:border-box;display:block!important;width:100%!important;max-width:1440px!important;height:auto!important;min-height:0!important;margin:0 auto!important;padding:var(--edu-output-frame,clamp(16px,3vw,36px))!important;overflow:visible!important}
 html.web-output :is(.shell>.card,.web-shell>#display,.panel,#detail,.viewer,.content){height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important}
-html.web-output .edu-web-header{display:flex!important}
 html.web-output :is(.edu-kiosk-pagination,.edu-pagination,.page-indicator,#pagination,#controls){display:none!important}
 html.web-output :is(.grid,.metrics,.calendar-metrics,.upcoming-grid,.forecast-grid,.hourly-grid,.daily-hourly-grid){display:flex!important;flex-direction:column!important;gap:16px!important;height:auto!important;max-height:none!important;overflow:visible!important}
 html.web-output :is(.card,.calendar-card,.upcoming-day,.forecast-card,.hour-cell,.daily-hour-cell,.tile){height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;container-type:normal!important;flex:none!important;break-inside:auto}
@@ -36,9 +35,9 @@ html.web-output #news .card{display:flex!important;flex-direction:column!importa
 html.web-output #news .media{flex:none!important;width:100%!important;height:clamp(180px,30vw,400px)!important}
 html.web-output #news .content{padding:24px;flex:none!important}
 html.web-output #news .media img{object-fit:contain}
-html.web-output #display>.panel{display:flex!important;flex-direction:column!important;gap:20px}
-html.web-output #display .content{padding:24px}
-html.web-output #display .quote{margin:0 0 24px;font-size:var(--edu-text-title)!important}
+html.web-output:not([data-kiosk-app="wisdom"]) #display>.panel{display:flex!important;flex-direction:column!important;gap:20px}
+html.web-output:not([data-kiosk-app="wisdom"]) #display .content{padding:24px}
+html.web-output:not([data-kiosk-app="wisdom"]) #display .quote{margin:0 0 24px;font-size:var(--edu-text-title)!important}
 html.web-output .departures-viewport{height:auto!important;overflow:visible!important;flex:none!important}
 html.web-output .body{height:auto!important;overflow:visible!important;flex:none!important}
 html.web-output .weather-page{display:block!important;margin:0;height:auto!important;overflow:visible!important}
@@ -101,9 +100,6 @@ html.web-output .school-photo{height:auto!important;max-height:180px;object-fit:
 html.web-output .page-content-sheet{grid-auto-rows:auto!important}
 html.web-output .page-content-row{align-items:flex-start!important}
 html.web-output .page-image-box{height:160px!important;flex-basis:30%!important}
-html.web-output .edu-web-header{position:static!important;float:none!important;transform:none!important;height:auto!important;min-height:80px!important;gap:20px!important;box-sizing:border-box!important}
-html.web-output :is(.web-shell,.shell)>.edu-web-header{padding:0!important;margin:0 0 24px!important;width:100%!important}
-html.web-output .edu-web-header .edu-brand-logo{margin:0!important;position:static!important}
 html.web-output .edu-output-header{height:auto!important;min-height:96px!important;max-height:none!important;flex-wrap:wrap!important;align-content:center!important}
 html.web-output .edu-output-header .edu-header-title{font-size:28px!important}
 html.web-output .edu-output-header .edu-header-meta{font-size:16px!important}
