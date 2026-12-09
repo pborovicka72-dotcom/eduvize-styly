@@ -75,3 +75,8 @@ html.kiosk-output body.calendar-reading #upcoming>#upcoming-grid{flex:none!impor
 .holiday-editorial .hero.holiday-significant{--art-main:var(--ev-accent);--art-accent:var(--ev-secondary)}
 body.calendar-reading #upcoming .upcoming-day.is-significant-day{opacity:1;border-color:color-mix(in srgb,var(--ev-secondary) 65%,var(--ev-border))!important;background:color-mix(in srgb,var(--ev-secondary) 18%,var(--ev-surface))!important}
 body.calendar-reading #upcoming .upcoming-day.is-significant-day .upcoming-event{font-weight:700!important;background:color-mix(in srgb,var(--ev-secondary) 36%,var(--ev-surface))!important;color:var(--ev-text)!important}
+
+/* Working state holidays have a distinct, theme-aware card treatment. */
+.holiday-editorial .hero.holiday-state{--art-main:var(--ev-primary);--art-accent:var(--ev-secondary)}
+body.calendar-reading #upcoming .upcoming-day.is-state-holiday{opacity:1;border-color:color-mix(in srgb,var(--ev-primary) 40%,var(--ev-border))!important;background:color-mix(in srgb,var(--ev-primary) 8%,var(--ev-surface))!important}
+body.calendar-reading #upcoming .upcoming-day.is-state-holiday .upcoming-event{font-weight:700!important;background:color-mix(in srgb,var(--ev-primary) 15%,var(--ev-surface))!important;color:var(--ev-text)!important}

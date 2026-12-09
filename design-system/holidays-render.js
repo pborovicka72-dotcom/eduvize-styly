@@ -18,7 +18,7 @@
   $('names-card').classList.toggle('hidden',!hasNameday);setText('names',hasNameday?data.nameday:'');
   $('holiday-card').classList.toggle('hidden',events.length===0);
   setText('holiday',events.map(event=>event.name).join(' • '));
-  setText('holiday-note',events.length?events.map(event=>event.type==='significant'?(cfg.country==='sk'?'Pamätný deň':'Významný den'):event.day_off?(cfg.country==='sk'?'Deň pracovného pokoja':'Den pracovního klidu'):(cfg.country==='sk'?'Sviatok – pracovný deň':'Svátek – pracovní den')).filter((value,index,all)=>all.indexOf(value)===index).join(' • '):'');
+  setText('holiday-note',events.length?events.map(event=>event.type==='significant'?(cfg.country==='sk'?'Pamätný deň':'Významný den'):event.type==='state'?(cfg.country==='sk'?'Štátny sviatok':'Státní svátek'):event.day_off?(cfg.country==='sk'?'Deň pracovného pokoja':'Den pracovního klidu'):(cfg.country==='sk'?'Sviatok – pracovný deň':'Svátek – pracovní den')).filter((value,index,all)=>all.indexOf(value)===index).join(' • '):'');
   $('names').classList.toggle('long',(data.nameday||'').length>19);
   $('tomorrow').classList.toggle('hidden',!cfg.tomorrow||policy.upcomingDays>0);setText('tomorrow',tomorrow);
   root.EduvizeHolidayArt.present(day,data,events,cfg);
@@ -41,7 +41,7 @@
    const names=document.createElement('div');names.className='upcoming-name';names.textContent=data?.nameday||'';if(!names.textContent)names.classList.add('empty');
    card.append(title,names);
    const events=eventsFor(data,cfg);
-   if(events.length){card.classList.add(events.some(event=>event.type!=='significant')?'is-public-holiday':'is-significant-day');const note=document.createElement('div');note.className='upcoming-event'+(!names.textContent?' primary-event':'');note.textContent=events.map(event=>event.name).join(' • ');card.append(note);}
+   if(events.length){card.classList.add(events.some(event=>event.type==='public')?'is-public-holiday':events.some(event=>event.type==='state')?'is-state-holiday':'is-significant-day');const note=document.createElement('div');note.className='upcoming-event'+(!names.textContent?' primary-event':'');note.textContent=events.map(event=>event.name).join(' • ');card.append(note);}
    return card;
   });
   grid.replaceChildren(...cards);
