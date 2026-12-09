@@ -142,6 +142,7 @@ html[data-kiosk-app="news"][data-output-mode] #news-source{flex:1 1 12em;min-wid
 
 /* A single bottom row: source at left, actions centered, secondary data at right. */
 html[data-kiosk-app][data-output-mode]{
+ --edu-content-footer-gap:clamp(8px,calc(var(--edu-output-physical-vmin,1vmin)*1.4),28px);
  --edu-footer-row-height:calc(var(--edu-footer-control-size) + 16px);
  --edu-footer-padding-block:8px;
  --edu-footer-padding-inline:12px;
