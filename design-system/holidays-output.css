@@ -66,7 +66,12 @@ body.calendar-reading.holiday-editorial .holiday-feature-note[data-namedays]{dis
 html,body{margin:0;width:100%;min-height:100%;background:var(--ev-bg);color:var(--ev-text)}
 body.ev-modern{overflow:auto}
 body.ev-modern>.shell{height:var(--published-height,100%);overflow:auto}
-#publication-status{padding:24px;font:20px system-ui}
+#publication-status{padding:24px;font:var(--edu-output-status-font,600 20px var(--edu-admin-font,system-ui,sans-serif));color:var(--ev-text)}
 html[data-secondary-sources=hidden] [data-edu-source-details]{display:none!important}
 html.kiosk-output body.calendar-reading.ev-modern .shell>#upcoming{display:flex!important;flex-direction:column!important;flex:none!important;gap:20px!important}
 html.kiosk-output body.calendar-reading #upcoming>#upcoming-grid{flex:none!important;height:auto!important;grid-template-rows:none!important;grid-auto-rows:1fr!important}
+
+/* Event categories inherit the active theme in preview and public output. */
+.holiday-editorial .hero.holiday-significant{--art-main:var(--ev-accent);--art-accent:var(--ev-secondary)}
+body.calendar-reading #upcoming .upcoming-day.is-significant-day{opacity:1;border-color:color-mix(in srgb,var(--ev-secondary) 65%,var(--ev-border))!important;background:color-mix(in srgb,var(--ev-secondary) 18%,var(--ev-surface))!important}
+body.calendar-reading #upcoming .upcoming-day.is-significant-day .upcoming-event{font-weight:700!important;background:color-mix(in srgb,var(--ev-secondary) 36%,var(--ev-surface))!important;color:var(--ev-text)!important}
