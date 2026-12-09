@@ -155,8 +155,20 @@ html[data-kiosk-app][data-output-mode] .shell>footer.footer{
  display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
  align-items:center!important;gap:12px!important;
 }
+/* A footer inside a card uses the same dimensions, surface and typography as
+   the page footer. Applications own only its placement and its controls. */
+html[data-kiosk-app][data-output-mode] .edu-segment-footer{
+ box-sizing:border-box!important;display:flex!important;flex:0 0 auto;
+ align-items:center!important;justify-content:center!important;gap:12px!important;
+ min-width:0;min-height:var(--edu-footer-row-height)!important;
+ padding:var(--edu-footer-padding-block) var(--edu-footer-padding-inline)!important;
+ background:var(--edu-footer-background)!important;
+ color:var(--ev-muted,var(--ev-text))!important;
+ font-size:var(--edu-footer-text-size)!important;line-height:1.3!important;
+}
+html[data-kiosk-app][data-output-mode] .edu-segment-footer[hidden]{display:none!important}
 /* Quiet footer keeps one physical row, including optional buttons and counter. */
-html[data-kiosk-app][data-output-mode] .edu-output-footer[data-edu-footer-quiet]{
+html[data-kiosk-app][data-output-mode] :is(.edu-output-footer,.edu-segment-footer)[data-edu-footer-quiet]{
  --edu-footer-row-height:48px;
  --edu-footer-text-size:20px;
  --edu-footer-control-size:44px;
