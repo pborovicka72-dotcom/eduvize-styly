@@ -187,7 +187,7 @@ aside .day-detail{gap:0;padding:0;border-color:#c8d8e7;border-radius:17px;box-sh
 .display .day-detail-list .detail-event p{font-size:var(--cal-detail-text-size,calc(1.5 * var(--cal-unit,1vmin)))}
 .display .day-detail-section-label,.display .day-detail-date .eyebrow,.display .day-detail-count{font-size:calc(var(--cal-detail-text-size,calc(1.5 * var(--cal-unit,1vmin))) * .9)}
 
-.calendar-board[hidden],footer[data-edu-source-details][hidden]{display:none!important}
+.calendar-board[hidden],footer.edu-output-footer[hidden]{display:none!important}
 
 .calendar-board:not([data-ready]){visibility:hidden}
 
