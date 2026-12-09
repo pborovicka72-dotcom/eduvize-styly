@@ -64,6 +64,9 @@ body.calendar-reading.holiday-editorial .holiday-feature-note[data-namedays]{dis
 /* Calendar-specific content only. Header geometry and ordinary-page frame belong
    to output-header.css and output-integrity.css for both entry points. */
 html,body{margin:0;width:100%;min-height:100%;background:var(--ev-bg);color:var(--ev-text)}
+/* The shared header supplies the complete 12 px gap. The shell must not add another one. */
+html[data-kiosk-app="holidays"][data-output-mode] .shell{row-gap:0}
+html[data-kiosk-app="holidays"][data-output-mode] .calendar-metrics:has(+ #upcoming:not(.hidden)){margin-block-end:var(--ev-gap,20px)}
 body.ev-modern{overflow:auto}
 body.ev-modern>.shell{height:var(--published-height,100%);overflow:auto}
 #publication-status{padding:24px;font:20px system-ui}

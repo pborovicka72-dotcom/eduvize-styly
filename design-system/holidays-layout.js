@@ -120,7 +120,7 @@ function fitCardText(body,minFont){
  function fitHierarchy(body){
   const today=[body.querySelector('.holiday-feature-title'),body.querySelector('#names')].find(el=>el&&el.getBoundingClientRect().height);
   if(!today)return;
-  const ceiling=Math.max(60,Math.min(72,parseFloat(getComputedStyle(today).fontSize)*.82));
+  const ceiling=Math.min(72,parseFloat(getComputedStyle(today).fontSize)*.8);
   body.querySelectorAll('.upcoming-name,.upcoming-event,.upcoming-date').forEach(element=>{
    if(parseFloat(getComputedStyle(element).fontSize)>ceiling)element.style.setProperty('font-size',ceiling+'px','important');
   });

@@ -194,7 +194,7 @@ aside .day-detail{gap:0;padding:0;border-color:#c8d8e7;border-radius:17px;box-sh
 [hidden]{display:none!important}
 html,body{min-height:100%;margin:0}
 #publication-status{padding:24px;font:20px Arial,sans-serif}
-html:is([data-calendar-published],[data-calendar-preview]) .web-top{display:none}
+html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .web-top{display:none}
 html[data-secondary-sources=hidden] [data-edu-source-details]{display:none!important}
 html[data-output-interaction=display] .navigation,html[data-output-interaction=display] #closeDetail{display:none!important}
 html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .calendar-header{height:var(--edu-header-height);padding:var(--edu-header-padding) var(--edu-header-inset,2.88vmin);gap:var(--edu-header-gap);flex-shrink:0}
@@ -280,8 +280,6 @@ html[data-output-mode=nsp] .day-detail .detail-event[hidden]{display:none!import
 html[data-output-mode=nsp] .cal-detail-pages{display:flex;align-items:center;justify-content:space-between;gap:.5em;margin:.4em 0;font-size:var(--edu-text-footnote);color:var(--cal-muted)}
 html[data-output-mode=nsp] .cal-detail-pages button{padding:.15em .6em;font-size:inherit;min-height:2em}
 
-html[data-orientation=portrait] .display aside{display:flex;max-height:32vh}
-html[data-orientation=portrait] .display .day-detail{max-height:32vh}
 html[data-output-mode=nsp] .day-detail-list .detail-event{padding:calc(.8 * var(--cal-unit,1vmin));margin:0}
 
 html[data-output-mode=nsp] aside .day-detail-date-number{font-size:calc(var(--edu-text-title) * var(--cal-aside-scale,1) * .72)}
