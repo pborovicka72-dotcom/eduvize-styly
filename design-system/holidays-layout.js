@@ -1,5 +1,29 @@
 /* Holiday-specific binding of the shared geometry policy to presentation tokens. */
 (function(root){
+ function applyOutputMode(mode){
+  if(!['web','nsp','kiosk'].includes(mode))throw new TypeError('Invalid Holidays output mode');
+  const html=document.documentElement;
+  html.dataset.outputMode=mode;
+  for(const name of ['web','nsp','kiosk'])html.classList.toggle(name+'-output',mode===name);
+  document.body.classList.toggle('web-mode',mode==='web');
+  if(mode==='web')root.EduvizeBrand?.mount('web');
+ }
+ function applyPublished(main,mode,metrics){
+  if(!main||!metrics?.geometry||!metrics?.header||!metrics?.text)throw new TypeError('Invalid Holidays presentation');
+  applyOutputMode(mode);
+  const {width:w,height:h}=metrics.geometry;
+  main.style.cssText='';
+  main.style.setProperty('--published-height',h+'px');
+  document.documentElement.dataset.secondarySources=(mode!=='web'&&(w/h>=2.7||(w<=1200&&h<=720)))?'hidden':'visible';
+  if(mode!=='web'){
+   const placement=root.EduvizePreviewViewport?.fitGeometry?.(w,h,root.innerWidth,root.innerHeight);
+   if(!placement)throw new Error('Shared output viewport unavailable');
+   Object.assign(main.style,{width:w+'px',height:h+'px',minHeight:'0',position:'absolute',left:placement.left+'px',top:placement.top+'px',transform:placement.transform,transformOrigin:placement.transformOrigin});
+  }
+  for(const [key,value] of Object.entries(metrics.header))main.style.setProperty('--edu-header-'+key,value+'px');
+  for(const [key,value] of Object.entries(metrics.text))main.style.setProperty('--edu-text-'+key,value+'px');
+  root.EduvizeOutputHeader?.update?.();
+ }
  function apply(body,options,width,height){
   const policy=root.EduvizeSegmentProfile.holidays(root.EduvizeSegmentProfile.resolve(width,height),options);
   body.classList.add('ev-modern');body.dataset.segmentLayout=policy.geometry.kind;
@@ -101,5 +125,5 @@ function fitCardText(body,minFont){
    if(parseFloat(getComputedStyle(element).fontSize)>ceiling)element.style.setProperty('font-size',ceiling+'px','important');
   });
  }
- root.EduvizeHolidaysLayout=Object.freeze({apply,fit,observe,fitHierarchy});
+ root.EduvizeHolidaysLayout=Object.freeze({apply,applyOutputMode,applyPublished,fit,observe,fitHierarchy});
 })(window);
