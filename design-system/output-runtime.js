@@ -144,7 +144,10 @@
    const base=root.EduvizeNSPLayouts.layouts[g.orientation][1][0],reference=profile.resolve(base[0],base[1]);
    header=profile.header(reference,'nsp');
   }
-  const text=profile.textFor(geometry,p.mode,snapshot.appId,styleOne);
+  // Older published pages can retain a cached segment-profile.js. Its text()
+  // policy is identical for applications that predate textFor().
+  const legacyGeometry=styleOne?profile.resolve(...root.EduvizeNSPLayouts.layouts[g.orientation][1][0]):geometry;
+  const text=typeof profile.textFor==='function'?profile.textFor(geometry,p.mode,snapshot.appId,styleOne):profile.text(legacyGeometry,p.mode);
   const metrics=Object.freeze({geometry,header,text});
   const html=root.document.documentElement;
   // Publication uses the same physical segment length as the live iframe.
