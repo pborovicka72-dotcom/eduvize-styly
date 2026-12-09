@@ -36,6 +36,15 @@
  }
  function present(body,options,width,height){
   applyOutputMode(options.viewMode);
+  const geometry=root.EduvizeSegmentProfile.resolve(width,height);
+  const html=document.documentElement;
+  html.style.setProperty('--ev-canvas-height',geometry.height+'px');
+  html.style.setProperty('--ev-unit-vmin',geometry.short/100+'px');
+  html.style.setProperty('--ev-unit-vh',geometry.height/100+'px');
+  html.style.setProperty('--ev-unit-vw',geometry.width/100+'px');
+  body.dataset.holidaysNarrow=String(geometry.ratio<=.75);
+  body.dataset.holidaysWide=String(geometry.ratio>=3);
+  body.dataset.holidaysCompactPortrait=String(geometry.width<=1000&&geometry.height>geometry.width);
   if(options.viewMode==='web'){
    body.classList.remove('ev-modern');
    body.dataset.segmentLayout='web';
@@ -44,6 +53,9 @@
    return {upcomingDays:6,columns:3,minFont:12};
   }
   return apply(body,options,width,height);
+ }
+ function geometry(){
+  return root.EduvizePublishedOutput?.metrics?.geometry||root.EduvizeSegmentProfile.resolve(root.innerWidth,root.innerHeight);
  }
 function fit(body,minFont){
  fitWordColumns(body);
@@ -108,7 +120,7 @@ function fitWordColumns(body){
 function fitCardText(body,minFont){
  body.querySelectorAll('.upcoming-day,.calendar-card').forEach(card=>{
   if(!card.clientHeight)return;
-  const elements=[...card.querySelectorAll('.upcoming-date,.upcoming-name,.upcoming-event,.metric-name,.metric-value,.metric-note')].filter(el=>el.getBoundingClientRect().height>0);
+  const elements=[...card.querySelectorAll('.upcoming-date,.upcoming-name,.upcoming-event,.metric-name,.metric-value,.metric-note')].filter(el=>el.offsetHeight>0);
   for(let attempt=0;attempt<24&&card.scrollHeight>card.clientHeight+1;attempt++){
    let changed=false;
    for(const el of elements){const size=parseFloat(getComputedStyle(el).fontSize),next=Math.max(minFont,size*.9);if(next<size-.1){el.style.setProperty('font-size',next+'px','important');changed=true;}}
@@ -129,12 +141,12 @@ function fitCardText(body,minFont){
  }
  // Compare actual sizes after content fitting, including unusually long today's names.
  function fitHierarchy(body){
-  const today=[body.querySelector('.holiday-feature-title'),body.querySelector('#names')].find(el=>el&&el.getBoundingClientRect().height);
+  const today=[body.querySelector('.holiday-feature-title'),body.querySelector('#names')].find(el=>el&&el.offsetHeight);
   if(!today)return;
   const ceiling=Math.min(72,parseFloat(getComputedStyle(today).fontSize)*.8);
   body.querySelectorAll('.upcoming-name,.upcoming-event,.upcoming-date').forEach(element=>{
    if(parseFloat(getComputedStyle(element).fontSize)>ceiling)element.style.setProperty('font-size',ceiling+'px','important');
   });
  }
- root.EduvizeHolidaysLayout=Object.freeze({apply,present,applyOutputMode,applyPublished,fit,observe,fitHierarchy});
+ root.EduvizeHolidaysLayout=Object.freeze({apply,present,geometry,applyOutputMode,applyPublished,fit,observe,fitHierarchy});
 })(window);
