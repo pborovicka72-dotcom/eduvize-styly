@@ -138,12 +138,13 @@
   if(!profile)throw Error('Load shared segment-profile.js before published runtime');
   const geometry=profile.resolve(width,height);
   if(snapshot.appId==='wisdom'&&p.mode!=='web')root.document.documentElement.style.setProperty('--edu-output-physical-vmin',geometry.short/100+'px');
-  let header=profile.header(geometry,p.mode),text=profile.text(geometry,p.mode);
+  const styleOne=p.mode==='nsp'&&root.document.documentElement.dataset.kioskStyleOne==='true';
+  let header=profile.header(geometry,p.mode);
   if(p.mode==='nsp'&&root.document.documentElement.dataset.kioskStyleOne==='true'){
    const base=root.EduvizeNSPLayouts.layouts[g.orientation][1][0],reference=profile.resolve(base[0],base[1]);
    header=profile.header(reference,'nsp');
-   text=profile.text(reference,'nsp');
   }
+  const text=profile.textFor(geometry,p.mode,snapshot.appId,styleOne);
   const metrics=Object.freeze({geometry,header,text});
   const html=root.document.documentElement;
   // Publication uses the same physical segment length as the live iframe.

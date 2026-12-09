@@ -83,7 +83,7 @@
   }
   writeStyle(html,'--edu-header-inset',inset+'px');
   for(const [name,value] of Object.entries(metrics))writeStyle(html,'--edu-header-'+name,value+'px');
-  for(const [name,value] of Object.entries(api.text?.(geometry,mode)||{}))writeStyle(html,'--edu-text-'+name,value+'px');
+  for(const [name,value] of Object.entries(api.textFor(geometry,mode,html.dataset.kioskApp,!!html.dataset.kioskStyleOnePreview)))writeStyle(html,'--edu-text-'+name,value+'px');
   document.querySelectorAll('.edu-output-header').forEach(header=>{
    // Hidden source headers must not mutate values observed by alternate views.
    if(!header.getBoundingClientRect().width)return;

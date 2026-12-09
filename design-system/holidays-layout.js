@@ -141,6 +141,7 @@ function fitCardText(body,minFont){
  }
  // Compare actual sizes after content fitting, including unusually long today's names.
  function fitHierarchy(body){
+  if(body.classList?.contains('calendar-reading'))return;
   const today=[body.querySelector('.holiday-feature-title'),body.querySelector('#names')].find(el=>el&&el.offsetHeight);
   if(!today)return;
   const ceiling=Math.min(72,parseFloat(getComputedStyle(today).fontSize)*.8);

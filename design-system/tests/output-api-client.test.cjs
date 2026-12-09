@@ -22,7 +22,7 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync('design-system/output-clie
  let timer,listener,rendered=0,cleared=0,revoked=false;
  ctx.document={hidden:false,body:{},documentElement:{style:{setProperty(){}},hasAttribute(){return false},classList:{add(){},remove(){},toggle(){}}},addEventListener:(e,f)=>listener=f,removeEventListener(){}};
  ctx.setInterval=f=>{timer=f;return 1};ctx.clearInterval=()=>{};
- ctx.EduvizeSegmentProfile={resolve:(w,h)=>({width:w,height:h}),header:()=>({}),text:()=>({})};ctx.innerWidth=1920;ctx.innerHeight=1080;ctx.document.documentElement.dataset={};
+ ctx.EduvizeSegmentProfile={resolve:(w,h)=>({width:w,height:h}),header:()=>({}),textFor:()=>({})};ctx.innerWidth=1920;ctx.innerHeight=1080;ctx.document.documentElement.dataset={};
  const colors=Object.fromEntries(['background','text','muted','surface','primary','primaryText','secondary','secondaryText','accent','border'].map(k=>[k,'#112233']));
  ctx.fetch=async(url)=>revoked?{ok:false,status:410,json:async()=>({error:{code:'REVOKED',message:'Revoked'}})}:{ok:true,json:async()=>url.endsWith('/theme')?{colors}:{schemaVersion:1,id,appId:'news',publishedRevision:1,presentation:{mode:'web',geometry:null,interaction:'display'},theme:{mode:'profile-active',url:'/api/public/v1/outputs/'+id+'/theme',refreshSeconds:60}}};
  vm.runInContext(fs.readFileSync('design-system/output-runtime.js','utf8'),ctx);now+=4001;
