@@ -351,3 +351,10 @@ html[data-kiosk-app="school-calendar"][data-orientation="portrait"] .display:not
 html[data-kiosk-app="school-calendar"][data-orientation="portrait"] .display:not(.compact) .cal-detail-pages button{padding:.15em .6em;font-size:inherit;min-height:2em}
 html[data-kiosk-app="school-calendar"][data-orientation="portrait"] .display:not(.compact) .cal-detail-pages button:first-child{grid-column:1;grid-row:1;justify-self:start}
 html[data-kiosk-app="school-calendar"][data-orientation="portrait"] .display:not(.compact) .cal-detail-pages button:last-child{grid-column:3;grid-row:1;justify-self:end}
+
+/* Reserve the global header-title scale for the clock across segment changes. */
+html[data-output-mode=nsp] .header-clock{flex:0 0 auto;max-width:none}
+html[data-output-mode=nsp] .header-clock strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* In portrait cells the first abbreviated holiday may use two of the three text lines. */
+html[data-output-mode=nsp][data-orientation=portrait] .display:not(.compact) .day.multiple .day-event.grid-short-title{-webkit-line-clamp:2}
