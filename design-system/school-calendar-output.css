@@ -1,0 +1,323 @@
+/* School-calendar content and responsive layouts for draft and published output.
+   Shared header, web frame, footer and action controls live in output-header.css
+   and output-integrity.css. */
+:root{font:16px var(--edu-admin-font,system-ui,sans-serif);color:var(--ev-text,#152d50);background:var(--ev-bg,#edf2f9);--cal-line:var(--ev-border,#c8d6e7);--cal-primary:var(--ev-primary,#142d50);--cal-accent:var(--ev-secondary,#f8d144);--cal-surface:var(--ev-surface,#fff);--cal-muted:var(--ev-muted,#536985)}*{box-sizing:border-box}body{margin:0}main{max-width:1600px;margin:auto;padding:28px}.web-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;gap:20px}.web-top img{width:150px;max-height:55px}.calendar-header{display:flex;align-items:center;gap:20px;background:var(--cal-primary);color:var(--ev-primary-text,#fff);padding:24px;border-radius:16px;margin-bottom:24px}.header-icon{width:65px;height:65px;background:var(--cal-accent);color:var(--cal-primary);display:grid;place-items:center;border-radius:10px;flex-shrink:0}.header-icon svg{width:36px;height:36px}h1{font-size:32px;line-height:1.15;margin:0 0 7px}.calendar-header p{margin:0;font-size:16px}.header-clock{margin-left:auto;text-align:right;display:grid;gap:6px}.header-clock strong{font-size:34px}.header-clock span{font-size:14px}.card{border:1px solid var(--cal-line);background:var(--cal-surface);border-radius:14px;padding:22px}button,.button{font:inherit;color:inherit;min-width:0}button,.button{padding:11px 15px;background:var(--cal-surface);border:1px solid var(--cal-line);border-radius:10px}button,.button{cursor:pointer;font-weight:650;text-decoration:none;display:inline-block}button:hover,.button:hover{border-color:var(--cal-primary)}button:focus-visible,a:focus-visible{outline:3px solid var(--cal-accent);outline-offset:3px}button.primary{background:var(--cal-primary);color:var(--ev-primary-text,#fff)}.muted{color:var(--cal-muted);line-height:1.5}#warning{padding:14px 18px;background:#fff2c4;border:1px solid #e6d393;border-radius:10px;line-height:1.5}.calendar-board{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;margin-top:24px}.overview{min-width:0}.rangebar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:15px}.rangebar h2{font-size:22px;margin:0}.navigation{display:flex;gap:7px}.legend{display:flex;gap:15px;flex-wrap:wrap;font-size:12px;color:var(--cal-muted);margin-bottom:15px}.legend span:before{content:'';display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid var(--cal-line);margin-right:5px;background:var(--cal-surface)}.legend .weekend-key:before{background:#dfe7f3}.legend .off-key:before{background:#ffe9a0}.legend .event-key:before{background:var(--cal-primary)}.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;grid-auto-rows:minmax(126px,auto)}.month .weekday{grid-row:1;text-align:center;font-size:12px;color:var(--cal-muted);padding-bottom:5px;align-self:end}.month{grid-template-rows:22px repeat(var(--weeks,5),minmax(8.5em,1fr))}.day{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px;gap:6px;font-weight:normal;overflow-wrap:anywhere}.day-number{font-size:24px}.day-number small{font-size:10px;margin-left:4px;font-weight:normal}.day.weekend{background:#dfe7f3}.day.off{background:#fff1bc;border-color:#e5c65a}.day.today{outline:2px solid var(--cal-primary);outline-offset:-2px}.day.today .day-number{background:var(--cal-primary);color:var(--ev-primary-text,#fff);padding:1px 6px;border-radius:5px}.day.outside{opacity:.3;cursor:default}.today-label{font-size:9px;text-transform:uppercase;letter-spacing:1px}.nameday{font-size:11px;font-weight:normal;color:var(--cal-muted)}.day-event{font-size:11px;line-height:1.25;max-width:100%;border-left:3px solid var(--cal-primary);padding-left:5px;font-weight:bold}.day-event.holiday,.day-event.school{border-color:#b0870c}.extra{font-size:10px}.day[aria-pressed=true]{box-shadow:inset 0 -4px var(--cal-primary)}aside{display:flex;flex-direction:column;gap:16px;min-width:0}.focus{display:flex;flex-direction:column;gap:14px}.eyebrow{font-size:11px;letter-spacing:1px;font-weight:750;color:var(--cal-muted)}.focus-category{align-self:flex-start;background:var(--cal-accent);color:var(--cal-primary);border-radius:16px;padding:6px 10px;font-size:11px}.focus h3{font-size:28px;margin:0;line-height:1.15}.focus p{margin:0;font-size:14px;line-height:1.5}.focus-date{font-weight:bold}.count{display:flex;gap:10px;align-items:baseline;margin:10px 0}.count strong{font-size:52px;line-height:1}.count span{font-size:14px}.day-detail h3{font-size:19px;margin:12px 0 20px}.detail-event{padding:15px 0;border-top:1px solid var(--cal-line)}.detail-event h4{font-size:18px;margin:8px 0}.detail-event small{color:var(--cal-muted)}.detail-event p{font-size:13px;line-height:1.5}.detail-event a{font-size:12px;color:inherit}.agenda{display:grid;gap:10px}.agenda-event{text-align:left;display:grid;grid-template-columns:190px 1fr;align-items:center;gap:20px;padding:20px}.agenda-event h3{font-size:19px;margin:7px 0 0}.agenda-event small{font-size:11px;color:var(--cal-muted)}footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--cal-muted);line-height:1.5;margin-top:20px}footer p{flex-basis:100%;margin:0}.display{--read-scale:1}.display main{max-width:none;height:100dvh;padding:calc(1.2 * var(--cal-unit,1vmin));display:flex;flex-direction:column;overflow:hidden}.display .web-top,.display .navigation{display:none}.display .calendar-header{padding:calc(1.6 * var(--cal-unit,1vmin));gap:calc(1.5 * var(--cal-unit,1vmin));margin-bottom:calc(1.4 * var(--cal-unit,1vmin));border-radius:calc(1 * var(--cal-unit,1vmin))}.display h1{font-size:calc(3.3 * var(--cal-unit,1vmin))}.display .header-icon{width:calc(6 * var(--cal-unit,1vmin));height:calc(6 * var(--cal-unit,1vmin))}.display .header-icon svg{width:calc(3.8 * var(--cal-unit,1vmin));height:calc(3.8 * var(--cal-unit,1vmin))}.display .calendar-header p,.display .header-clock span{font-size:calc(1.6 * var(--cal-unit,1vmin))}.display .header-clock strong{font-size:calc(3.4 * var(--cal-unit,1vmin))}.display .calendar-board{flex:1;min-height:0;margin:0;grid-template-columns:minmax(0,1fr) 27%;gap:calc(1.5 * var(--cal-unit,1vmin))}.display .overview{display:flex;flex-direction:column;min-height:0}.display .rangebar h2{font-size:calc(2.4 * var(--cal-unit,1vmin))}.display .rangebar{margin-bottom:calc(1 * var(--cal-unit,1vmin))}.display .legend{font-size:calc(1.3 * var(--cal-unit,1vmin));margin-bottom:calc(1 * var(--cal-unit,1vmin))}.display .month{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);grid-template-rows:calc(2 * var(--cal-unit,1vmin)) repeat(var(--weeks,5),minmax(0,1fr));gap:calc(.65 * var(--cal-unit,1vmin))}.display .weekday{font-size:calc(1.4 * var(--cal-unit,1vmin))}.display .day{padding:calc(.9 * var(--cal-unit,1vmin));gap:calc(.6 * var(--cal-unit,1vmin))}.display .day-number{font-size:calc(2.8 * var(--cal-unit,1vmin))}.display .day-number small,.display .today-label,.display .extra{font-size:calc(1 * var(--cal-unit,1vmin))}.display .nameday,.display .day-event{font-size:calc(1.25 * var(--cal-unit,1vmin))}.display aside{gap:calc(1.5 * var(--cal-unit,1vmin));min-height:0}.display .card{padding:calc(1.8 * var(--cal-unit,1vmin));border-radius:calc(1 * var(--cal-unit,1vmin))}.display .focus{flex:1;gap:calc(1.3 * var(--cal-unit,1vmin));min-height:0}.display .focus h3{font-size:calc(2.8 * var(--cal-unit,1vmin))}.display .eyebrow,.display .focus-category{font-size:calc(1.2 * var(--cal-unit,1vmin))}.display .focus p{font-size:calc(1.5 * var(--cal-unit,1vmin))}.display .count strong{font-size:calc(5 * var(--cal-unit,1vmin))}.display .count span{font-size:calc(1.5 * var(--cal-unit,1vmin))}.display .day-detail{flex:1;overflow:auto;min-height:0}.display .day-detail h3{font-size:calc(2 * var(--cal-unit,1vmin))}.display .detail-event h4{font-size:calc(1.9 * var(--cal-unit,1vmin))}.display .detail-event p,.display .detail-event small{font-size:calc(1.3 * var(--cal-unit,1vmin))}.display .detail-event a{font-size:calc(1.1 * var(--cal-unit,1vmin))}.display footer{font-size:calc(1.05 * var(--cal-unit,1vmin));margin-top:calc(1 * var(--cal-unit,1vmin))}.display footer p{display:none}.display .agenda{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;flex:1;min-height:0}.display .agenda-event{grid-template-columns:1fr;gap:calc(1 * var(--cal-unit,1vmin));padding:calc(1.5 * var(--cal-unit,1vmin));overflow:hidden}.display .agenda-event strong{font-size:calc(1.8 * var(--cal-unit,1vmin))}.display .agenda-event h3{font-size:calc(2.5 * var(--cal-unit,1vmin))}.display .agenda-event small{font-size:calc(1.3 * var(--cal-unit,1vmin))}.display #warning{font-size:calc(1.3 * var(--cal-unit,1vmin));padding:calc(.8 * var(--cal-unit,1vmin));margin:0 0 calc(1 * var(--cal-unit,1vmin))}.display.compact aside,.display.compact .legend{display:none}.display.compact .calendar-board{grid-template-columns:1fr}.display.compact .agenda-event{display:flex;justify-content:space-between}.display.compact .agenda{grid-template-columns:1fr}.display.compact .header-clock span{display:none}.display.compact .calendar-header{margin-bottom:calc(1 * var(--cal-unit,1vmin))}.display.compact .rangebar{display:none}@media(max-width:1000px){body:not(.display) .calendar-board{grid-template-columns:1fr}body:not(.display) aside{display:grid;grid-template-columns:1fr 1fr}}@media(max-width:600px){main{padding:14px}.calendar-header{padding:17px;gap:12px}.header-icon{width:44px;height:44px}.header-icon svg{width:28px;height:28px}h1{font-size:24px}.header-clock{display:none}.calendar-header p{font-size:13px}.card{padding:16px}.rangebar{align-items:start;flex-direction:column}.month{gap:4px;grid-auto-rows:minmax(110px,auto)}.day{padding:5px;gap:4px}.day-number{font-size:19px}.day-event,.nameday{font-size:10px}.legend{font-size:10px}.agenda-event{grid-template-columns:1fr}.display .header-clock{display:grid}body:not(.display) aside{grid-template-columns:1fr}}@media(orientation:portrait){.display .calendar-board{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.display aside{display:grid;grid-template-columns:1fr 1fr;max-height:26vh}.display .day-detail{max-height:26vh}.display .month{grid-auto-rows:minmax(0,1fr)}.display .focus h3{font-size:calc(2.5 * var(--cal-unit,1vmin))}.display .count{margin:0}.display .count strong{font-size:calc(4 * var(--cal-unit,1vmin))}.display .day-event,.display .nameday{font-size:calc(1.4 * var(--cal-unit,1vmin))}.display.compact .calendar-board{grid-template-rows:1fr}.display.compact aside{display:none}}.display.interactive-display .navigation{display:flex}.display.interactive-display .navigation button{min-height:44px;font-size:calc(1.5 * var(--cal-unit,1vmin))}.display.interactive-display .day{touch-action:manipulation}
+
+.day-event{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;flex-shrink:0}.day.multiple .day-event{-webkit-line-clamp:1}.display .day-event{-webkit-line-clamp:2}.display .day.multiple .day-event{-webkit-line-clamp:1}.display .day{gap:calc(.4 * var(--cal-unit,1vmin))}
+
+/* Passive cards remain content; only interactive cards are buttons. */
+.day,.agenda-event{border:1px solid var(--cal-line);border-radius:var(--ev-card-radius,10px);background:var(--cal-surface)}
+.agenda-pages{justify-content:center;align-items:center;margin-top:12px;flex-shrink:0}.agenda-pages[hidden]{display:none!important}
+.display.compact.interactive-display .calendar-board{overflow:auto}.display.compact.interactive-display.detail-open aside{display:block;max-height:none}.display.compact.interactive-display.detail-open .overview,.display.compact.interactive-display.detail-open .focus{display:none}.display.compact.interactive-display.detail-open #closeDetail{display:block}.display.compact.interactive-display.detail-open .day-detail{max-height:none;overflow:visible}
+
+#closeDetail{display:none}
+.name-origin-label{font-weight:700;color:var(--cal-primary)}
+.focus .name-origin{font-size:16px;line-height:1.45}
+.focus .name-origin-source{font-size:12px;color:var(--cal-primary);text-decoration:underline}
+.focus .day-holiday{border-top:1px solid var(--cal-line);padding-top:12px}
+.display .focus .name-origin{font-size:calc(1.75 * var(--cal-unit,1vmin))}
+.display .focus .name-origin-source{font-size:calc(1.2 * var(--cal-unit,1vmin))}
+.display.compact.interactive-display.detail-open #closeDetail{display:block;margin-bottom:12px}
+
+/* The selected date is marked by its number and border; the current day needs no extra word. */
+.day[aria-current=date] .day-number{background:var(--cal-primary);color:var(--ev-primary-text,#fff);padding:1px 6px;border-radius:5px}
+.rangebar{align-items:center}
+.rangebar h2::before{content:'ZOBRAZENÉ OBDOBÍ';display:block;color:var(--cal-muted);font-size:.48em;letter-spacing:.09em;line-height:1.25;margin-bottom:.3em}
+.rangebar .navigation{align-items:center;gap:5px}
+.rangebar .navigation button{min-width:42px}
+.legend{align-items:center;gap:7px}
+.legend span{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;background:var(--cal-surface);border:1px solid var(--cal-line);border-radius:999px;white-space:nowrap}
+.legend span:before{margin-right:0;flex:none}
+.upcoming-count{font-weight:700;color:var(--cal-primary)}
+.display .rangebar h2{font-size:calc(2.25 * var(--cal-unit,1vmin))}
+.display .legend{gap:calc(.5 * var(--cal-unit,1vmin))}
+.display .legend span{padding:calc(.35 * var(--cal-unit,1vmin)) calc(.7 * var(--cal-unit,1vmin))}
+
+.calendar-toolbar{background:var(--cal-surface);border:1px solid var(--cal-line);border-radius:14px;padding:12px 16px;margin-bottom:18px;box-shadow:0 3px 12px rgba(0,0,0,.035)}
+.calendar-toolbar .rangebar{margin:0;padding-bottom:10px;border-bottom:1px solid var(--cal-line)}
+.calendar-toolbar .legend{margin:0;padding-top:10px}
+.calendar-toolbar .legend span{background:transparent;border:0;padding:2px 10px 2px 0;border-radius:0}
+.calendar-toolbar .legend span+span{border-left:1px solid var(--cal-line);padding-left:14px}
+.month .weekday{border-bottom:2px solid var(--cal-line)}
+.display .calendar-toolbar{flex:none;border-radius:calc(1 * var(--cal-unit,1vmin));padding:calc(.9 * var(--cal-unit,1vmin)) calc(1.1 * var(--cal-unit,1vmin));margin-bottom:calc(1.1 * var(--cal-unit,1vmin))}
+.display .calendar-toolbar .rangebar{padding-bottom:calc(.6 * var(--cal-unit,1vmin))}
+.display .calendar-toolbar .legend{padding-top:calc(.55 * var(--cal-unit,1vmin))}
+.display .calendar-toolbar .legend span{padding-top:0;padding-bottom:0}
+.display.compact .calendar-toolbar{display:none}
+.display.compact.narrow-strip .agenda{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+.display.compact.narrow-strip .agenda-event{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:calc(.8 * var(--cal-unit,1vmin));min-width:0}
+@media(max-width:600px){body:not(.display) .calendar-toolbar .rangebar{align-items:flex-start}.calendar-toolbar .legend span+span{padding-left:8px}}
+.display .calendar-toolbar{margin-bottom:max(14px,calc(1.1 * var(--cal-unit,1vmin)))}
+.display .month .weekday{background:var(--cal-surface);border:1px solid var(--cal-line);border-bottom:2px solid var(--cal-line);border-radius:5px 5px 0 0;padding:2px 0}
+.display .month{padding-top:18px;border-top:2px solid var(--cal-line)}
+
+/* Quiet category graphics based on Eduvize blue, yellow and neutral surfaces. */
+:is(.day,.day-event,.agenda-event,.detail-event,.focus-category).vacation{--kind-bg:#ddf1e8;--kind-line:#2b8069}
+:is(.day,.day-event,.agenda-event,.detail-event,.focus-category).holiday{--kind-bg:#fff0ce;--kind-line:#aa7a22}
+:is(.day,.day-event,.agenda-event,.detail-event,.focus-category).school{--kind-bg:#eef4fa;--kind-line:#7692ae}
+:is(.day,.day-event,.agenda-event,.detail-event,.focus-category).admissions{--kind-bg:#e9f1f9;--kind-line:#5e7fa1}
+:is(.day,.day-event,.agenda-event,.detail-event,.focus-category).maturita{--kind-bg:#e3edf7;--kind-line:#426d98}
+:is(.day,.day-event,.agenda-event,.detail-event,.focus-category).significant{--kind-bg:#fff0ce;--kind-line:#aa7a22}
+.day:is(.vacation,.holiday,.school,.admissions,.maturita,.significant){background:var(--kind-bg)}
+.day.vacation{border-color:#83bda9}
+.day:is(.holiday,.significant){border-color:#dfc587}
+.day-event{background:var(--kind-bg,transparent);border-left:3px solid var(--kind-line,var(--cal-primary));border-radius:2px;padding:3px 6px}
+.day-event.holiday,.day-event.school{border-left-color:var(--kind-line)}
+.agenda-event:is(.vacation,.holiday,.school,.admissions,.maturita,.significant){background:var(--kind-bg);border-left:4px solid var(--kind-line)}
+.detail-event:is(.vacation,.holiday,.school,.admissions,.maturita,.significant){background:var(--kind-bg);border-left:3px solid var(--kind-line);padding-left:12px}
+.focus-category:is(.vacation,.holiday,.school,.admissions,.maturita,.significant){background:var(--kind-bg)}
+.day .nameday{background:#f3f5f7;border-radius:2px;padding:2px 5px}
+.agenda-event.nameday{background:#f3f5f7;border-left:4px solid #a5b0bd}
+.legend .vacation-key:before{background:#ddf1e8;border-color:#2b8069}
+.legend .holiday-key:before{background:#fff0ce;border-color:#aa7a22}
+.legend .school-key:before{background:#e9f1f9;border-color:#5e7fa1}
+.legend .significant-key:before{background:#fff0ce;border-color:#aa7a22}
+
+/* Mobile kiosk event graphic: quiet cards, tinted dates and category rails. */
+html[data-output-mode=kiosk] .display.compact .agenda-event:is(.vacation,.holiday,.school,.admissions,.maturita,.significant,.nameday){background:var(--cal-surface);border-left:4px solid var(--kind-line,#a5b0bd)}
+html[data-output-mode=kiosk] .display.compact .agenda-event>strong{align-self:flex-start;background:var(--kind-bg,#f3f5f7);border-radius:6px;padding:5px 10px}
+html[data-output-mode=kiosk] .display.compact .detail-event:is(.vacation,.holiday,.school,.admissions,.maturita,.significant){background:var(--cal-surface);border-left:4px solid var(--kind-line)}
+html[data-output-mode=kiosk] .display.compact .detail-event>small{display:inline-block;background:var(--kind-bg,#f3f5f7);border-radius:4px;padding:4px 8px}
+
+/* One full-height day overview; event cards retain each source's visual category. */
+aside .day-detail{min-height:0;flex:1;overflow:auto}
+.day-detail-heading{border-bottom:1px solid var(--cal-line);padding-bottom:14px;margin-bottom:14px}
+.day-detail-heading h3{margin:6px 0 0;line-height:1.2}
+.day-detail-names{margin:9px 0 0;color:var(--cal-muted);font-size:13px}
+.day-detail-list{display:grid;gap:10px}
+.day-detail-list .detail-event{border:1px solid var(--cal-line);border-left:4px solid var(--kind-line,var(--cal-primary));border-radius:9px;padding:12px;background:var(--kind-bg,var(--cal-surface));min-width:0}
+.detail-event-kind{display:block;font-weight:700;letter-spacing:.02em}
+.day-detail-list .detail-event h4{margin:7px 0 4px;line-height:1.25;overflow-wrap:anywhere}
+.day-detail-list .detail-event p{margin:6px 0 0;overflow-wrap:anywhere}
+.detail-event-when{font-weight:700}
+.day-detail-list .detail-event a{display:inline-block;margin-top:9px;font-weight:700;text-decoration:underline;overflow-wrap:anywhere}
+.day-detail-empty{color:var(--cal-muted);line-height:1.5}
+@media(max-width:1000px){body:not(.display) aside{display:flex;flex-direction:column}}
+@media(orientation:portrait){.display aside{display:flex;max-height:32vh}.display .day-detail{max-height:32vh}}
+
+/* Compact selected-day rail, aligned with the School Overview calendar. */
+.day-detail{display:flex;flex-direction:column;gap:12px}
+.day-detail-heading{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:13px;padding-bottom:12px;margin:0;border-bottom:1px solid var(--cal-line)}
+.day-detail-date-number{display:grid;place-items:center;min-width:1.65em;min-height:1.65em;padding:.1em;border-radius:8px;background:var(--cal-primary);color:var(--ev-primary-text,#fff);font-size:32px;line-height:1}
+.day-detail-date h3{margin:3px 0 0;font-size:18px;line-height:1.15}
+.day-detail-names{grid-column:1/-1;margin:6px 0 0;font-size:12px}
+.day-detail-list{gap:8px}
+.day-detail-list .detail-event{padding:10px 12px;border-left-width:4px}
+.day-detail-list .detail-event h4{margin:4px 0;font-size:18px;line-height:1.25}
+.day-detail-list .detail-event p{margin:3px 0 0;font-size:13px;line-height:1.35}
+.day-detail-list .detail-event a{margin-top:6px;font-size:12px}
+.day-detail-upcoming{margin-top:4px;border-top:1px solid var(--cal-line);padding-top:10px}
+.day-detail-upcoming h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--cal-muted)}
+.upcoming-row{display:flex;width:100%;gap:9px;align-items:center;text-align:left;padding:8px 0;background:transparent;border:0;border-bottom:1px solid var(--cal-line);border-radius:0;font-weight:normal}
+.upcoming-row:last-child{border-bottom:0}
+.upcoming-date{min-width:3.8em;padding:5px 4px;border-radius:6px;background:var(--kind-bg,#edf2f9);color:var(--cal-primary);font-size:13px;text-align:center}
+.upcoming-body{display:grid;gap:2px;min-width:0;font-size:13px;font-weight:700;line-height:1.25}
+.upcoming-body small{font-size:10px;font-weight:700;color:var(--cal-muted)}
+.display .day-event.short-holiday,.display .day.multiple .day-event.short-holiday{-webkit-line-clamp:3}
+
+/* Selected day: all relevant categories stay together in one compact panel. */
+.day-detail{gap:10px}
+.day-detail-list{align-content:start;gap:8px}
+.day-detail-list .detail-event{padding:9px 11px;box-shadow:none}
+.day-detail-list .detail-event.public-event{--kind-bg:#eaf5f7;--kind-line:#3f8a9c}
+.day-detail-list .detail-event.nameday{--kind-bg:#f3f5f7;--kind-line:#91a0af}
+.day-detail-list .detail-event.holiday{--kind-bg:#fff0ce;--kind-line:#aa7a22}
+.day-detail-list .detail-event h4{margin:3px 0 0;font-size:16px;line-height:1.2}
+.day-detail-list .detail-event p{margin:3px 0 0;font-size:12px;line-height:1.25}
+.detail-event-entry+.detail-event-entry{border-top:1px solid var(--cal-line);margin-top:7px;padding-top:6px}
+.day-detail-list .detail-event .detail-event-description{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.display .day-detail{scrollbar-width:thin}
+.display .day-detail-list .detail-event{padding:calc(.65 * var(--cal-unit,1vmin)) calc(.8 * var(--cal-unit,1vmin))}
+.display .day-detail-list .detail-event h4{font-size:calc(1.65 * var(--cal-unit,1vmin))}
+.display .day-detail-list .detail-event p{font-size:calc(1.15 * var(--cal-unit,1vmin))}
+.day-detail-heading{grid-template-columns:auto minmax(0,1fr) auto}
+.day-detail-count{font-size:12px;color:var(--cal-muted);white-space:nowrap}
+@media(max-width:420px){.day-detail-count{grid-column:1/-1}}
+.day.multiple .day-event.short-holiday{-webkit-line-clamp:3}
+
+/* Selected day panel follows the six-category visual proposal. */
+body:not(.display) .calendar-board{grid-template-columns:minmax(0,1fr) minmax(340px,32%)}
+aside .day-detail{gap:0;padding:0;border-color:var(--cal-line);border-radius:17px;box-shadow:0 12px 30px rgba(30,68,100,.07);background:var(--cal-surface);overflow:auto}
+.day-detail-heading{grid-template-columns:54px minmax(0,1fr) auto;gap:13px;min-height:86px;padding:16px 18px;margin:0;border-bottom:1px solid var(--cal-line)}
+.day-detail-date-number{width:54px;height:54px;min-width:0;min-height:0;border-radius:10px;background:var(--cal-primary);color:var(--ev-primary-text,#fff);font-size:30px;font-weight:800}
+.day-detail-date .eyebrow{display:block;color:var(--cal-muted);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.day-detail-date h3{margin:3px 0 0;color:var(--ev-text);font-size:22px;font-weight:800;line-height:1.1}
+.day-detail-count{align-self:start;padding:5px 9px;border-radius:999px;background:var(--cal-accent);color:var(--ev-secondary-text,var(--ev-text));font-size:11px;font-weight:750;white-space:nowrap}
+.day-detail-section-label{margin:13px 18px 8px;color:var(--cal-muted);font-size:11px;font-weight:800;letter-spacing:.1em;line-height:1.2;text-transform:uppercase}
+.day-detail-list{gap:7px;padding:0 18px 18px;align-content:start}
+.day-detail-list .detail-event{min-height:100px;padding:12px 13px 11px;border:1px solid var(--cal-line);border-left:5px solid var(--kind-line,#7592ae);border-radius:9px;background:var(--kind-bg,#edf3f9);box-shadow:none}
+.day-detail-list .detail-event.school{--kind-bg:#edf3f9;--kind-line:#7796b4}
+.day-detail-list .detail-event.vacation{--kind-bg:#ddf1e8;--kind-line:#2b8069}
+.day-detail-list .detail-event.admissions{--kind-bg:#eaf2fa;--kind-line:#5f81a3}
+.day-detail-list .detail-event.maturita{--kind-bg:#e4eef8;--kind-line:#416f98}
+.day-detail-list .detail-event.public-event{--kind-bg:#eaf6f7;--kind-line:#3f8fa3}
+.day-detail-list .detail-event.nameday{--kind-bg:#f3f5f7;--kind-line:#92a1b0}
+.day-detail-list .detail-event:is(.holiday,.significant){--kind-bg:#fff0ce;--kind-line:#aa7a22}
+.detail-event-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.day-detail-list .detail-event .detail-event-kind{display:block;color:var(--cal-muted);font-size:10px;font-weight:800;letter-spacing:.07em;line-height:1.2;text-transform:uppercase}
+.detail-event-source{display:inline-block;padding:3px 6px;border-radius:4px;background:var(--cal-accent);color:var(--ev-secondary-text,var(--ev-text));font-size:10px;font-weight:800;line-height:1}
+.day-detail-list .detail-event h4{margin:3px 0 0;color:var(--ev-text);font-size:17px;font-weight:800;line-height:1.16}
+.day-detail-list .detail-event p{margin:4px 0 0;color:var(--cal-muted);font-size:12px;line-height:1.25}
+.day-detail-list .detail-event .detail-event-description{display:block;-webkit-line-clamp:unset;overflow:visible}
+.day-detail-list .detail-event .detail-event-when{font-weight:650}
+.day-detail-list .detail-event a{margin-top:5px;font-size:11px}
+@media(max-width:1000px){body:not(.display) .calendar-board{grid-template-columns:1fr}}
+.display aside .day-detail{padding:0;gap:0}
+.display .day-detail-heading{padding:calc(1.4 * var(--cal-unit,1vmin)) calc(1.7 * var(--cal-unit,1vmin));min-height:calc(7.8 * var(--cal-unit,1vmin));gap:calc(1.2 * var(--cal-unit,1vmin));grid-template-columns:calc(5 * var(--cal-unit,1vmin)) minmax(0,1fr) auto}
+.display .day-detail-date-number{width:calc(5 * var(--cal-unit,1vmin));height:calc(5 * var(--cal-unit,1vmin));font-size:calc(2.8 * var(--cal-unit,1vmin))}
+.display .day-detail-date .eyebrow,.display .day-detail-section-label{font-size:calc(1.05 * var(--cal-unit,1vmin))}
+.display .day-detail-date h3{font-size:calc(2 * var(--cal-unit,1vmin))}
+.display .day-detail-count{font-size:calc(1.05 * var(--cal-unit,1vmin));padding:calc(.45 * var(--cal-unit,1vmin)) calc(.8 * var(--cal-unit,1vmin))}
+.display .day-detail-section-label{margin:calc(1.1 * var(--cal-unit,1vmin)) calc(1.7 * var(--cal-unit,1vmin)) calc(.7 * var(--cal-unit,1vmin))}
+.display .day-detail-list{gap:calc(.7 * var(--cal-unit,1vmin));padding:0 calc(1.7 * var(--cal-unit,1vmin)) calc(1.4 * var(--cal-unit,1vmin))}
+.display .day-detail-list .detail-event{min-height:calc(8.6 * var(--cal-unit,1vmin));padding:calc(1 * var(--cal-unit,1vmin)) calc(1.1 * var(--cal-unit,1vmin));border-left-width:calc(.42 * var(--cal-unit,1vmin))}
+.display .day-detail-list .detail-event .detail-event-kind,.display .detail-event-source{font-size:calc(.92 * var(--cal-unit,1vmin))}
+.display .day-detail-list .detail-event h4{font-size:calc(1.55 * var(--cal-unit,1vmin))}
+.display .day-detail-list .detail-event p{font-size:calc(1.12 * var(--cal-unit,1vmin))}
+.day-detail-list{padding-bottom:35px}
+.display .day-detail-list{padding-bottom:calc(2.5 * var(--cal-unit,1vmin))}
+
+/* The school overview detail text follows the rendered day-card text size. */
+.day-detail-list .detail-event .detail-event-kind,.day-detail-list .detail-event .detail-event-source{font-size:13px;line-height:1.2}
+.day-detail-list .detail-event h4{font-size:22px;line-height:1.2}
+.day-detail-list .detail-event p{font-size:16px;line-height:1.35}
+.day-detail-section-label,.day-detail-date .eyebrow,.day-detail-count{font-size:13px}
+.display .day-detail-list .detail-event .detail-event-kind,.display .day-detail-list .detail-event .detail-event-source{font-size:calc(var(--cal-detail-text-size,calc(1.5 * var(--cal-unit,1vmin))) * .9)}
+.display .day-detail-list .detail-event h4{font-size:calc(var(--cal-detail-text-size,calc(1.5 * var(--cal-unit,1vmin))) * 1.25)}
+.display .day-detail-list .detail-event p{font-size:var(--cal-detail-text-size,calc(1.5 * var(--cal-unit,1vmin)))}
+.display .day-detail-section-label,.display .day-detail-date .eyebrow,.display .day-detail-count{font-size:calc(var(--cal-detail-text-size,calc(1.5 * var(--cal-unit,1vmin))) * .9)}
+
+.calendar-board[hidden],footer.edu-output-footer[hidden]{display:none!important}
+
+.calendar-board:not([data-ready]){visibility:hidden}
+
+[hidden]{display:none!important}
+html,body{min-height:100%;margin:0}
+#publication-status{padding:24px;font:var(--edu-output-status-font,600 20px var(--edu-admin-font,system-ui,sans-serif));color:var(--ev-text)}
+html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .web-top{display:none}
+html[data-secondary-sources=hidden] [data-edu-source-details]{display:none!important}
+html[data-output-interaction=display] .navigation,html[data-output-interaction=display] #closeDetail{display:none!important}
+html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .calendar-header{height:var(--edu-header-height);padding:var(--edu-header-padding) var(--edu-header-inset,2.88vmin);gap:var(--edu-header-gap);flex-shrink:0}
+html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .calendar-header h1,html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .header-clock strong{font-size:var(--edu-header-title)}
+html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .calendar-header p,html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .header-clock span{font-size:var(--edu-header-meta)}
+html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .header-icon{width:var(--edu-header-icon);height:var(--edu-header-icon)}
+html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .header-icon svg{width:70%;height:70%}
+html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .rangebar h2,html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .agenda-event h3,html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .focus h3,html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .detail-event h4{font-size:var(--edu-text-title)}
+html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .day-number,html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .count strong{font-size:var(--edu-text-value)}
+html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .day-event,html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .nameday,html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .agenda-event strong,html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .focus p,html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .detail-event p{font-size:var(--edu-text-body)}
+html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .legend,html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .weekday,html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .eyebrow,html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .focus-category,html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .agenda-event small{font-size:var(--edu-text-label)}
+html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .agenda{flex:0;grid-auto-rows:1fr}
+html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .agenda-event{min-height:calc(5 * var(--edu-text-body));overflow-wrap:anywhere}
+html[data-orientation=portrait] .display .calendar-board{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 28%}
+html[data-orientation=portrait] .display aside{display:grid;grid-template-columns:1fr 1fr;max-height:none}
+html[data-orientation=portrait] .display.compact .calendar-board{grid-template-rows:1fr}
+html[data-orientation=portrait] .display.compact aside{display:none}
+html[data-orientation=landscape] .display .calendar-board{grid-template-columns:minmax(0,1fr) 27%;grid-template-rows:1fr}
+html[data-orientation=landscape] .display aside{display:flex;max-height:none}
+html[data-orientation=landscape] .display.compact .calendar-board{grid-template-columns:1fr}
+html[data-orientation=landscape] .display.compact aside{display:none}
+
+html:is([data-calendar-published],[data-calendar-preview]) .display .focus{overflow:auto}
+html:is([data-calendar-published],[data-calendar-preview]) .display .day{overflow:hidden}
+html:is([data-calendar-published],[data-calendar-preview]) .display .nameday{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex-shrink:0}
+html[data-orientation=portrait] .display .day-detail{max-height:none}
+html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .header-clock{flex-shrink:0}
+html:is([data-output-mode=kiosk],[data-output-mode=nsp]) .calendar-header>div:nth-child(2){min-width:0}
+
+html[data-output-mode=nsp] .calendar-header .header-clock strong{font-size:var(--edu-header-title)}
+html[data-output-mode=nsp] .calendar-header .header-clock span{font-size:var(--edu-header-meta)}
+
+/* NSP month cells fit down from shared semantic roles as one equal-sized grid.
+   Kiosk and web retain their established reading scales. */
+html[data-output-mode=nsp] .month .day{overflow:hidden}
+html[data-output-mode=nsp] .month .day>*{flex-shrink:0}
+html[data-output-mode=nsp] .month .day-number{font-size:calc(var(--edu-text-value) * var(--cal-grid-scale,1))}
+html[data-output-mode=nsp] .month .nameday,html[data-output-mode=nsp] .month .day-event{font-size:calc(var(--edu-text-body) * var(--cal-grid-scale,1))}
+html[data-output-mode=nsp] .month .weekday{font-size:calc(var(--edu-text-label) * var(--cal-grid-scale,1))}
+html[data-output-mode=nsp] .month .day-number small,html[data-output-mode=nsp] .month .today-label,html[data-output-mode=nsp] .month .extra{font-size:calc(var(--edu-text-caption) * var(--cal-grid-scale,1))}
+html[data-output-mode=nsp] .legend,html[data-output-mode=nsp] .rangebar{flex-shrink:0}
+html[data-output-mode=nsp] .focus{overflow:auto}
+html[data-output-mode=nsp] .agenda{flex:1;min-height:0}
+html[data-output-mode=nsp] .calendar-header>div:nth-child(2){flex:1;min-width:0}
+html[data-output-mode=nsp] .header-clock{min-width:0;max-width:40%}
+html[data-output-mode=nsp] .calendar-header .edu-header-meta{white-space:nowrap;overflow:hidden}
+
+/* The overview uses the same fitted semantic scale, leaving room for the grid. */
+html[data-output-mode=nsp] .rangebar h2{font-size:calc(var(--edu-text-title) * var(--cal-grid-scale,1))}
+html[data-output-mode=nsp] .legend{font-size:calc(var(--edu-text-label) * var(--cal-grid-scale,1))}
+html[data-output-mode=nsp] aside .card{flex:1 1 0;min-height:0}
+html[data-output-mode=nsp] aside :is(.focus h3,.detail-event h4){font-size:calc(var(--edu-text-title) * var(--cal-aside-scale,1))}
+html[data-output-mode=nsp] aside :is(.focus p,.detail-event p,.count span){font-size:calc(var(--edu-text-body) * var(--cal-aside-scale,1))}
+html[data-output-mode=nsp] aside :is(.eyebrow,.focus-category,.day-detail h3){font-size:calc(var(--edu-text-label) * var(--cal-aside-scale,1))}
+html[data-output-mode=nsp] aside .count strong{font-size:calc(var(--edu-text-value) * var(--cal-aside-scale,1))}
+html[data-output-mode=nsp] aside :is(.detail-event small,.detail-event a){font-size:calc(var(--edu-text-footnote) * var(--cal-aside-scale,1))}
+/* The nameday category on a detail article is not a clamped day-cell label. */
+html[data-output-mode=nsp] .day-detail .detail-event.nameday{display:block;-webkit-line-clamp:unset;overflow:visible}
+html[data-output-mode=nsp] aside .detail-event{font-size:calc(var(--edu-text-body) * var(--cal-aside-scale,1));line-height:1.3}
+/* Square segments follow the resolved segment orientation, not media orientation. */
+html[data-output-mode=nsp] .day-detail{max-height:none}
+
+/* Keep complete agenda cards readable when a kiosk uses a smaller content pane. */
+html[data-output-mode=kiosk] .display .agenda{overflow:auto;grid-auto-rows:minmax(max-content,1fr);align-content:start}
+html[data-output-mode=kiosk] .display .agenda-event{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;overflow:visible}
+html[data-output-mode=kiosk] .display .agenda-event>div{flex:0 0 auto;min-height:max-content}
+
+/* Agenda cards carry a category class; they are not clamped day-cell labels. */
+html[data-output-mode=nsp] .agenda-event.nameday{display:grid;-webkit-line-clamp:unset}
+html[data-output-mode=nsp] .display.compact .agenda-event.nameday{display:flex}
+
+/* Agenda cards fit their shared semantic roles uniformly, including long namedays. */
+html[data-output-mode=nsp] .agenda-event{font-size:calc(var(--edu-text-body) * var(--cal-agenda-scale,1));min-height:0}
+html[data-output-mode=nsp] .agenda-event strong{font-size:calc(var(--edu-text-body) * var(--cal-agenda-scale,1))}
+html[data-output-mode=nsp] .agenda-event small{font-size:calc(var(--edu-text-label) * var(--cal-agenda-scale,1))}
+html[data-output-mode=nsp] .agenda-event h3{font-size:calc(var(--edu-text-title) * var(--cal-agenda-scale,1))}
+
+/* Typography may wrap an unbreakable clock/date unit; retain its fitted role. */
+html[data-output-mode=nsp] .calendar-header .header-clock .edu-typography-unit{font-size:inherit;line-height:inherit}
+
+/* Show one complete selected-day event at a time when the NSP detail panel is full. */
+html[data-output-mode=nsp] .day-detail .detail-event[hidden]{display:none!important}
+html[data-output-mode=nsp] .cal-detail-pages{display:flex;align-items:center;justify-content:space-between;gap:.5em;margin:.4em 0;font-size:var(--edu-text-footnote);color:var(--cal-muted)}
+html[data-output-mode=nsp] .cal-detail-pages button{padding:.15em .6em;font-size:inherit;min-height:2em}
+
+html[data-output-mode=nsp] .day-detail-list .detail-event{padding:calc(.8 * var(--cal-unit,1vmin));margin:0}
+
+html[data-output-mode=nsp] aside .day-detail-date-number{font-size:calc(var(--edu-text-title) * var(--cal-aside-scale,1) * .72)}
+html[data-output-mode=nsp] aside .day-detail-date h3{font-size:calc(var(--edu-text-body) * var(--cal-aside-scale,1))}
+html[data-output-mode=nsp] aside .day-detail-upcoming h4,html[data-output-mode=nsp] aside .upcoming-body{font-size:calc(var(--edu-text-body) * var(--cal-aside-scale,1) * .72)}
+html[data-output-mode=nsp] aside .upcoming-date,html[data-output-mode=nsp] aside .upcoming-body small{font-size:calc(var(--edu-text-label) * var(--cal-aside-scale,1) * .7)}
+
+/* Preserve the selected-day hierarchy in the published school overview. */
+html[data-output-mode=nsp] aside .day-detail-date-number{font-size:calc(2.8 * var(--cal-unit,1vmin))}
+html[data-output-mode=nsp] aside .day-detail-date h3{font-size:calc(2 * var(--cal-unit,1vmin))}
+html[data-output-mode=nsp] aside .day-detail-date .eyebrow,html[data-output-mode=nsp] aside .day-detail-section-label{font-size:calc(1.05 * var(--cal-unit,1vmin))}
+html[data-output-mode=nsp] aside .day-detail-list .detail-event{min-height:calc(8.6 * var(--cal-unit,1vmin));padding:calc(1 * var(--cal-unit,1vmin)) calc(1.1 * var(--cal-unit,1vmin))}
+html[data-output-mode=nsp] aside .day-detail-list .detail-event .detail-event-kind,html[data-output-mode=nsp] aside .day-detail-list .detail-event .detail-event-source{font-size:calc(.92 * var(--cal-unit,1vmin))}
+html[data-output-mode=nsp] aside .day-detail-list .detail-event h4{font-size:calc(1.55 * var(--cal-unit,1vmin))}
+html[data-output-mode=nsp] aside .day-detail-list .detail-event p{font-size:calc(1.12 * var(--cal-unit,1vmin))}
+
+/* The NSP detail panel uses the measured month-cell font, even in a small preview. */
+html[data-output-mode=nsp] aside .day-detail-list .detail-event .detail-event-kind,
+html[data-output-mode=nsp] aside .day-detail-list .detail-event .detail-event-source{font-size:calc(var(--cal-detail-text-size,calc(1.5 * var(--cal-unit,1vmin))) * .9)}
+html[data-output-mode=nsp] aside .day-detail-list .detail-event h4{font-size:calc(var(--cal-detail-text-size,calc(1.5 * var(--cal-unit,1vmin))) * 1.25)}
+html[data-output-mode=nsp] aside .day-detail-list .detail-event p{font-size:var(--cal-detail-text-size,calc(1.5 * var(--cal-unit,1vmin)))}
+html[data-output-mode=nsp] aside .day-detail-section-label,
+html[data-output-mode=nsp] aside .day-detail-date .eyebrow,
+html[data-output-mode=nsp] aside .day-detail-count{font-size:calc(var(--cal-detail-text-size,calc(1.5 * var(--cal-unit,1vmin))) * .9)}
+
+/* The small 872 × 488 segment shows one full-size card with the narrow strip layout. */
+html[data-output-mode=nsp] .display.compact.tiny-calendar-segment .agenda-event,
+html[data-output-mode=nsp] .display.compact.tiny-calendar-segment .agenda-event.nameday{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:calc(.8 * var(--cal-unit,1vmin));text-align:left;min-width:0}
+html[data-output-mode=nsp] .display.compact.tiny-calendar-segment .agenda-event>.agenda-date,
+html[data-output-mode=nsp] .display.compact.tiny-calendar-segment .agenda-event>div{align-self:stretch;min-width:0;max-width:100%;text-align:left}
+html[data-output-mode=nsp] .display.compact.tiny-calendar-segment .agenda-event small,
+html[data-output-mode=nsp] .display.compact.tiny-calendar-segment .agenda-event h3{text-align:left}
+
+/* The global layer owns the page frame, header geometry and quiet footer. */
+html[data-kiosk-app="school-calendar"][data-output-mode="web"] main{max-width:1440px;margin-inline:auto;padding:24px}
+html[data-kiosk-app="school-calendar"][data-output-mode="web"] .web-top{margin-bottom:0}
+html[data-kiosk-app="school-calendar"][data-output-mode="web"] .calendar-header{margin-top:0}
+html[data-kiosk-app="school-calendar"][data-output-mode] .calendar-header{margin-block-end:var(--edu-header-following-gap,12px)!important}
+html[data-kiosk-app="school-calendar"][data-output-mode] .calendar-header .header-icon{width:var(--edu-header-icon,64px);height:var(--edu-header-icon,64px);flex-basis:var(--edu-header-icon,64px);background:var(--ev-secondary);color:var(--ev-secondary-text)}
+html[data-kiosk-app="school-calendar"][data-output-mode] .calendar-header .header-icon svg{width:60%;height:60%}
+html[data-kiosk-app="school-calendar"][data-output-mode] .edu-output-footer{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

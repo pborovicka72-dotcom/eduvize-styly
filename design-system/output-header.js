@@ -83,7 +83,10 @@
   }
   writeStyle(html,'--edu-header-inset',inset+'px');
   for(const [name,value] of Object.entries(metrics))writeStyle(html,'--edu-header-'+name,value+'px');
-  for(const [name,value] of Object.entries(api.text?.(geometry,mode)||{}))writeStyle(html,'--edu-text-'+name,value+'px');
+  // A cached older segment-profile.js still exposes text(); its policy remains
+  // valid for all applications that loaded that older profile.
+  const text=typeof api.textFor==='function'?api.textFor(geometry,mode,html.dataset.kioskApp,!!html.dataset.kioskStyleOnePreview):api.text(geometry,mode);
+  for(const [name,value] of Object.entries(text))writeStyle(html,'--edu-text-'+name,value+'px');
   document.querySelectorAll('.edu-output-header').forEach(header=>{
    // Hidden source headers must not mutate values observed by alternate views.
    if(!header.getBoundingClientRect().width)return;

@@ -34,7 +34,7 @@ body.holiday-editorial section.hero .calendar-weekday,body.holiday-editorial sec
 .holiday-feature-note{font-size:var(--edu-header-meta,20px);line-height:1.3}.holiday-feature-note:empty,.holiday-compact .holiday-feature-note{display:none}
 
 .holiday-feature-copy{height:100%;min-height:0}.holiday-feature-title{flex:0 0 auto}
-@media(max-width:1000px) and (orientation:portrait){body.holiday-editorial section.hero.edu-output-header.holiday-compact{grid-template-columns:var(--edu-header-icon,96px) minmax(0,1fr)!important}.holiday-compact .holiday-feature-art{display:none!important}}
+body[data-holidays-compact-portrait="true"].holiday-editorial section.hero.edu-output-header.holiday-compact{grid-template-columns:var(--edu-header-icon,96px) minmax(0,1fr)!important}body[data-holidays-compact-portrait="true"] .holiday-compact .holiday-feature-art{display:none!important}
 
 /* Date uses the same square icon box as the shared transport header. */
 body.holiday-editorial section.hero.edu-output-header>div:first-child{border:0;padding:0;height:100%;justify-content:center}
@@ -64,6 +64,10 @@ body.calendar-reading.holiday-editorial .holiday-feature-note[data-namedays]{dis
 /* Calendar-specific content only. Header geometry and ordinary-page frame belong
    to output-header.css and output-integrity.css for both entry points. */
 html,body{margin:0;width:100%;min-height:100%;background:var(--ev-bg);color:var(--ev-text)}
+html[data-kiosk-app="holidays"].kiosk-output .shell{height:var(--ev-canvas-height)!important}
+/* The shared header supplies the complete 12 px gap. The shell must not add another one. */
+html[data-kiosk-app="holidays"][data-output-mode] .shell{row-gap:0}
+html[data-kiosk-app="holidays"][data-output-mode] .calendar-metrics:has(+ #upcoming:not(.hidden)){margin-block-end:var(--ev-gap,20px)}
 body.ev-modern{overflow:auto}
 body.ev-modern>.shell{height:var(--published-height,100%);overflow:auto}
 #publication-status{padding:24px;font:var(--edu-output-status-font,600 20px var(--edu-admin-font,system-ui,sans-serif));color:var(--ev-text)}

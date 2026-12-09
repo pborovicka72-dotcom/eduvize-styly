@@ -1,0 +1,12 @@
+/* One ordered stylesheet manifest for all Holidays output routes. */
+@import url("admin-tokens.css?v=20261209-single-view-r1");
+@import url("holidays.css?v=20261209-physical-layout-r1");
+@import url("preview-viewport.css?v=20261209-single-view-r1");
+@import url("app-icons.css?v=20261209-single-view-r1");
+@import url("output-header.css?v=20261209-single-view-r1");
+@import url("kiosk-output.css?v=20261209-single-view-r1");
+@import url("output-integrity.css?v=20261209-single-view-r1");
+@import url("card-layout.css?v=20261209-single-view-r1");
+@import url("holidays-output.css?v=20261209-physical-layout-r1");
+@import url("typography.css?v=20261209-single-view-r1");
+@import url("holidays-details.css?v=20261209-holidays-name-cap-r1");
