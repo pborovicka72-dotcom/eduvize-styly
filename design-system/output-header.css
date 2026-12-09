@@ -393,6 +393,9 @@ html:is([data-output-mode="nsp"],[data-output-mode="kiosk"]) .edu-output-header{
  box-sizing:border-box!important;
  margin:0!important;
 }
+html[data-kiosk-app][data-output-mode] .edu-output-header{
+ margin-block-end:var(--edu-header-following-gap,0px)!important;
+}
 html:is([data-output-mode="nsp"],[data-output-mode="kiosk"]) .web-shell:has(.edu-output-header) > main{
  padding:0!important;
  margin:0!important;

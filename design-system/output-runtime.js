@@ -20,7 +20,6 @@
    if(!frame||frame.classList.contains('wrap'))continue;
    frame.style.setProperty('padding',embedded?'0':'var(--edu-output-frame,24px)','important');
    frame.style.setProperty('box-sizing','border-box','important');
-   header.style.setProperty('margin','0','important');
    if(frame.classList.contains('web-shell')){
     const inner=header.closest('main');
     if(inner&&inner!==frame){inner.style.setProperty('padding','0','important');inner.style.setProperty('margin','0','important');}

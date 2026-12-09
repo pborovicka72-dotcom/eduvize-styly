@@ -69,6 +69,8 @@ test('Wisdom layout uses the physical canvas instead of the browser viewport',()
  assert.doesNotMatch(editorialCss,/wisdom/i);
  assert.match(runtime,/frame\.style\.setProperty\('padding',embedded\?'0':'var\(--edu-output-frame,24px\)'/);
  assert.match(headerCss,/html\[data-kiosk-app="wisdom"\]\[data-output-mode="web"\]\{--edu-output-frame:24px\}/);
+ assert.match(headerCss,/margin-block-end:var\(--edu-header-following-gap,0px\)!important/);
+ assert.doesNotMatch(runtime,/header\.style\.setProperty\('margin'/);
  assert.match(integrityCss,/padding:var\(--edu-output-frame,clamp\(16px,3vw,36px\)\)!important/);
 });
 test('Wisdom formatting is supplied by the shared stylesheet',()=>{
