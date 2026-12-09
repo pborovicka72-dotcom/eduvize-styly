@@ -129,6 +129,7 @@ body.calendar-reading:not(.calendar-reading-web) #upcoming>.calendar-details:has
 }
 body.calendar-reading .name-profile:has(>.calendar-detail-controls:not([hidden])){
  grid-template-rows:minmax(0,1fr) auto!important;
+ row-gap:0;padding-bottom:0;
 }
 body.calendar-reading .name-profile>.calendar-detail-controls{
  grid-column:1 / -1!important;grid-row:2!important;align-self:center;justify-self:center;
