@@ -33,10 +33,14 @@
   if(mode!=='nsp'||app!=='holidays')return text(geometry,mode);
   // NSP segments share one physical canvas. Area changes text size gently;
   // content fitting handles unusually dense cards without filling spare space.
-  const physical=styleOne?resolve(3840,2160):geometry;
+  const physical=styleOne?geometry.ratio<1?resolve(2160,3840):resolve(3840,2160):geometry;
   const area=Math.sqrt(physical.width*physical.height);
   const body=Math.max(52,Math.min(64,52+6*Math.log2(area/650)));
-  return Object.freeze({body,title:body*1.25,label:body*.85,caption:body*.75,footnote:24,value:body*1.65});
+  const shallow=physical.height<=720;
+  const description=shallow?30:Math.min(42,body*.66);
+  const descriptionHeading=Math.min(48,description*1.12);
+  const upcomingName=shallow?Math.min(42,body*.65):physical.ratio<.8?Math.min(74,body*1.25):Math.min(68,body*1.05);
+  return Object.freeze({body,title:body*1.25,label:body*.85,caption:body*.75,footnote:24,value:body*1.65,description,'description-heading':descriptionHeading,'upcoming-name':upcomingName});
  }
  function holidays(geometry,options={}){
   const g=geometry,s=g.short,strip=g.kind==='panoramic',compact=g.kind==='compact';
