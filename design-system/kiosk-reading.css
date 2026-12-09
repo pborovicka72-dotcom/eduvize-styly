@@ -48,7 +48,7 @@ html[data-kiosk-app="gallery"].kiosk-output .gallery-message{font-size:var(--edu
 html[data-kiosk-app="gallery"].kiosk-output footer{font-size:var(--edu-text-caption)}
 html[data-kiosk-app="gallery"].kiosk-output header img{max-height:var(--edu-header-icon);width:auto;max-width:22%}
 
-html[data-kiosk-app="school-calendar"].kiosk-output .calendar-header{margin-bottom:var(--edu-kiosk-space);border-radius:var(--ev-card-radius)}
+html[data-kiosk-app="school-calendar"].kiosk-output .calendar-header{border-radius:var(--ev-card-radius)}
 html[data-kiosk-app="school-calendar"].kiosk-output .calendar-header h1{font-size:var(--edu-header-title)}
 html[data-kiosk-app="school-calendar"].kiosk-output .header-icon{width:var(--edu-header-icon);height:var(--edu-header-icon);border-radius:var(--ev-icon-radius)}
 html[data-kiosk-app="school-calendar"].kiosk-output .header-icon svg{width:60%;height:60%}

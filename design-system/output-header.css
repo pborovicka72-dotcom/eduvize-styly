@@ -1,5 +1,6 @@
 @import url("kiosk-reading.css?v=71d22a46bba8006dd932");
 /* Shared sizing only: colors, surfaces and corner radii continue to come from the active theme. */
+html[data-kiosk-app][data-output-mode]{--edu-header-following-gap:12px}
 .edu-output-header{box-sizing:border-box;height:var(--edu-header-height,16vmin);min-height:var(--edu-header-height,16vmin);max-height:var(--edu-header-height,16vmin);flex:0 0 auto;padding:var(--edu-header-padding,1.92vmin) var(--edu-header-inset,2.88vmin);gap:var(--edu-header-gap,1.92vmin);align-items:center;overflow:hidden;position:relative;isolation:isolate;transform:translateZ(0)}
 .edu-output-header .edu-app-icon{--edu-icon-size:var(--edu-header-icon,9.6vmin);width:var(--edu-icon-size);height:var(--edu-icon-size);flex:0 0 var(--edu-icon-size);padding:0}
 .edu-output-header .edu-app-icon>svg{width:60%;height:60%;transform:none}
@@ -154,12 +155,16 @@ html[data-kiosk-app][data-output-mode] .shell>footer.footer{
  display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
  align-items:center!important;gap:12px!important;
 }
-/* Quiet footer keeps the shared button and counter layout, without a card surface. */
+/* Quiet footer keeps one physical row, including optional buttons and counter. */
 html[data-kiosk-app][data-output-mode] .edu-output-footer[data-edu-footer-quiet]{
- --edu-footer-row-height:auto;
+ --edu-footer-row-height:48px;
+ --edu-footer-text-size:20px;
+ --edu-footer-control-size:44px;
+ --edu-footer-control-font:20px;
  --edu-footer-padding-block:2px;
  --edu-footer-padding-inline:0px;
  --edu-footer-background:transparent;
+ height:48px!important;max-height:48px!important;overflow:hidden!important;
 }
 html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.gallery-display footer,.edu-document-navigation,#stage .footer,.edu-output-footer)[hidden],
 html[data-kiosk-app][data-output-mode] .shell>footer.footer[hidden]{display:none!important}
@@ -206,6 +211,12 @@ html[data-kiosk-app][data-output-mode] .edu-output-footer>.footer-caption{
  font-size:inherit!important;line-height:inherit!important;grid-column:1!important;
  display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;
  white-space:normal!important;overflow:hidden!important;overflow-wrap:anywhere!important;
+}
+html[data-kiosk-app][data-output-mode] .edu-output-footer[data-edu-footer-quiet]>.footer-caption{
+ display:block!important;white-space:nowrap!important;text-overflow:ellipsis;
+}
+html[data-kiosk-app][data-output-mode] .edu-output-footer[data-edu-footer-quiet] :is(.edu-pagination,.edu-kiosk-pagination){
+ flex-wrap:nowrap!important;
 }
 /* Display-only compact and elongated NSP segments omit optional footers by default. */
 html[data-output-mode="nsp"][data-edu-footer-compact]:is([data-edu-interaction="display"],[data-output-interaction="display"])
