@@ -31,7 +31,7 @@
   function count(config){return area(config.tileCount??(config.tileColumns!==undefined||config.tileRows!==undefined?(config.tileColumns||4)*(config.tileRows||2):10)).capacity;}
   function layout(position='left',portrait=false){
     const band=['top','bottom'].includes(position);
-    return portrait?(band?{columns:5,rows:2,capacity:10,band:true}:{columns:1,rows:9,capacity:9,band:false}):(band?{columns:7,rows:1,capacity:7,band:true}:{columns:2,rows:5,capacity:10,band:false});
+    return portrait?(band?{columns:5,rows:2,capacity:10,band:true}:{columns:1,rows:9,capacity:9,band:false}):(band?{columns:7,rows:1,capacity:7,band:true}:{columns:2,rows:6,capacity:12,band:false});
   }
   // Balanced rows fill every row; the last row never leaves empty grid slots.
   function pack(total,width,height,gap=0){
@@ -62,8 +62,10 @@
       }
       setup={columns:Math.max(...packed.counts),rows:packed.rows};
     }else if(!setup.band){
-      const available=portrait?height-status-gap:height,cell=(available-gap*(setup.rows-1))/setup.rows;
-      style.setProperty('--menu-side',Math.min(width*.42,cell*setup.columns+gap*(setup.columns-1))+'px');
+      const available=portrait?height-status-gap:height;
+      const cell=Math.max(1,Math.min((available-gap*(setup.rows-1))/setup.rows,(width*.42-gap*(setup.columns-1))/setup.columns));
+      style.setProperty('--menu-side',cell*setup.columns+gap*(setup.columns-1)+'px');
+      style.setProperty('--menu-tile-side',cell+'px');
     }else{style.setProperty('--menu-band',Math.max(1,(width-gap*(setup.columns-1))/setup.columns)+'px');}
     const cols=setup.columns,rows=setup.rows;style.setProperty('--menu-cols',cols);style.setProperty('--menu-rows',rows);
     style.setProperty('--menu-cell-width',Math.max(1,(nav.clientWidth-gap*(cols-1))/cols)+'px');style.setProperty('--menu-cell-height',Math.max(1,(nav.clientHeight-gap*(rows-1))/rows)+'px');
