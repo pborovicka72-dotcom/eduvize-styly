@@ -78,7 +78,9 @@ test('Wisdom layout uses the physical canvas instead of the browser viewport',()
 });
 test('Wisdom formatting is supplied by the shared stylesheet',()=>{
  assert.match(css,/\[data-wisdom-compact\].*\.wisdom-quotation/);
- assert.match(css,/font-family:var\(--edu-admin-font,system-ui\)/);
+ assert.match(integrityCss,/font-family:var\(--edu-admin-font,system-ui\)/);
+ assert.doesNotMatch(css,/\.head\.edu-output-header\{display:flex/);
+ assert.doesNotMatch(css,/\.edu-output-header \.edu-header-title\{font-weight/);
  assert.match(css,/\.edu-wisdom-output \[hidden\]\{display:none!important\}/);
  assert.doesNotMatch(css,/\.web-shell\{padding:0!important\}/);
  assert.doesNotMatch(kioskCss,/data-kiosk-app="wisdom"/);
