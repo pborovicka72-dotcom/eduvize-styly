@@ -320,5 +320,24 @@ html[data-kiosk-app="school-calendar"][data-output-mode="web"] .calendar-header{
 html[data-kiosk-app="school-calendar"][data-output-mode] .calendar-header{margin-block-end:var(--edu-header-following-gap,12px)!important}
 html[data-kiosk-app="school-calendar"][data-output-mode] .calendar-header .header-icon{width:var(--edu-header-icon,64px);height:var(--edu-header-icon,64px);flex-basis:var(--edu-header-icon,64px);background:var(--ev-secondary);color:var(--ev-secondary-text)}
 html[data-kiosk-app="school-calendar"][data-output-mode] .calendar-header .header-icon svg{width:60%;height:60%}
-/* Reserve the same content-to-footer space used by Wisdom. */
-html[data-kiosk-app="school-calendar"][data-output-mode] .display .calendar-board{margin-block-end:var(--edu-content-footer-gap)!important}
+/* The footer belongs to the calendar column; the selected-day panel fills the other column. */
+html[data-kiosk-app="school-calendar"][data-output-mode] .calendar-board>.overview{min-width:0;min-height:0}
+html[data-kiosk-app="school-calendar"][data-output-mode] .calendar-board>.overview>.edu-output-footer{
+ flex:0 0 auto;align-self:stretch;margin-block-start:var(--edu-content-footer-gap)!important;
+}
+html[data-kiosk-app="school-calendar"][data-output-mode="nsp"] .display .calendar-board,
+html[data-kiosk-app="school-calendar"][data-output-mode="kiosk"] .display .calendar-board{margin-block-end:0!important}
+html[data-kiosk-app="school-calendar"][data-orientation="landscape"] .display .calendar-board>.overview{grid-column:1;grid-row:1}
+html[data-kiosk-app="school-calendar"][data-orientation="landscape"] .display .calendar-board>aside{grid-column:2;grid-row:1;align-self:stretch}
+/* A portrait segment gives the selected day the full width below the calendar.
+   Multiple event cards use both columns inside that full-width panel. */
+html[data-kiosk-app="school-calendar"][data-orientation="portrait"] .display .calendar-board{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,28%)}
+html[data-kiosk-app="school-calendar"][data-orientation="portrait"] .display .calendar-board>.overview{grid-column:1;grid-row:1}
+html[data-kiosk-app="school-calendar"][data-orientation="portrait"] .display .calendar-board>aside{
+ display:flex;flex-direction:column;grid-column:1;grid-row:2;align-self:stretch;
+ width:100%;min-width:0;min-height:0;max-height:none;
+}
+html[data-kiosk-app="school-calendar"][data-orientation="portrait"] .display .calendar-board>aside .day-detail{width:100%;min-height:0;max-height:none}
+html[data-kiosk-app="school-calendar"][data-orientation="portrait"] .display .day-detail-list:has(>.detail-event:nth-child(2)){
+ grid-template-columns:repeat(2,minmax(0,1fr));
+}
