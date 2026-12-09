@@ -14,7 +14,7 @@ body.embedded-subpage .wrap{padding:0;gap:8px}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;min-width:0;min-height:0;cursor:pointer;text-align:center}
 .tile strong{font-size:clamp(12px,2vmin,22px);line-height:1.15;overflow-wrap:anywhere;max-width:100%}.tile small{display:none}
 .app-icon{display:grid;place-items:center;width:clamp(28px,6vmin,70px);height:clamp(28px,6vmin,70px);padding:5px;flex-shrink:0}.app-icon svg{width:100%;height:100%;display:block}
-#contentFrame{flex:1;width:100%;min-height:0;border:0;border-radius:0;outline:0;box-shadow:none;background:transparent}
+#contentFrame{flex:1;width:100%;min-height:0;border:0;border-radius:0;outline:0;box-shadow:none;background:transparent;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:auto}
 .hidden{display:none!important}
 body.frame-open:not(.menu-layout) .hero,body.frame-open:not(.menu-layout) #tiles{display:none}
 /* Home tracks: status height is independent of tile height. */
