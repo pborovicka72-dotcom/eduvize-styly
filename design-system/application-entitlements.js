@@ -27,11 +27,11 @@
   for(const {card,app} of cards()){
    const allowed=state==='open'||state==='error'||state==='ready'&&!!grants['app.'+app];card.dataset.licenseState=allowed?'allowed':state==='ready'?'denied':'checking';
    let message=card.querySelector('[data-license-message]');if(!message){message=document.createElement('div');message.dataset.licenseMessage='';message.className='edu-license-line';message.setAttribute('aria-label','Stav licence');card.append(message);}
-   const bakalari=app==='school-systems'&&!!grants['integration.bakalari'],signature=JSON.stringify([state,allowed,bakalari]);
+   const signature=JSON.stringify([state,allowed]);
    if(message.dataset.licenseSignature!==signature){if(openTrigger&&message.contains(openTrigger))closeTooltip();message.dataset.licenseSignature=signature;message.hidden=state==='open'||state==='checking';message.replaceChildren();
     if(state==='ready'){
      message.append(badge(allowed?'Součást licence':'Není součástí licence',allowed?'Aplikace je zahrnutá v licenci školy.':'Aplikace není zahrnutá v licenci školy.',allowed));
-     if(allowed&&app==='school-systems')message.append(badge(bakalari?'Bakaláři':'Bakaláři · mimo licenci',bakalari?'Je zahrnutý v licenci školy.':'Není zahrnutý v licenci školy.',bakalari));
+
     }else if(state==='error'){const hint=document.createElement('span');hint.className='edu-admin__hint';hint.setAttribute('role','status');hint.textContent='Oprávnění nyní nelze ověřit';message.append(hint);}
    }
    for(const link of card.querySelectorAll('a[href]')){if(allowed)link.removeAttribute('aria-disabled');else link.setAttribute('aria-disabled','true');}
