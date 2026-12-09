@@ -37,7 +37,7 @@ body[data-holidays-wide="true"].calendar-reading.ev-modern .shell>#upcoming{grid
 body.calendar-reading #upcoming>.section-heading h2{font-size:clamp(20px,calc(var(--edu-text-body,40px)*.65),72px)!important;line-height:1.25;margin:0}
 body.calendar-reading #upcoming .upcoming-day{padding:clamp(12px,calc(1 * var(--ev-unit-vmin)),24px)!important;gap:.2em}
 body.calendar-reading #upcoming .upcoming-date{font-size:clamp(32px,calc(var(--edu-text-body,40px)*.45),48px)!important}
-body.calendar-reading #upcoming .upcoming-name{font-size:var(--edu-text-upcoming-name,64px)!important;line-height:1.2}
+body.calendar-reading #upcoming .upcoming-name{font-size:min(var(--edu-text-upcoming-name,64px),var(--edu-header-title,54px))!important;line-height:1.2}
 body.calendar-reading #upcoming .upcoming-event{font-size:clamp(16px,calc(var(--edu-text-body,40px)*.45),48px)!important;line-height:1.25}
 
 body.calendar-reading.ev-modern .shell{padding:clamp(12px,calc(1.5 * var(--ev-unit-vmin)),28px)!important}
@@ -177,7 +177,6 @@ body.calendar-reading.ev-modern[data-segment-layout="panoramic"] #upcoming .upco
  font-size:clamp(16px,calc(3.8 * var(--ev-unit-vh)),22px)!important;
 }
 body.calendar-reading.ev-modern[data-segment-layout="panoramic"] #upcoming .upcoming-name{
- font-size:var(--edu-text-upcoming-name,40px)!important;
  line-height:1.1!important;
 }
 body.calendar-reading.ev-modern[data-segment-layout="panoramic"] #upcoming .upcoming-event{
