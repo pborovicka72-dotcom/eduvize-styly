@@ -322,8 +322,8 @@
     }
     if(existing&&existing.state!=='published'&&!read(scope(c)).pending)fail('PUBLISH_UNCONFIRMED','Existující výstup není zveřejněný. Uložte nastavení znovu.');
     // Day's clock proof is short-lived. Only renew it if the saved output must be published.
-    if(c.appId==='day-progress'&&!savedCommit){
-     draft=await call(c,()=>options.draft({savedCommit:null,purpose:'copy'}));
+    if(c.appId==='day-progress'){
+     draft=await call(c,()=>options.draft({savedCommit,purpose:'copy'}));
      if(!variantMatches(c,draft))fail('SAVED_VARIANT_MISMATCH','Uložený formát nebo varianta výstupu se změnily. Uložte nastavení a zkuste kopírování znovu.');
     }
     let result=await generateHeld(c,draft,binding);
@@ -350,6 +350,7 @@
        const binding=await lookup(c),existing=binding.output;
        if(!existing)return {settingsSaved:true,outputUpdated:false,savedCommit};
        if(existing.state==='revoked')fail('OUTPUT_REVOKED','Tento odkaz byl odvolán. Ověřte používaný výstup.');
+       if(typeof options.beforePublishSaved==='function')await call(c,()=>options.beforePublishSaved(savedCommit));
        const output=await publishSaved(c,savedCommit,binding);
        return {settingsSaved:true,outputUpdated:true,savedCommit,output};
       }catch(error){
