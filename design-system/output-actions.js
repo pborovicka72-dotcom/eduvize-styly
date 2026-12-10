@@ -524,7 +524,12 @@
    statusEpoch++;clearFallback();clipboard?.cancel();
    if(busy)result('Kopírování bylo přerušeno změnou účtu nebo nastavení. Zkuste akci znovu.','error');
   }
-  for(const event of ['eduvize-admin-auth-change','eduvize-profile-selected'])root.addEventListener?.(event,invalidate);
+  const actionIdentity=()=>{try{return JSON.stringify([authIdentity(),options.context()]);}catch{return '';}};
+  let observedActionIdentity=actionIdentity();
+  for(const event of ['eduvize-admin-auth-change','eduvize-profile-selected'])root.addEventListener?.(event,()=>{
+   const next=actionIdentity();
+   if(next!==observedActionIdentity){observedActionIdentity=next;invalidate();}
+  });
   // Profile application and clock refresh dispatch synthetic form events while
   // Copy is running. The saved snapshot is already guarded by visible.ensure().
   for(const event of ['input','change'])root.addEventListener?.(event,change=>{
