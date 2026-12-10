@@ -520,8 +520,16 @@
   function result(message,state='success'){const target=sink();if(target){target.useResult(status);target.result(message,state);}else{status.textContent=message;if(status.dataset)status.dataset.state=state;}}
   let busy=false,fallback=null,clipboard=null,statusEpoch=0,copySaveDepth=0;
   function clearFallback(){if(fallback){fallback.active=false;fallback.url='';fallback.input.value='';fallback.host.remove();fallback=null;}}
-  function invalidate(){statusEpoch++;clearFallback();clipboard?.cancel();}
-  for(const event of ['eduvize-admin-auth-change','eduvize-profile-selected','input','change'])root.addEventListener?.(event,invalidate);
+  function invalidate(){
+   statusEpoch++;clearFallback();clipboard?.cancel();
+   if(busy)result('Kopírování bylo přerušeno změnou účtu nebo nastavení. Zkuste akci znovu.','error');
+  }
+  for(const event of ['eduvize-admin-auth-change','eduvize-profile-selected'])root.addEventListener?.(event,invalidate);
+  // Profile application and clock refresh dispatch synthetic form events while
+  // Copy is running. The saved snapshot is already guarded by visible.ensure().
+  for(const event of ['input','change'])root.addEventListener?.(event,change=>{
+   if(!busy||change.isTrusted)invalidate();
+  });
   root.addEventListener?.('click',event=>{if(event.target?.closest?.('[data-edu-save],[data-edu-profile-save]'))invalidate();},true);
   function canonicalUrl(url){
    const value=new URL(url),origin=options.origin||root.location?.origin;
