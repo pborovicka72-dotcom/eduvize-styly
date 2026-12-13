@@ -55,9 +55,18 @@
   const heading=body.querySelector('.destination-heading');if(heading)heading.textContent=body.ownerDocument.documentElement.dataset.transportSingleStop==='true'?'Směr':width<1400||width/text<38?'Směr / zastávka':'Směr';
   return Object.freeze({geometry,px:Object.freeze(px)});
  }
- function frame(host,{web=false,width=root.innerWidth,height=root.innerHeight,viewportWidth=root.innerWidth,viewportHeight=root.innerHeight}={}){
+ function frame(host,{web=false,mode=web?'web':root.EduvizeOutputModes?.mode?.()||'nsp',width=root.innerWidth,height=root.innerHeight,viewportWidth=root.innerWidth,viewportHeight=root.innerHeight}={}){
   if(!host||width<=0||height<=0)return null;
   const html=host.ownerDocument.documentElement;
+  html.dataset.outputMode=mode;
+  for(const name of ['web','nsp','kiosk'])html.classList.toggle(name+'-output',mode===name);
+  if(mode==='nsp'){
+   html.dataset.eduCanvasWidth=width<=760?'xs':width<=1100?'sm':width<=1280?'md':'wide';
+   html.dataset.eduCanvasStrip=height<=960&&width/height>=1.5?'true':'false';
+  }else{
+   delete html.dataset.eduCanvasWidth;
+   delete html.dataset.eduCanvasStrip;
+  }
   html.classList.toggle('web-output',web);
   host.ownerDocument.body.classList.toggle('web-mode',web);
   const fixed=!web;
