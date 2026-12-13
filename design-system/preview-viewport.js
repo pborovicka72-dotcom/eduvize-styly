@@ -50,6 +50,20 @@
   }
   function guardPreview(){if(!mobilePreview())return;try{guardDocument(frame.contentDocument)}catch{}}
   function fit(){
+   if(options.scaleInsideFrame===true){
+    // The application owns the physical canvas and its final scale. Scaling
+    // this iframe as well changes glyph rasterization between preview and /o/.
+    const availableWidth=host.clientWidth,availableHeight=host.clientHeight;
+    if(availableWidth<=0||availableHeight<=0)return;
+    renderWidth=availableWidth;renderHeight=availableHeight;
+    frame.style.setProperty('width',availableWidth+'px','important');
+    frame.style.setProperty('height',availableHeight+'px','important');
+    frame.style.setProperty('left','0px','important');
+    frame.style.setProperty('top','0px','important');
+    frame.style.setProperty('transform','none','important');
+    frame.style.removeProperty('zoom');
+    return;
+   }
    if(mobilePreview()){
     // Render the selected output at its aspect ratio, then reduce its paint
     // surface before scaling the whole iframe into the editor thumbnail.
