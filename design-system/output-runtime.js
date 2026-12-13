@@ -18,7 +18,7 @@
    if(!header.getBoundingClientRect().width)continue;
    const frame=header.closest('.web-shell')||header.closest('.page')||header.closest('#news-stage')||header.closest('main');
    if(!frame||frame.classList.contains('wrap'))continue;
-   frame.style.setProperty('padding',embedded?'0':'var(--edu-output-frame,24px)','important');
+   if(html.dataset.kioskApp!=='transport')frame.style.setProperty('padding',embedded?'0':'var(--edu-output-frame,24px)','important');
    frame.style.setProperty('box-sizing','border-box','important');
    if(frame.classList.contains('web-shell')){
     const inner=header.closest('main');
@@ -157,11 +157,11 @@
   html.style.setProperty('--edu-footer-physical-short',geometry.short+'px');
   // NSP output is a fixed physical segment in both the editor and public URL.
   // Its shared footer rules must not depend on the viewer's browser viewport.
-  if(p.mode==='nsp'){
+  if(snapshot.appId!=='transport'&&p.mode==='nsp'){
    const w=geometry.width,h=geometry.height;
    html.dataset.eduCanvasWidth=w<=760?'xs':w<=1100?'sm':w<=1280?'md':'wide';
    html.dataset.eduCanvasStrip=h<=960&&w/h>=1.5?'true':'false';
-  }else{
+  }else if(snapshot.appId!=='transport'){
    delete html.dataset.eduCanvasWidth;
    delete html.dataset.eduCanvasStrip;
   }
@@ -177,13 +177,18 @@
   root.document.documentElement.dataset.outputMode=p.mode;
   root.document.documentElement.dataset.outputInteraction=p.interaction;
   root.EduvizePublishedOutput=Object.freeze({id:snapshot.id,presentation:p,metrics});
-  if(p.mode==='nsp')applyNspHeader(metrics);
+  if(p.mode==='nsp')applyOutputHeader(metrics);
   else if(p.mode==='kiosk')applyOuterFrame();
   // Read-only facade for renderers; it cannot generate URLs or read local preferences.
   function autoplay(host,advance,seconds=12){if(!host||typeof advance!=='function')return()=>{};const stop=pageTiming.firstInterval(()=>{if(!host.isConnected){stop();return;}if(!root.document.hidden&&p.interaction==='display')advance();},Math.max(3,Math.min(120,Number(seconds)||12))*1000,host);return stop;}
   function pager(nav,seconds=12){if(p.mode==='web'||!nav)return()=>{};if(activePagers.has(nav))return activePagers.get(nav);const cancel=autoplay(nav,()=>{const buttons=nav.querySelectorAll('button');if(buttons.length<2)return;if(!buttons[buttons.length-1].disabled)buttons[buttons.length-1].click();else{let limit=500;while(!buttons[0].disabled&&limit--)buttons[0].click();}},seconds),stop=()=>{cancel();activePagers.delete(nav);};activePagers.set(nav,stop);return stop;}
   root.EduvizeOutputModes=Object.freeze({mode:()=>p.mode,isKiosk:()=>p.mode==='kiosk',interaction:()=>p.interaction,isInteractive:()=>p.interaction==='interactive',autoplay,pager});
   return metrics;
+ }
+ function applyOutputHeader(metrics){
+  if(['gallery','documents'].includes(root.document.documentElement.dataset.kioskApp)&&root.EduvizeOutputHeader?.applyNow)root.EduvizeOutputHeader.applyNow();
+  else if(root.document.documentElement.dataset.kioskApp==='transport'&&root.EduvizeOutputHeader?.update)root.EduvizeOutputHeader.update();
+  else applyNspHeader(metrics);
  }
  function start(options){
   const outputId=options.outputId||new URL(root.location.href).searchParams.get('edu-output');
@@ -196,7 +201,7 @@
   const headerObserver=new MutationObserver(()=>{
    const mode=root.EduvizePublishedOutput?.presentation.mode;
    if(headerFrame||!['nsp','kiosk'].includes(mode))return;
-   headerFrame=root.requestAnimationFrame(()=>{headerFrame=0;if(stopped)return;if(mode==='nsp')applyNspHeader(root.EduvizePublishedOutput.metrics);else applyOuterFrame();});
+   headerFrame=root.requestAnimationFrame(()=>{headerFrame=0;if(stopped)return;if(mode==='nsp')applyOutputHeader(root.EduvizePublishedOutput.metrics);else applyOuterFrame();});
   });
   headerObserver.observe(root.document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','class']});
   async function bounded(callback){let timer;try{return await Promise.race([Promise.resolve().then(callback),new Promise((_,reject)=>{timer=root.setTimeout(()=>reject(Error("Renderer deadline exceeded")),10000);})]);}finally{root.clearTimeout(timer);}}
@@ -229,8 +234,8 @@
     const embedded=await embeddedSnapshot(snapshot);
     const displayed=kioskStyleOne(embedded);
     const layout=JSON.stringify([displayed.presentation,displayed.kioskViewport]);
-    if(revision!==snapshot.publishedRevision||layout!==lastLayout){rendering=true;renderAbort?.abort();renderAbort=new AbortController();const metrics=presentation(displayed);await bounded(()=>options.onPresentation?.(displayed.presentation,metrics));await bounded(()=>options.render(displayed,metrics,{signal:renderAbort.signal}));if(displayed.presentation.mode==='nsp')applyNspHeader(metrics);else if(displayed.presentation.mode==='kiosk')applyOuterFrame();revision=snapshot.publishedRevision;lastLayout=layout;rendering=false;}
-    else if(displayed.presentation.mode==='nsp')applyNspHeader(root.EduvizePublishedOutput.metrics);
+    if(revision!==snapshot.publishedRevision||layout!==lastLayout){rendering=true;renderAbort?.abort();renderAbort=new AbortController();const metrics=presentation(displayed);await bounded(()=>options.onPresentation?.(displayed.presentation,metrics));await bounded(()=>options.render(displayed,metrics,{signal:renderAbort.signal}));if(displayed.presentation.mode==='nsp')applyOutputHeader(metrics);else if(displayed.presentation.mode==='kiosk')applyOuterFrame();revision=snapshot.publishedRevision;lastLayout=layout;rendering=false;}
+    else if(displayed.presentation.mode==='nsp')applyOutputHeader(root.EduvizePublishedOutput.metrics);
     else if(displayed.presentation.mode==='kiosk')applyOuterFrame();
     lastSuccess=Date.now();options.onReady?.(displayed);
     if(themeResult.error)options.onError?.(themeResult.error);
