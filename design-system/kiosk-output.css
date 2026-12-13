@@ -20,10 +20,6 @@ html[data-kiosk-app="documents"].kiosk-output #browse.hidden+.edu-kiosk-paginati
 html[data-kiosk-app="documents"].kiosk-output #browse .grid{grid-template-columns:repeat(var(--docs-columns,2),minmax(0,1fr))!important;align-content:start}
 html[data-kiosk-app="documents"].kiosk-output .tile{min-height:0!important}
 html[data-kiosk-app="transport"].kiosk-output .site-header{display:none!important}
-html[data-kiosk-app="transport"].kiosk-output .page{height:100dvh!important;min-height:0!important;padding:0!important}
-html[data-kiosk-app="transport"].kiosk-output .panel{height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important}
-html[data-kiosk-app="transport"].kiosk-output .body{flex:1!important;min-height:0!important}
-html[data-kiosk-app="transport"].kiosk-output .footer{flex:none!important;flex-wrap:wrap}
 
 html[data-kiosk-app="weather"].kiosk-output #weather-pages{display:block!important;grid-template-columns:none!important;grid-template-rows:none!important}
 
