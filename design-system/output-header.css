@@ -382,7 +382,7 @@ html[data-kiosk-header="dark"].kiosk-output .edu-output-header :is(.edu-header-t
 }
 
 /* One shared outer frame for NSP, kiosk and Wisdom web output. */
-html[data-output-mode="nsp"],html[data-output-mode="kiosk"],html[data-kiosk-app="wisdom"][data-output-mode="web"]{--edu-output-frame:24px}
+html[data-output-mode="nsp"],html[data-output-mode="kiosk"],html[data-kiosk-app="wisdom"][data-output-mode="web"],html[data-kiosk-app="weather"][data-output-mode="web"]{--edu-output-frame:24px}
 html[data-output-mode="kiosk"][data-kiosk-embedded="true"]{--edu-output-frame:0px}
 html:is([data-output-mode="nsp"],[data-output-mode="kiosk"]) :is(
  main:has(> .edu-output-header):not(.wrap),
@@ -396,6 +396,7 @@ html:is([data-output-mode="nsp"],[data-output-mode="kiosk"]) :is(
 html[data-output-mode="kiosk"][data-kiosk-app="kiosk"] body:not(.embedded-subpage) main.wrap{
  padding:var(--edu-output-frame)!important;
 }
+html[data-kiosk-app="weather"][data-output-mode="web"] main.shell{padding:var(--edu-output-frame)!important}
 html:is([data-output-mode="nsp"],[data-output-mode="kiosk"]) .edu-output-header{
  box-sizing:border-box!important;
  margin:0!important;
@@ -403,6 +404,8 @@ html:is([data-output-mode="nsp"],[data-output-mode="kiosk"]) .edu-output-header{
 html[data-kiosk-app][data-output-mode] .edu-output-header{
  margin-block-end:var(--edu-header-following-gap,0px)!important;
 }
+/* Weather shell already provides the shared following gap. */
+html[data-kiosk-app="weather"][data-output-mode] .shell>.edu-output-header{margin-block-end:0!important}
 html:is([data-output-mode="nsp"],[data-output-mode="kiosk"]) .web-shell:has(.edu-output-header) > main{
  padding:0!important;
  margin:0!important;
