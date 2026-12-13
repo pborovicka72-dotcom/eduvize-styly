@@ -157,11 +157,11 @@
   html.style.setProperty('--edu-footer-physical-short',geometry.short+'px');
   // NSP output is a fixed physical segment in both the editor and public URL.
   // Its shared footer rules must not depend on the viewer's browser viewport.
-  if(p.mode==='nsp'){
+  if(snapshot.appId!=='transport'&&p.mode==='nsp'){
    const w=geometry.width,h=geometry.height;
    html.dataset.eduCanvasWidth=w<=760?'xs':w<=1100?'sm':w<=1280?'md':'wide';
    html.dataset.eduCanvasStrip=h<=960&&w/h>=1.5?'true':'false';
-  }else{
+  }else if(snapshot.appId!=='transport'){
    delete html.dataset.eduCanvasWidth;
    delete html.dataset.eduCanvasStrip;
   }
