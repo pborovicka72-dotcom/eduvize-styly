@@ -45,15 +45,6 @@
  }
  function apply(body,{web=false}={},width=root.innerWidth,height=root.innerHeight){
   const geometry=root.EduvizeSegmentProfile.resolve(width,height);
-  const html=body.ownerDocument.documentElement;
-  for(const name of ['--edu-footer-text-size','--edu-footer-control-size','--edu-footer-control-font','--edu-footer-row-height'])html.style.removeProperty(name);
-  if(!web){
-   const short=Math.min(width,height),control=Math.max(48,Math.min(76,short*.038));
-   html.style.setProperty('--edu-footer-text-size',Math.max(18,Math.min(28,short*.015))+'px');
-   html.style.setProperty('--edu-footer-control-size',control+'px');
-   html.style.setProperty('--edu-footer-control-font',Math.max(17,Math.min(25,control*.33))+'px');
-   html.style.setProperty('--edu-footer-row-height',control+16+'px');
-  }
   body.dataset.compact=String(!web&&(width/height>=2.7||(width<=1200&&height<=720)));
   const kiosk=root.EduvizeOutputModes?.mode?.()==='kiosk'||root.document?.documentElement?.dataset.outputMode==='kiosk';
   const text=kiosk?root.EduvizeSegmentProfile.text(geometry,'kiosk').body:web?18:Math.max(28,Math.min(80,geometry.short*.034));
@@ -66,6 +57,9 @@
  }
  function frame(host,{web=false,width=root.innerWidth,height=root.innerHeight,viewportWidth=root.innerWidth,viewportHeight=root.innerHeight}={}){
   if(!host||width<=0||height<=0)return null;
+  const html=host.ownerDocument.documentElement;
+  html.classList.toggle('web-output',web);
+  host.ownerDocument.body.classList.toggle('web-mode',web);
   const fixed=!web;
   host.style.width=fixed?width+'px':'100%';
   host.style.height=fixed?height+'px':'auto';
@@ -74,7 +68,10 @@
   host.style.transform=fixed?'scale('+scale+')':'';
   host.style.marginLeft=fixed?Math.max(0,(viewportWidth-width*scale)/2)+'px':'';
   host.style.marginTop='';
-  return apply(host,{web},width,height);
+  const result=apply(host,{web},width,height);
+  root.EduvizeTransportFrame=Object.freeze({geometry:result.geometry,width,height,web});
+  root.EduvizeOutputHeader?.update();
+  return result;
  }
  root.EduvizeTransportLayout=Object.freeze({apply,frame,headerLabel,visibleWindowMinutes,setHeader});
 })(window);
