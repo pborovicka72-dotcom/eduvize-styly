@@ -421,7 +421,7 @@ html[data-kiosk-app="kiosk"][data-output-mode]:not([data-output-mode="web"]) #ti
 }
 html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) :is(#browse,#stage,#tiles) .edu-catalog-card{
  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
- width:100%!important;height:100%!important;min-height:0!important;min-width:0!important;
+ width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;min-width:0!important;flex:none!important;
  padding:var(--edu-catalog-pad,20px)!important;gap:var(--edu-catalog-gap,16px)!important;
  background:var(--ev-surface)!important;color:var(--ev-text)!important;
  border:1px solid var(--ev-border)!important;border-radius:var(--ev-card-radius)!important;

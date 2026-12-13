@@ -15,7 +15,6 @@ body.embedded-subpage .wrap{padding:0;gap:8px}
 .tile strong{font-size:clamp(12px,2vmin,22px);line-height:1.15;overflow-wrap:anywhere;max-width:100%}.tile small{display:none}
 .app-icon{display:grid;place-items:center;width:clamp(28px,6vmin,70px);height:clamp(28px,6vmin,70px);padding:5px;flex-shrink:0}.app-icon svg{width:100%;height:100%;display:block}
 #contentFrame{flex:1;width:100%;min-height:0;border:0;border-radius:0;outline:0;box-shadow:none;background:transparent;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:auto}
-.kiosk-frame-error{position:absolute;inset:var(--status-band,90px) 0 var(--edu-navigation-size,44px);z-index:5;display:grid;place-items:center;padding:24px;background:var(--ev-bg);color:var(--ev-text);font:600 clamp(18px,2vmin,30px)/1.35 var(--edu-admin-font,system-ui);text-align:center;pointer-events:none}
 .hidden{display:none!important}
 body.frame-open:not(.menu-layout) .hero,body.frame-open:not(.menu-layout) #tiles{display:none}
 /* Home tracks: status height is independent of tile height. */
@@ -26,9 +25,10 @@ body.menu-layout #statusPanel{grid-column:2;grid-row:1}
 body.menu-layout #tiles{grid-column:1;grid-row:1/-1;grid-template-columns:repeat(var(--menu-cols,2),minmax(0,1fr));grid-template-rows:repeat(var(--menu-rows,6),minmax(0,1fr));padding:0;overflow:hidden}
 body.menu-layout:not(.menu-top):not(.menu-bottom) #tiles{grid-template-columns:repeat(var(--menu-cols,2),var(--menu-tile-side,100px));grid-template-rows:repeat(var(--menu-rows,6),var(--menu-tile-side,100px));align-content:center;justify-content:center}
 body.menu-layout #contentFrame{grid-column:2;grid-row:2;width:100%;height:100%}
-.kiosk-cached-frame{display:none}
-body.menu-layout .kiosk-cached-frame{display:block;grid-column:2;grid-row:2;width:100%;height:100%;min-height:0;border:0;opacity:0;pointer-events:none;z-index:0}
-body.menu-layout .kiosk-cached-frame.is-active{opacity:1;pointer-events:auto;z-index:1}
+.kiosk-cached-frame{display:block;position:fixed;inset:0;width:100vw;height:100vh;min-height:0;border:0;opacity:0;visibility:hidden;pointer-events:none;z-index:0}
+.kiosk-cached-frame.is-active{visibility:visible;z-index:1}
+body.menu-layout .kiosk-cached-frame{position:relative;inset:auto;grid-column:2;grid-row:2;width:100%;height:100%;min-height:0;border:0;opacity:0;pointer-events:none;z-index:0}
+body.menu-layout .kiosk-cached-frame.is-active{opacity:1;visibility:visible;pointer-events:auto;z-index:1}
 body:is(.menu-layout,.tiles-home) #tiles .tile{container-type:size;--tile-icon-size:48cqmin;display:grid;grid-template-rows:auto auto;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:0;padding:0;overflow:hidden}
 body:is(.menu-layout,.tiles-home) #tiles .tile .app-icon{width:var(--tile-icon-size);height:var(--tile-icon-size);aspect-ratio:1;padding:3px;margin-bottom:calc(var(--tile-icon-size)*.12);align-self:center}
 body:is(.menu-layout,.tiles-home) #tiles .tile strong{width:82%;max-width:82%;justify-self:center;text-align:center;text-wrap:balance;font-size:max(5px,calc(var(--tile-icon-size)*.22));line-height:1.15;font-weight:400}
