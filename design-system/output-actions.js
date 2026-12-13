@@ -530,10 +530,10 @@
    const next=actionIdentity();
    if(next!==observedActionIdentity){observedActionIdentity=next;invalidate();}
   });
-  // Profile application and clock refresh dispatch synthetic form events while
-  // Copy is running. The saved snapshot is already guarded by visible.ensure().
-  for(const event of ['input','change'])root.addEventListener?.(event,change=>{
-   if(!busy||change.isTrusted)invalidate();
+  // The editor is inert during Copy. A trusted blur/change can still arrive
+  // in Safari after the click; visible.ensure() verifies the captured form.
+  for(const event of ['input','change'])root.addEventListener?.(event,()=>{
+   if(!busy)invalidate();
   });
   root.addEventListener?.('click',event=>{if(event.target?.closest?.('[data-edu-save],[data-edu-profile-save]'))invalidate();},true);
   function canonicalUrl(url){
