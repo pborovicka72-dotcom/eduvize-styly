@@ -293,9 +293,20 @@
   const legacy={generate,link,state:async()=>lookup(context())};
   if(options.workflow!=='saved-copy-preview')return Object.freeze(legacy);
   if(typeof options.draft!=='function'||typeof options.previewDraftUrl!=='function')throw new TypeError('Saved DTO reader and native draft preview URL required');
+  async function generateWithConfirmedClock(c,draft,binding,savedCommit){
+   try{return await generateHeld(c,draft,binding);}
+   catch(error){
+    if(c.appId!=='day-progress'||error?.code!=='HOURS_NEEDS_CONFIGURATION')throw error;
+    // A previous signed clock may not exist (first publication) or may no
+    // longer match the school source. Confirm the new saved revision once,
+    // then resume the same idempotent output operation.
+    await call(c,()=>options.draft({savedCommit,purpose:'copy-after-miss'}));
+    return generateHeld(c,draft,binding);
+   }
+  }
   async function publishSaved(c,savedCommit,seedBinding=null){
    const draft=await call(c,()=>options.draft({savedCommit}));
-   let result=await generateHeld(c,draft,seedBinding);
+   let result=await generateWithConfirmedClock(c,draft,seedBinding,savedCommit);
    // Recover an older operation first, then publish the exact requested saved snapshot.
    if(result.recoveredPreviousChange)result=await generateHeld(c,draft);
    return result;
@@ -321,12 +332,7 @@
      }
     }
     if(existing&&existing.state!=='published'&&!read(scope(c)).pending)fail('PUBLISH_UNCONFIRMED','Existující výstup není zveřejněný. Uložte nastavení znovu.');
-    // Day's clock proof is short-lived. Only renew it if the saved output must be published.
-    if(c.appId==='day-progress'){
-     draft=await call(c,()=>options.draft({savedCommit,purpose:'copy'}));
-     if(!variantMatches(c,draft))fail('SAVED_VARIANT_MISMATCH','Uložený formát nebo varianta výstupu se změnily. Uložte nastavení a zkuste kopírování znovu.');
-    }
-    let result=await generateHeld(c,draft,binding);
+    let result=await generateWithConfirmedClock(c,draft,binding,savedCommit);
     if(result.recoveredPreviousChange)result=await generateHeld(c,draft);
     return publicUrl(result.url,result.id);
    });
@@ -606,3 +612,4 @@
  }
  root.EduvizeOutputActions=Object.freeze({create,mount,canonicalSlot,schemaVersion:2,sourceDiscriminator:'news-source-v1',gallerySourceDiscriminator:'gallery-album-v1',galleryPreviewHost:'gallery-protected-physical-v1',weatherPreviewHost:'weather-protected-physical-v1',transportPreviewHost:'transport-protected-physical-v1',wisdomPreviewHost:'wisdom-protected-physical-v1',previewPresentation:'physical-viewport-v1',formContext:'profile-applied-v1',menuPreviewHost:'menu-native-physical-v1',newsPreviewHost:'news-protected-physical-v1',documentsPreviewHost:'documents-protected-physical-v1'});
 })(typeof window==='undefined'?globalThis:window);
+
