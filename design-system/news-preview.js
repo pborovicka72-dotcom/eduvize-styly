@@ -8,9 +8,26 @@
   const q=new URL(root.location.href).searchParams;isDocuments=q.getAll('app').length===1&&q.get('app')==='documents';isGallery=q.getAll('app').length===1&&q.get('app')==='gallery';isWeather=q.getAll('app').length===1&&q.get('app')==='weather';isWisdom=q.getAll('app').length===1&&q.get('app')==='wisdom';isHolidays=q.getAll('app').length===1&&q.get('app')==='holidays';isCalendar=q.getAll('app').length===1&&q.get('app')==='school-calendar';isSchool=q.getAll('app').length===1&&q.get('app')==='school-systems';isDay=q.getAll('app').length===1&&q.get('app')==='day-progress';const authPreview=isSchool||isDay,allowed=authPreview?['width','height','profile','app']:isDocuments||isGallery||isWeather||isWisdom||isHolidays||isCalendar?['native','width','height','profile','app']:['native','width','height','profile'];
   if(isDocuments||isGallery||isWeather||isWisdom||isHolidays||isCalendar||authPreview){document.title='Náhled '+appName();status.textContent='Připravuji náhled '+appName()+'…';}
   if([...q.keys()].some(k=>!allowed.includes(k))||allowed.some(k=>q.getAll(k).length!==1))throw Error('Invalid host');
-  const width=Number(q.get('width')),height=Number(q.get('height')),profile=q.get('profile'),fragment=new URLSearchParams(root.location.hash.slice(1)),native=authPreview&&fragment.size===1&&fragment.getAll('native').length===1?fragment.get('native'):q.get('native'),url=new URL(native);
+  const width=Number(q.get('width')),height=Number(q.get('height')),profile=q.get('profile'),fragment=new URLSearchParams(root.location.hash.slice(1));
+  const restoreKey='eduvize-protected-preview:'+q.get('app')+':'+profile+':'+width+'x'+height;
+  const initialNative=authPreview&&fragment.size===1&&fragment.getAll('native').length===1?fragment.get('native'):null;
+  let restoredNative=null;
+  if(authPreview&&!initialNative){
+   const state=root.history.state;
+   if(state?.eduvizeProtectedPreviewKey===restoreKey)restoredNative=state.eduvizeProtectedNative;
+   if(!restoredNative)try{restoredNative=root.sessionStorage.getItem(restoreKey);}catch{}
+  }
+  const native=initialNative||restoredNative||q.get('native'),url=new URL(native);
   if(![width,height].every(n=>Number.isInteger(n)&&n>0&&n<=8192)||!/^\d+$/.test(q.get('width'))||!/^\d+$/.test(q.get('height'))||!/^([a-f0-9]{32})$/.test(profile)||url.origin!==root.location.origin||url.username||url.password||(!authPreview&&url.hash)||!(isSchool?['/eduvize-skolni-systemy/index.html','/skolni-systemy/index.html'].includes(url.pathname):isDay?url.pathname==='/prubeh-dne/index.html':isCalendar?url.pathname==='/eduvize-skolni-kalendar/index.html':isHolidays?url.pathname==='/eduvize-svatky/index.html':isWisdom?['/eduvize-moudrost-dne/signage.html','/eduvize-moudrost-dne/index.html'].includes(url.pathname):isWeather?url.pathname==='/pocasi/display':isGallery?['/eduvize-styly/fotogalerie/index.html','/eduvize-fotogalerie/index.html'].includes(url.pathname):isDocuments?url.pathname==='/display':['/aktuality/','/aktuality/index.html','/eduvize-aktuality/','/eduvize-aktuality/index.html'].includes(url.pathname))||url.searchParams.getAll('preview').length!==1||url.searchParams.get('preview')!=='1'||url.searchParams.has('edu-output')||url.searchParams.getAll('edu-profile').length!==1||url.searchParams.get('edu-profile')!==profile||typeof root.EduvizePreviewViewport?.mount!=='function')throw Error('Invalid preview');
-  if(authPreview){const code=new URLSearchParams(url.hash.slice(1));if(code.size!==1||code.getAll('edu-auth-code').length!==1||!code.get('edu-auth-code'))throw Error('Invalid handoff');root.history.replaceState(null,'',root.location.pathname+root.location.search);}
+  if(authPreview){
+   const code=new URLSearchParams(url.hash.slice(1));
+   if(initialNative){
+    if(code.size!==1||code.getAll('edu-auth-code').length!==1||!code.get('edu-auth-code'))throw Error('Invalid handoff');
+    const reusable=new URL(url.href);reusable.hash='';
+    try{root.sessionStorage.setItem(restoreKey,reusable.href);}catch{}
+    root.history.replaceState({eduvizeProtectedPreviewKey:restoreKey,eduvizeProtectedNative:reusable.href},'',root.location.pathname+root.location.search);
+   }else if(!restoredNative||url.hash)throw Error('Preview session unavailable');
+  }
   if(isGallery&&(url.searchParams.getAll('draft-preview').length!==1||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(url.searchParams.get('draft-preview'))||url.searchParams.getAll('ev_inner').length!==1||url.searchParams.get('ev_inner')!=='1'||url.searchParams.getAll('viewMode').length!==1||!['nsp','kiosk'].includes(url.searchParams.get('viewMode'))))throw Error('Invalid Gallery preview');
   if((isWeather||isHolidays)&&(url.searchParams.getAll('ev_inner').length!==1||url.searchParams.get('ev_inner')!=='1'||url.searchParams.getAll('viewMode').length!==1||!['nsp','kiosk'].includes(url.searchParams.get('viewMode'))))throw Error('Invalid physical preview');
   if(isCalendar&&(url.searchParams.getAll('viewMode').length!==1||!['nsp','kiosk'].includes(url.searchParams.get('viewMode'))||(url.searchParams.get('viewMode')==='nsp'&&(url.searchParams.getAll('ev_inner').length!==1||url.searchParams.get('ev_inner')!=='1'))||(url.searchParams.get('viewMode')==='kiosk'&&(url.searchParams.getAll('calendar_preview_inner').length!==1||url.searchParams.get('calendar_preview_inner')!=='1'))))throw Error('Invalid Calendar preview');
