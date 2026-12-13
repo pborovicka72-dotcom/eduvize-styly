@@ -12,6 +12,7 @@ function render(viewportWidth,viewportHeight,published){
  const stage={style:style(frame),ownerDocument:{documentElement:html,body}};
  const root={innerWidth:viewportWidth,innerHeight:viewportHeight,document:stage.ownerDocument,
   EduvizeSegmentProfile:{resolve:(width,height)=>({width,height,short:Math.min(width,height)}),header:()=>({title:54})},
+  EduvizeCatalogLayout:{calculate:(width,height,options)=>({width,height,...options})},
   EduvizeOutputHeader:{update:()=>calls.push('header')},EduvizeOutputFooter:{apply:options=>calls.push(options)},
   addEventListener(){},removeEventListener(){}};
  root.window=root;vm.runInNewContext(source,root);
