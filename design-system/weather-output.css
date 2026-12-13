@@ -583,9 +583,3 @@ html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] #weat
  font-size:clamp(24px,5.5vmin,28px);
 }
 
-/* Center the main temperature and weather symbol within their summary areas. */
-html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] .weather-summary-current{
- align-items:center;justify-content:center;
-}
-html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] .weather-summary-condition{
- display:flex;flex-direction:column;align-items:center;justify-content:center;
