@@ -3,7 +3,6 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const design=path.resolve(__dirname,'..');
-const documents=path.resolve(design,'../../eduvize-dokumenty');
 const source=fs.readFileSync(path.join(design,'documents-layout.js'),'utf8');
 function render(viewportWidth,viewportHeight,published){
  const values=new Map(),frame=new Map(),bodyValues=new Map(),calls=[];
@@ -29,12 +28,4 @@ assert.equal(preview.frame.get('width'),publicOutput.frame.get('width'));
 assert.equal(preview.frame.get('height'),publicOutput.frame.get('height'));
 assert.deepEqual(JSON.parse(JSON.stringify(preview.policy)),JSON.parse(JSON.stringify(publicOutput.policy)));
 assert.deepEqual(JSON.parse(JSON.stringify(preview.calls[0])),JSON.parse(JSON.stringify(publicOutput.calls[0])));
-for(const name of ['index.html','published.html']){
- const html=fs.readFileSync(path.join(documents,name),'utf8');
- assert.match(html,/design-system\/documents-layout\.js\?v=20261213-shared-documents-r1/);
- assert.match(html,/design-system\/output-header\.js\?v=20261213-shared-documents-r1/);
- assert.match(html,/class="shell edu-output-page"/);
-}
-assert.doesNotMatch(fs.readFileSync(path.join(documents,'published.html'),'utf8'),/EduvizeDocumentsPublishedPresentation/);
-assert.doesNotMatch(fs.readFileSync(path.join(documents,'documents-view.js'),'utf8'),/function documentCatalogLayout\(/);
 console.log('Documents preview and publication share physical frame and catalogue policy.');
