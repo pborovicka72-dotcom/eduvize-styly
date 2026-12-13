@@ -518,26 +518,26 @@
   }
   function sink(){try{return root.EduvizeProfiles?.statusFor?.(options.context().appId)||null;}catch{return null;}}
   function result(message,state='success'){const target=sink();if(target){target.useResult(status);target.result(message,state);}else{status.textContent=message;if(status.dataset)status.dataset.state=state;}}
-  let busy=false,fallback=null,clipboard=null,statusEpoch=0,copySaveDepth=0;
+  let busy=false,fallback=null,clipboard=null,statusEpoch=0,copyInProgress=false;
   function clearFallback(){if(fallback){fallback.active=false;fallback.url='';fallback.input.value='';fallback.host.remove();fallback=null;}}
-  function invalidate(){
+  function invalidate(reason='context'){
    statusEpoch++;clearFallback();clipboard?.cancel();
-   if(busy)result('Kopírování bylo přerušeno změnou účtu nebo nastavení. Zkuste akci znovu.','error');
+   if(busy)result('Kopírování bylo přerušeno změnou účtu nebo nastavení ('+reason+'). Zkuste akci znovu.','error');
   }
   // Segment choice is checked by the captured output context. An auth refresh
   // must compare only the principal, even if a segment was selected earlier.
   let observedPrincipalIdentity=authIdentity();
   for(const event of ['eduvize-admin-auth-change','eduvize-profile-selected'])root.addEventListener?.(event,()=>{
    const next=authIdentity();
-   if(next!==observedPrincipalIdentity){observedPrincipalIdentity=next;invalidate();}
+   if(next!==observedPrincipalIdentity){observedPrincipalIdentity=next;invalidate('profil');}
   });
   // The editor is inert during Copy. A trusted blur/change can still arrive
   // in Safari after the click; visible.ensure() verifies the captured form.
   for(const event of ['input','change'])root.addEventListener?.(event,()=>{
-   if(!busy)invalidate();
+   if(!busy)invalidate('formulář');
   });
-  root.addEventListener?.('click',event=>{if(event.target?.closest?.('[data-edu-save],[data-edu-profile-save]'))invalidate();},true);
-  root.addEventListener?.('click',event=>{if(event.target?.closest?.('#segments .ev-box, #ev-segments .ev-box'))invalidate();},true);
+  root.addEventListener?.('click',event=>{if(event.target?.closest?.('[data-edu-save],[data-edu-profile-save]'))invalidate('uložení');},true);
+  root.addEventListener?.('click',event=>{if(event.target?.closest?.('#segments .ev-box, #ev-segments .ev-box'))invalidate('segment');},true);
   function canonicalUrl(url){
    const value=new URL(url),origin=options.origin||root.location?.origin;
    if(typeof url!=='string'||value.origin!==origin||value.username||value.password||value.search||value.hash||!/^\/o\/[a-f0-9]{32}$/.test(value.pathname)||value.href!==url)fail('INVALID_RESPONSE','Server vrátil neplatný odkaz.');
@@ -559,9 +559,9 @@
    if(busy)return;const ticket=++statusEpoch,active=()=>{if(ticket!==statusEpoch)fail('ACTION_CANCELLED','Kopírování bylo přerušeno novou akcí.');},report=(message,state)=>{if(ticket===statusEpoch)result(message,state);};busy=true;copyButton.disabled=openButton.disabled=true;if(fallback)fallback.retry.disabled=true;
    if(!keepFallback)clearFallback();
    let releaseEditor;
-   try{const target=sink();if(target){target.useResult(status);target.beginAction();}else{status.textContent='';if(status.dataset)delete status.dataset.state;}if(holdEditor){releaseEditor=holdEditorDuringCopy(copyButton);report('Připravuji odkaz…','pending');}await fn(report,active);}
+   try{const target=sink();if(target){target.useResult(status);target.beginAction();}else{status.textContent='';if(status.dataset)delete status.dataset.state;}if(holdEditor){copyInProgress=true;releaseEditor=holdEditorDuringCopy(copyButton);report('Připravuji odkaz…','pending');}await fn(report,active);}
    catch(error){if(ticket===statusEpoch){if(error.code!=='CLIPBOARD_UNCONFIRMED')clearFallback();report(error.message||'Výsledek se nepodařilo potvrdit.',error.settingsSaved===true?'partial':'error');}}
-   finally{releaseEditor?.();clipboard=null;busy=false;copyButton.disabled=openButton.disabled=false;if(fallback)fallback.retry.disabled=false;}
+   finally{releaseEditor?.();copyInProgress=false;clipboard=null;busy=false;copyButton.disabled=openButton.disabled=false;if(fallback)fallback.retry.disabled=false;}
   }
   function retryPrepared(entry){return run(async(report,active)=>{
    if(!entry.active||fallback!==entry)return;entry.valid();active();let pending;
@@ -581,8 +581,7 @@
     const visible=typeof options.captureVisibleCopy==='function'?options.captureVisibleCopy():root.EduvizeProfiles?.captureVisibleCopy?.(options.context().appId);
     if(!visible||typeof visible.ensure!=='function')fail('VISIBLE_STATE_UNAVAILABLE','Viditelné nastavení není připravené ke kopírování.');
     const prepared=Promise.resolve().then(async()=>{
-      valid();copySaveDepth++;
-      let confirmed;try{confirmed=await visible.ensure();}finally{copySaveDepth--;}
+      valid();const confirmed=await visible.ensure();
       valid();
       if(confirmed?.url)return canonicalUrl(confirmed.url);
       try{return await actions.ensurePublishedFromSaved({savedCommit:confirmed?.savedCommit||null});}
@@ -604,7 +603,7 @@
    },false,true);
   });
   openButton.addEventListener('click',()=>run(async(report,active)=>{await actions.previewDraft();active();report(root.EduvizeProfiles?.statusMessages?.preview||'Náhled rozpracovaného nastavení otevřen v nové záložce.');}));
-  return Object.freeze({...actions,withSavedCommit:saveFn=>{if(!copySaveDepth)invalidate();return actions.withSavedCommit(saveFn);},contextChanged:()=>{invalidate();const target=sink();if(target)target.beginAction();else result('','');},refresh:async()=>actions.state()});
+  return Object.freeze({...actions,withSavedCommit:saveFn=>{if(!copyInProgress)invalidate('uložení');return actions.withSavedCommit(saveFn);},contextChanged:()=>{invalidate('kontext');const target=sink();if(target)target.beginAction();else result('','');},refresh:async()=>actions.state()});
  }
  root.EduvizeOutputActions=Object.freeze({create,mount,canonicalSlot,schemaVersion:2,sourceDiscriminator:'news-source-v1',gallerySourceDiscriminator:'gallery-album-v1',galleryPreviewHost:'gallery-protected-physical-v1',weatherPreviewHost:'weather-protected-physical-v1',transportPreviewHost:'transport-protected-physical-v1',wisdomPreviewHost:'wisdom-protected-physical-v1',previewPresentation:'physical-viewport-v1',formContext:'profile-applied-v1',menuPreviewHost:'menu-native-physical-v1',newsPreviewHost:'news-protected-physical-v1',documentsPreviewHost:'documents-protected-physical-v1'});
 })(typeof window==='undefined'?globalThis:window);
