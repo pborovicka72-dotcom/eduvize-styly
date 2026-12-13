@@ -30,7 +30,7 @@ html.nsp-output .weather-page{display:block;height:auto!important;overflow:visib
 
 
 /* Ordinary pages use document flow rather than the signage shell gap. */
-html[data-kiosk-app="weather"][data-output-mode="web"] .hero{margin-bottom:24px}
+html[data-kiosk-app="weather"][data-output-mode="web"] .hero{margin-bottom:0}
 
 /* Section paging never exposes fragments of adjacent sections. */
 #weather-pages{font-size:var(--edu-text-body)}
@@ -171,6 +171,11 @@ html[data-kiosk-app="weather"][data-weather-strip] .weather-summary .condition-l
 /* The web page follows the approved wide weather composition. */
 html[data-kiosk-app="weather"][data-output-mode="web"] .shell{
  max-width:1680px;
+}
+
+/* The shell owns the spacing after the shared header in every full-size output. */
+html[data-kiosk-app="weather"][data-output-mode]:not([data-weather-strip]) .shell{
+ gap:var(--edu-header-following-gap,12px);
 }
 html[data-kiosk-app="weather"][data-output-mode="web"] .weather-heading-info{
  flex-direction:row;align-items:center;gap:.65em;max-width:60%;white-space:nowrap;
@@ -546,3 +551,20 @@ html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] .weat
  }
 }
 
+/* Tall, narrow NSP cells have enough height for larger, centered forecast readings. */
+html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-portrait]:not([data-weather-strip]) #weather-pages :is(.hourly-grid,.daily-hourly-grid) .hour-cell{
+ justify-content:center!important;align-items:center!important;text-align:center!important;
+ gap:clamp(10px,1.3vmin,18px)!important;
+}
+html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-portrait]:not([data-weather-strip]) #weather-pages :is(.hourly-grid,.daily-hourly-grid) .hour-time{
+ font-size:clamp(42px,5vmin,50px)!important;line-height:1.12!important;
+}
+html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-portrait]:not([data-weather-strip]) #weather-pages :is(.hourly-grid,.daily-hourly-grid) .hour-temp{
+ font-size:clamp(70px,8.5vmin,82px)!important;line-height:1.06!important;
+}
+html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-portrait]:not([data-weather-strip]) #weather-pages :is(.hourly-grid,.daily-hourly-grid) .hour-icon{
+ width:clamp(74px,9vmin,92px)!important;height:clamp(74px,9vmin,92px)!important;
+}
+html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-portrait]:not([data-weather-strip]) #weather-pages :is(.hourly-grid,.daily-hourly-grid) :is(.hour-rain,.daily-night-temp){
+ font-size:clamp(34px,4.4vmin,44px)!important;line-height:1.18!important;
+}
