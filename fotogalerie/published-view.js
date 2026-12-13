@@ -43,9 +43,8 @@
    document.documentElement.style.setProperty('--edu-footer-control-size',Math.max(48,Math.min(76,3.8*vmin))+'px');
    document.documentElement.style.setProperty('--edu-footer-text-size',Math.max(18,Math.min(28,1.5*vmin))+'px');
   }
-  // The public page scales a physical segment into the browser viewport. Keep
-  // its outer inset tied to that segment, as in the draft preview.
-  style.setProperty('--edu-output-frame','clamp(8px, calc(var(--gallery-vmin, 1vmin) * 1.2), 24px)');
+  // The shared output stylesheet owns the outer inset for every NSP segment.
+  style.removeProperty('--edu-output-frame');
   if(mode==='web'||embedded&&!projected){style.position='';style.width='';style.height='';style.transform='';style.left='';style.top='';}
   else {Object.assign(style,{position:'absolute',left:'50%',top:'50%',width:width+'px',height:height+'px',transform:'translate(-50%,-50%) scale('+Math.min(root.innerWidth/width,root.innerHeight/height)+')',transformOrigin:'center'});}
   for(const [key,value] of Object.entries(header))style.setProperty('--edu-header-'+key,value+'px');
