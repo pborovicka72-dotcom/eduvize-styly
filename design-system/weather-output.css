@@ -170,10 +170,7 @@ html[data-kiosk-app="weather"][data-weather-strip] .weather-summary .condition-l
 
 /* The web page follows the approved wide weather composition. */
 html[data-kiosk-app="weather"][data-output-mode="web"] .shell{
- max-width:1680px;padding:clamp(20px,3.75vw,60px);
-}
-html[data-kiosk-app="weather"][data-output-mode="web"] .hero.weather-heading{
- height:106px!important;min-height:0!important;
+ max-width:1680px;
 }
 html[data-kiosk-app="weather"][data-output-mode="web"] .weather-heading-info{
  flex-direction:row;align-items:center;gap:.65em;max-width:60%;white-space:nowrap;
