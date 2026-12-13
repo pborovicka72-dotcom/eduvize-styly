@@ -487,9 +487,10 @@
         if(requiredOutput){requestOperationGuards.set(requestOptions,currentCommit);requestAcknowledgementObservers.set(requestOptions,ack=>{if(Number.isSafeInteger(ack?.revision)&&ack.revision===expectedCommitRevision+1)acknowledged=freezeAcknowledgedSnapshot({settingsSaved:true,schoolId:saveSchoolId,profileId:saveProfileId,appId:adapter.app,revision:ack.revision,config:structuredClone(snapshot),outputUpdated:null});});}
         let result;try{result=await request('/'+saveProfileId+'/apps/'+adapter.app,requestOptions);}catch(cause){if(requiredOutput)throw partialError(cause);throw cause;}finally{requestAcknowledgementObservers.delete(requestOptions);requestOperationGuards.delete(requestOptions);}
         if(requiredOutput){if(!currentCommit())throw partialError(Object.assign(Error('Kontext se po potvrzení uložení změnil.'),{code:'CONTEXT_CHANGED'}));if(!Number.isSafeInteger(result?.revision)||result.revision!==expectedCommitRevision+1)throw partialError(Error('Server nepotvrdil platnou revizi uloženého nastavení.'));}
+        const priorSavedConfig=baseline?JSON.parse(baseline):null;
         revision=result.revision;baseline=fingerprint(snapshot);loaded=true;
         if(adapter.app==='day-progress'&&typeof adapter.afterSaved==='function'){
-          try{await adapter.afterSaved(result);}
+          try{await adapter.afterSaved(result,{priorSavedConfig,savedConfig:snapshot});}
           catch(cause){throw Object.assign(new Error('Nastavení bylo uloženo, potvrzení hodin a aktualizace výstupu se nezdařily. '+(cause?.message||'')),{code:'SETTINGS_SAVED_ACK_FAILED',settingsSaved:true,cause});}
         }
         return {profileId:saveProfileId,appId:adapter.app,revision:result.revision,config:snapshot};
@@ -882,3 +883,4 @@
   root.addEventListener('eduvize-profile-adapter-ready',()=>{mount(root.EduvizeProfileAdapter);});
   root.addEventListener('eduvize-admin-auth-change',()=>{if(root.EduvizeProfileAdapter?.app==='school-identity'&&root.EduvizeAdminAuth?.status().schoolId)mount(root.EduvizeProfileAdapter);});
 })(window);
+
