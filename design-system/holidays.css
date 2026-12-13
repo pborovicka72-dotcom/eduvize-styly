@@ -1,6 +1,6 @@
 /* Holiday output: shared tokens, one component definition per role. */
 :root{font-family:var(--edu-admin-font,system-ui,sans-serif);color:var(--ev-text);background:var(--ev-bg)}*{box-sizing:border-box}html,body{margin:0;min-height:100%}.hidden,[hidden]{display:none!important}
-.shell{max-width:1800px;min-height:100dvh;margin:auto;padding:clamp(14px,2.2vw,36px);display:flex;flex-direction:column;gap:var(--ev-gap,20px)}
+.shell{max-width:1800px;min-height:100dvh;margin:auto;padding:clamp(14px,calc(2.2 * var(--ev-unit-vw)),36px);display:flex;flex-direction:column;gap:var(--ev-gap,20px)}
 .hero{display:flex;align-items:center;min-width:0;flex:none;border-radius:var(--ev-control-radius);background:var(--ev-primary);color:var(--ev-primary-text)}
 .hero>div:first-child{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
 .calendar-weekday,.calendar-year{font-weight:500;line-height:1.15;white-space:nowrap}
@@ -17,7 +17,7 @@
 .upcoming-grid{display:grid;grid-template-columns:repeat(var(--calendar-columns,var(--ev-columns,3)),minmax(0,1fr));gap:var(--ev-gap,14px);align-items:stretch;min-width:0;min-height:0}
 .upcoming-day{display:flex;flex-direction:column;justify-content:flex-start;gap:var(--ev-name-gap,10px);overflow:hidden}.upcoming-date{font-size:var(--ev-day-label,16px);font-weight:600;color:var(--ev-primary)}.upcoming-name{font-size:var(--ev-day-name,26px);font-weight:600;line-height:1.2;overflow-wrap:normal;word-break:normal;hyphens:none}.upcoming-event{font-size:var(--ev-day-event,16px);line-height:1.4;padding:var(--ev-event-pad,10px);border-radius:var(--ev-control-radius);background:var(--ev-secondary);color:var(--ev-secondary-text);overflow-wrap:normal;word-break:normal;hyphens:none}
 .calendar-status{margin:0;color:var(--ev-muted);font-size:16px;line-height:1.4}
-body.ev-modern{height:100dvh;overflow:hidden}.ev-modern .shell{width:100%;height:100dvh;min-height:0;max-width:none;overflow:hidden;padding:var(--ev-pad-top,16px) var(--ev-pad-right,16px) var(--ev-pad-bottom,16px) var(--ev-pad-left,16px)}
+body.ev-modern{height:var(--ev-canvas-height);overflow:hidden}.ev-modern .shell{width:100%;height:var(--ev-canvas-height);min-height:0;max-width:none;overflow:hidden;padding:var(--ev-pad-top,16px) var(--ev-pad-right,16px) var(--ev-pad-bottom,16px) var(--ev-pad-left,16px)}
 .ev-modern .calendar-metrics{max-height:32%;min-height:0;grid-auto-rows:minmax(0,1fr)}
 .ev-modern .calendar-card{min-height:0;overflow:hidden}
 .ev-modern .metric-value{flex:none}
@@ -30,7 +30,7 @@ body.ev-modern{height:100dvh;overflow:hidden}.ev-modern .shell{width:100%;height
 .ev-modern .upcoming-event{font-size:clamp(var(--ev-day-event),min(6cqw,9cqh),calc(var(--ev-day-event)*1.6))}
 .ev-modern .shell:has(>.upcoming.hidden) .calendar-metrics{flex:1;max-height:none;align-content:stretch}
 /* Geometry profiles express explicit content priorities, never segment IDs. */
-.ev-modern[data-segment-layout=panoramic] .shell{display:grid;grid-template-columns:minmax(0,35fr) minmax(0,65fr);grid-template-rows:var(--edu-header-height,16vmin) minmax(0,1fr);align-items:stretch}
+.ev-modern[data-segment-layout=panoramic] .shell{display:grid;grid-template-columns:minmax(0,35fr) minmax(0,65fr);grid-template-rows:var(--edu-header-height,calc(16 * var(--ev-unit-vmin))) minmax(0,1fr);align-items:stretch}
 .ev-modern[data-segment-layout=panoramic] .hero{grid-column:1/-1}
 .ev-modern[data-segment-layout=panoramic] .hero>div:first-child{flex-direction:row;align-items:baseline;gap:var(--ev-head-gap)}
 .ev-modern[data-segment-layout=panoramic] .calendar-date-year{flex-direction:row;align-items:baseline;gap:var(--ev-head-gap)}
@@ -41,11 +41,11 @@ body.ev-modern{height:100dvh;overflow:hidden}.ev-modern .shell{width:100%;height
 .ev-modern[data-segment-layout=panoramic][data-show-upcoming=false] .shell{grid-template-columns:1fr}
 .ev-modern[data-segment-layout=compact] .calendar-card{min-height:0}
 .ev-modern .calendar-metrics:has(#names-card.hidden):has(#holiday-card.hidden){display:none}
-html.kiosk-output .shell{max-width:none;width:100%;padding:clamp(8px,1.5vmin,22px)}
+html.kiosk-output .shell{max-width:none;width:100%;padding:clamp(8px,calc(1.5 * var(--ev-unit-vmin)),22px)}
 body.ev-segment-wrapper{height:100dvh;overflow:hidden}body.ev-segment-wrapper>.shell{display:none}#ev-segment-host{position:fixed;inset:0;overflow:hidden;background:var(--ev-bg)}
-@media(max-width:620px){body:not(.ev-modern){--ev-columns:2;--ev-icon:56px;--ev-name:38px;--ev-card-pad:16px}.calendar-date{white-space:normal}}
+@media(max-width:620px){body:not(.ev-modern){--ev-columns:2;--ev-icon:56px;--ev-name:38px;--ev-card-pad:16px}body:not(.ev-modern) .calendar-date{white-space:normal}}
 
-.edu-calendar-debug{position:fixed;z-index:1000;right:4px;bottom:4px;max-width:96vw;padding:6px 8px;border:1px solid var(--ev-accent);border-radius:var(--ev-control-radius);background:var(--ev-text);color:var(--ev-surface);font:500 13px/1.35 monospace;white-space:pre-wrap;pointer-events:none}
+.edu-calendar-debug{position:fixed;z-index:1000;right:4px;bottom:4px;max-width:calc(96 * var(--ev-unit-vw));padding:6px 8px;border:1px solid var(--ev-accent);border-radius:var(--ev-control-radius);background:var(--ev-text);color:var(--ev-surface);font:500 13px/1.35 monospace;white-space:pre-wrap;pointer-events:none}
 
 .ev-modern[data-segment-layout=panoramic] .shell:has(#names-card.hidden):has(#holiday-card.hidden){grid-template-columns:1fr}
 .ev-modern[data-segment-layout=panoramic][data-show-upcoming=false] .shell:has(#names-card.hidden):has(#holiday-card.hidden){grid-template-columns:1fr}

@@ -50,5 +50,24 @@
   grid.style.setProperty('--calendar-rows',String(Math.ceil(visibleDays/columns)));
   requestAnimationFrame(()=>requestAnimationFrame(()=>root.EduvizeHolidaysLayout.fit(document.body,policy.minFont||12)));
  }
- root.EduvizeHolidaysRender=Object.freeze({iso,eventsFor,renderDay,renderUpcoming});
+ async function renderOutput(now,cfg,policy,loadDay,isCurrent=()=>true){
+  const day=iso(now),next=new Date(now);
+  next.setDate(next.getDate()+1);
+  $('holiday-card').classList.add('hidden');$('names-card').classList.add('hidden');
+  const data=await loadDay(cfg.country,day);
+  if(!isCurrent())return null;
+  let tomorrow='';
+  if(cfg.tomorrow&&policy.upcomingDays===0){
+   try{const following=await loadDay(cfg.country,iso(next));tomorrow=following.nameday_status==='unavailable'?'':(cfg.country==='sk'?'Zajtra: ':'Zítra: ')+(following.nameday||'—');}catch{}
+  }
+  if(!isCurrent())return null;
+  const rendered=renderDay(now,data,tomorrow,cfg,policy);
+  await renderUpcoming(now,cfg,policy,loadDay,isCurrent);
+  if(!isCurrent())return null;
+  await root.EduvizeNameProfiles.present(rendered.hasNameday?data.nameday:'',cfg.nameDetails,rendered.day,rendered.events,cfg);
+  if(!isCurrent())return null;
+  root.EduvizeNameProfiles.bindInteractiveNames();
+  return rendered;
+ }
+ root.EduvizeHolidaysRender=Object.freeze({iso,eventsFor,renderDay,renderUpcoming,renderOutput});
 })(window);

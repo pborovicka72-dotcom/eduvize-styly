@@ -2,7 +2,7 @@
 (function(root){'use strict';
  const document=root.document,status=document.getElementById('preview-status'),host=document.getElementById('preview-host');let frame,viewport,isDocuments=false,isGallery=false,isWeather=false,isWisdom=false,isHolidays=false,isCalendar=false,isSchool=false,isDay=false;
  const appName=()=>isSchool?'Školních systémů':isDay?'Průběhu dne':isCalendar?'Školního kalendáře':isHolidays?'Svátků a jmenin':isWisdom?'Moudrosti dne':isWeather?'Počasí':isGallery?'Fotogalerie':isDocuments?'Dokumentů':'Aktualit';
- function fail(){if(viewport)viewport.destroy();if(frame)frame.remove();host.hidden=true;status.hidden=false;status.textContent='Náhled '+appName()+' se nepodařilo otevřít. Ověřte přihlášení v původní správě a otevřete náhled znovu.';}
+ function fail(){if(viewport)viewport.destroy();if(frame)frame.remove();host.hidden=true;status.hidden=false;status.textContent=isHolidays?'Náhled Svátků a jmenin se nenačetl. Obnovte administraci a otevřete náhled znovu.':'Náhled '+appName()+' se nepodařilo otevřít. Ověřte přihlášení v původní správě a otevřete náhled znovu.';}
  try{
   root.opener=null;
   const q=new URL(root.location.href).searchParams;isDocuments=q.getAll('app').length===1&&q.get('app')==='documents';isGallery=q.getAll('app').length===1&&q.get('app')==='gallery';isWeather=q.getAll('app').length===1&&q.get('app')==='weather';isWisdom=q.getAll('app').length===1&&q.get('app')==='wisdom';isHolidays=q.getAll('app').length===1&&q.get('app')==='holidays';isCalendar=q.getAll('app').length===1&&q.get('app')==='school-calendar';isSchool=q.getAll('app').length===1&&q.get('app')==='school-systems';isDay=q.getAll('app').length===1&&q.get('app')==='day-progress';const authPreview=isSchool||isDay,allowed=authPreview?['width','height','profile','app']:isDocuments||isGallery||isWeather||isWisdom||isHolidays||isCalendar?['native','width','height','profile','app']:['native','width','height','profile'];
@@ -24,7 +24,24 @@
    }
    throw Error('News preview did not finish loading');
   }
-  frame.addEventListener('load',async()=>{try{const actual=new URL(frame.contentWindow.location.href);if(actual.href==='about:blank')return;if(actual.origin!==url.origin||actual.pathname!==url.pathname||actual.search!==url.search||(!authPreview&&actual.hash)||(authPreview&&actual.hash&&actual.hash!==url.hash))throw Error('Redirected preview');if(!authPreview&&!isDocuments&&!isGallery&&!isWeather&&!isWisdom&&!isHolidays&&!isCalendar)await waitForNews();status.hidden=true;host.hidden=false;viewport.fit();}catch{fail();}});
-  viewport=root.EduvizePreviewViewport.mount(frame,{host,width,height,aspect:false});frame.src=url.href;
+  async function waitForHolidays(){
+   const deadline=Date.now()+45000;
+   while(Date.now()<deadline){
+    const page=frame.contentDocument;
+    if(page?.documentElement.dataset.eduOutputError==='true'||page?.getElementById('calendar-status')?.hidden===false)throw Error('Holidays preview could not load calendar data');
+    const date=page?.getElementById('date')?.textContent?.trim();
+    const names=page?.getElementById('names')?.textContent?.trim();
+    // Older already-open editors may still load a cached draft without the
+    // readiness attribute. Its rendered content is a sufficient signal too.
+    if(page?.documentElement.dataset.eduOutputReady==='true'||date&&date!=='—'&&names&&names!=='Načítání…')return;
+    await new Promise(resolve=>root.setTimeout(resolve,100));
+   }
+   throw Error('Holidays preview did not finish loading');
+  }
+  frame.addEventListener('load',async()=>{try{const actual=new URL(frame.contentWindow.location.href);if(actual.href==='about:blank')return;if(actual.origin!==url.origin||actual.pathname!==url.pathname||actual.search!==url.search||(!authPreview&&actual.hash)||(authPreview&&actual.hash&&actual.hash!==url.hash))throw Error('Redirected preview');if(isHolidays)await waitForHolidays();else if(!authPreview&&!isDocuments&&!isGallery&&!isWeather&&!isWisdom&&!isCalendar)await waitForNews();status.hidden=true;host.hidden=false;viewport.fit();}catch{fail();}});
+  // Keep the frame laid out and visible to the rendering engine while the opaque
+  // loading status covers it. Safari may defer work in a hidden iframe.
+  host.hidden=false;
+  viewport=root.EduvizePreviewViewport.mount(frame,{host,width,height,aspect:false,preservePhysicalResolution:isHolidays});frame.src=url.href;
  }catch{fail();}
 })(window);

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
-let resize;const styles={};const host={clientWidth:1200,clientHeight:675,style:{setProperty(k,v){this[k]=v}},dataset:{},classList:{add(){}}};const frame={style:{setProperty:(k,v)=>styles[k]=v},classList:{add(){}},setAttribute(){},addEventListener(){}};
+let resize;const styles={};const host={clientWidth:1200,clientHeight:675,style:{setProperty(k,v){this[k]=v},removeProperty(k){delete this[k]}},dataset:{},classList:{add(){}}};const frame={style:{setProperty:(k,v)=>styles[k]=v,removeProperty:k=>delete styles[k]},classList:{add(){}},setAttribute(){},addEventListener(){}};
 const scope={window:{},getComputedStyle:()=>({position:'relative'}),ResizeObserver:class{constructor(fn){resize=fn;}observe(){}disconnect(){}}};
 vm.runInNewContext(fs.readFileSync(new URL('../preview-viewport.js',import.meta.url),'utf8'),scope);
 const view=scope.window.EduvizePreviewViewport.mount(frame,{host,width:3840,height:2160});
@@ -10,3 +10,9 @@ host.clientWidth=600;host.clientHeight=337.5;resize();assert.equal(styles.width,
 view.setSize(2160,3840);assert.equal(styles.width,'2160px');assert.equal(styles.height,'3840px');
 view.setSize(1200,2160);assert.equal(styles.width,'1200px');assert.equal(styles.height,'2160px');
 assert.throws(()=>view.setSize(0,2160));console.log('Physical preview resolution remains fixed across resize, portrait and exact segment dimensions.');
+const mobileStyles={};const mobileHost={clientWidth:600,clientHeight:400,style:{setProperty(){},removeProperty(){}},dataset:{},classList:{add(){}}};
+const mobileFrame={style:{setProperty:(k,v)=>mobileStyles[k]=v,removeProperty:k=>delete mobileStyles[k]},classList:{add(){}},setAttribute(){},addEventListener(){}};
+const mobileScope={window:{matchMedia:()=>({matches:true})},getComputedStyle:()=>({position:'relative'}),ResizeObserver:class{observe(){}disconnect(){}}};
+vm.runInNewContext(fs.readFileSync(new URL('../preview-viewport.js',import.meta.url),'utf8'),mobileScope);
+mobileScope.window.EduvizePreviewViewport.mount(mobileFrame,{host:mobileHost,width:2968,height:1672,preservePhysicalResolution:true});
+assert.equal(mobileStyles.width,'2968px');assert.equal(mobileStyles.height,'1672px');
