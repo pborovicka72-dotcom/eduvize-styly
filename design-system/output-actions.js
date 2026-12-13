@@ -25,7 +25,7 @@
  const authIdentity=()=>{const auth=root.EduvizeAdminAuth,state=auth?.status?.();return JSON.stringify([auth?.getToken?.()||'',state?.connected,state?.schoolId||'',state?.profileId||'',state?.scopes||[]]);};
  let observedAuthIdentity=authIdentity();
  root.addEventListener?.('eduvize-admin-auth-change',()=>{const next=authIdentity();if(next!==observedAuthIdentity){observedAuthIdentity=next;authGeneration++;}});
- root.addEventListener?.('eduvize-profile-selected',()=>{authGeneration++;});
+ root.addEventListener?.('eduvize-profile-selected',()=>{const next=authIdentity();if(next!==observedAuthIdentity){observedAuthIdentity=next;authGeneration++;}});
  function capturePrincipal(c){
   const auth=root.EduvizeAdminAuth,generation=authGeneration,scope=auth?.getToken?.('configurations')?'configurations':'documents',token=auth?.getToken?.(scope);
   const signature=()=>{const state=auth?.status?.();return JSON.stringify([state?.connected,state?.schoolId||'',state?.profileId||'',state?.scopes||[]]);},before=signature();
@@ -524,11 +524,12 @@
    statusEpoch++;clearFallback();clipboard?.cancel();
    if(busy)result('Kopírování bylo přerušeno změnou účtu nebo nastavení. Zkuste akci znovu.','error');
   }
-  const actionIdentity=()=>{try{return JSON.stringify([authIdentity(),options.context()]);}catch{return '';}};
-  let observedActionIdentity=actionIdentity();
+  // Segment choice is checked by the captured output context. An auth refresh
+  // must compare only the principal, even if a segment was selected earlier.
+  let observedPrincipalIdentity=authIdentity();
   for(const event of ['eduvize-admin-auth-change','eduvize-profile-selected'])root.addEventListener?.(event,()=>{
-   const next=actionIdentity();
-   if(next!==observedActionIdentity){observedActionIdentity=next;invalidate();}
+   const next=authIdentity();
+   if(next!==observedPrincipalIdentity){observedPrincipalIdentity=next;invalidate();}
   });
   // The editor is inert during Copy. A trusted blur/change can still arrive
   // in Safari after the click; visible.ensure() verifies the captured form.
@@ -536,6 +537,7 @@
    if(!busy)invalidate();
   });
   root.addEventListener?.('click',event=>{if(event.target?.closest?.('[data-edu-save],[data-edu-profile-save]'))invalidate();},true);
+  root.addEventListener?.('click',event=>{if(event.target?.closest?.('#segments .ev-box, #ev-segments .ev-box'))invalidate();},true);
   function canonicalUrl(url){
    const value=new URL(url),origin=options.origin||root.location?.origin;
    if(typeof url!=='string'||value.origin!==origin||value.username||value.password||value.search||value.hash||!/^\/o\/[a-f0-9]{32}$/.test(value.pathname)||value.href!==url)fail('INVALID_RESPONSE','Server vrátil neplatný odkaz.');
@@ -597,7 +599,7 @@
     try{
      const url=await prepared;valid();
      try{await clipboard.confirm();valid();clearFallback();report(root.EduvizeProfiles?.statusMessages?.copied||'Veřejný výstup je připravený. Odkaz zkopírován.');}
-     catch(error){valid();if(error.code==='CLIPBOARD_UNCONFIRMED')showFallback(url,principal);throw error;}
+     catch(error){valid();if(error.code==='CLIPBOARD_UNCONFIRMED')showFallback(url,valid);throw error;}
     }catch(error){clipboard?.cancel();throw error;}
    },false,true);
   });
