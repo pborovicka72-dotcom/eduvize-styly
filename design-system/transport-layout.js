@@ -78,6 +78,7 @@
   host.style.marginLeft=fixed?Math.max(0,(viewportWidth-width*scale)/2)+'px':'';
   host.style.marginTop='';
   const result=apply(host,{web},width,height);
+  html.style.setProperty('--edu-output-physical-vmin',result.geometry.short/100+'px');
   root.EduvizeTransportFrame=Object.freeze({geometry:result.geometry,width,height,web});
   root.EduvizeOutputHeader?.update();
   return result;
