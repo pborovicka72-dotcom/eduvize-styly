@@ -568,3 +568,24 @@ html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-portrait]:no
 html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-portrait]:not([data-weather-strip]) #weather-pages :is(.hourly-grid,.daily-hourly-grid) :is(.hour-rain,.daily-night-temp){
  font-size:clamp(34px,4.4vmin,44px)!important;line-height:1.18!important;
 }
+
+/* Forecast cards in panoramic NSP strips use the full card height. */
+html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] #weather-pages :is(.hourly-grid:not(.daily-hourly-grid),.daily-hourly-grid) .hour-cell{
+ justify-content:center!important;
+}
+html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] #weather-pages .hourly-grid:not(.daily-hourly-grid) .hour-time{
+ font-size:clamp(30px,7vmin,36px);
+}
+html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] #weather-pages .hourly-grid:not(.daily-hourly-grid) .hour-temp{
+ font-size:clamp(52px,12vmin,58px);
+}
+html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] #weather-pages .hourly-grid:not(.daily-hourly-grid) .hour-rain:not(:last-child){
+ font-size:clamp(24px,5.5vmin,28px);
+}
+
+/* Center the main temperature and weather symbol within their summary areas. */
+html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] .weather-summary-current{
+ align-items:center;justify-content:center;
+}
+html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] .weather-summary-condition{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
