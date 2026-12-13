@@ -169,3 +169,33 @@
  }
  root.EduvizeOutputFooter=Object.freeze({apply});
 })(window);
+
+/* One physical catalogue geometry for document folders and gallery albums. */
+(function(root){'use strict';
+ const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+ function calculate(width,height,{heading=64,count=1,folder=true,mode='nsp',referenceHeading=heading}={}){
+  const gap=clamp(Math.min(width,height)*.018,12,24);
+  const compact=height<540;
+  const minWidth=folder?300:360,preferredWidth=folder?640:520;
+  let columns=clamp(Math.floor((width+gap)/(preferredWidth+gap)),1,Math.min(count,6));
+  if(!folder&&count>1&&width>=minWidth*2+gap&&columns===1)columns=2;
+  if(folder&&count>4&&width>=minWidth*2+gap&&columns===1)columns=2;
+  const maxRows=folder?4:3,minHeight=folder?260:compact?150:Math.ceil(minWidth*1.42);
+  const rows=clamp(Math.floor((height+gap)/(minHeight+gap)),1,Math.min(maxRows,Math.ceil(count/columns)));
+  const slotWidth=(width-gap*(columns-1))/columns,slotHeight=(height-gap*(rows-1))/rows;
+  let cardWidth,cardHeight;
+  if(folder){cardWidth=Math.min(slotWidth,width<height*.9?Math.max(preferredWidth,Math.min(width,1000)):preferredWidth);cardHeight=Math.min(slotHeight,Math.max(270,cardWidth*.7),420);}
+  else if(compact){cardWidth=Math.min(slotWidth,900);cardHeight=Math.min(slotHeight,240);}
+  else{cardWidth=Math.min(slotWidth,preferredWidth,slotHeight/1.42);cardHeight=cardWidth*1.42;}
+  const titleBase=folder&&mode!=='web'?clamp(heading*.75,30,48):clamp(referenceHeading*.65,36,46);
+  const title=Math.min(titleBase,Math.max(compact?22:28,cardHeight*(folder?.17:.16)));
+  const gridWidth=Math.min(width,columns*cardWidth+gap*(columns-1));
+  return {columns,rows,title,label:clamp(title*.6,16,30),gap,pad:clamp(title*.46,12,28),icon:clamp(title*1.12,38,64),cardHeight,gridWidth};
+ }
+ function apply(host,policy,visibleRows=policy.rows){
+  const values={columns:policy.columns,rows:visibleRows,gap:policy.gap+'px',pad:policy.pad+'px',title:policy.title+'px',label:policy.label+'px',icon:policy.icon+'px','card-height':policy.cardHeight+'px','grid-width':policy.gridWidth+'px'};
+  for(const [key,value] of Object.entries(values))host.style.setProperty('--edu-catalog-'+key,value);
+  return values;
+ }
+ root.EduvizeCatalogLayout=Object.freeze({calculate,apply});
+})(window);
