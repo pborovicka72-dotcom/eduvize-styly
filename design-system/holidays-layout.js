@@ -22,6 +22,7 @@
   }
   for(const [key,value] of Object.entries(metrics.header))main.style.setProperty('--edu-header-'+key,value+'px');
   for(const [key,value] of Object.entries(metrics.text))main.style.setProperty('--edu-text-'+key,value+'px');
+  root.EduvizeOutputFrame?.apply?.({geometry:metrics.geometry,header:metrics.header,mode,interaction:root.EduvizePublishedOutput?.presentation?.interaction});
   root.EduvizeOutputHeader?.update?.();
  }
  function apply(body,options,width,height){
@@ -52,7 +53,9 @@
    body.dataset.upcomingHeading='true';
    return {upcomingDays:6,columns:3,minFont:12};
   }
-  return apply(body,options,width,height);
+  const policy=apply(body,options,width,height);
+  root.EduvizeOutputFrame?.apply?.({geometry,header:root.EduvizeSegmentProfile.header(geometry,options.viewMode),mode:options.viewMode,interaction:html.dataset.outputInteraction});
+  return policy;
  }
  function geometry(){
   return root.EduvizePublishedOutput?.metrics?.geometry||root.EduvizeSegmentProfile.resolve(root.innerWidth,root.innerHeight);

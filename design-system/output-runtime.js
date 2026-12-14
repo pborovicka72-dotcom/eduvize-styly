@@ -10,6 +10,8 @@
  const roles={background:'--ev-bg',text:'--ev-text',muted:'--ev-muted',surface:'--ev-surface',primary:'--ev-primary',primaryText:'--ev-primary-text',secondary:'--ev-secondary',secondaryText:'--ev-secondary-text',accent:'--ev-accent',border:'--ev-border'},activePagers=new WeakMap();
  function applyOuterFrame(){
   const html=root.document.documentElement,embedded=html.dataset.kioskEmbedded==='true';
+  // Gallery's shared output CSS owns its physical outer frame in preview and publication.
+  if(html.dataset.kioskApp==='gallery')return;
   if(html.dataset.outputMode==='kiosk'&&html.dataset.kioskApp==='kiosk'){
    const host=root.document.querySelector('main.wrap');
    if(host)host.style.setProperty('padding',root.document.body.classList.contains('embedded-subpage')?'0':'24px','important');
@@ -18,7 +20,7 @@
    if(!header.getBoundingClientRect().width)continue;
    const frame=header.closest('.web-shell')||header.closest('.page')||header.closest('#news-stage')||header.closest('main');
    if(!frame||frame.classList.contains('wrap'))continue;
-   frame.style.setProperty('padding',embedded?'0':'var(--edu-output-frame,24px)','important');
+   if(html.dataset.kioskApp!=='transport')frame.style.setProperty('padding',embedded?'0':'var(--edu-output-frame,24px)','important');
    frame.style.setProperty('box-sizing','border-box','important');
    if(frame.classList.contains('web-shell')){
     const inner=header.closest('main');
@@ -31,9 +33,9 @@
   for(const [key,value] of Object.entries({...head,inset,gap:inset}))html.style.setProperty('--edu-header-'+key,value+'px');
   for(const [key,value] of Object.entries(metrics.text))html.style.setProperty('--edu-text-'+key,value+'px');
   applyOuterFrame();
-  // The school calendar uses the same presentation and shared CSS in its live
-  // preview and public output. Do not add a public-only inline header layer.
-  if(html.dataset.kioskApp==='school-calendar')return;
+  // Wisdom uses the same shared header binder in its preview and publication.
+  // Both calendars bind their headers through their shared presentation paths.
+  if(['school-calendar','holidays','wisdom'].includes(html.dataset.kioskApp))return;
   for(const header of root.document.querySelectorAll('.edu-output-header')){
    if(!header.getBoundingClientRect().width)continue;
    for(const property of ['height','min-height','max-height'])header.style.setProperty(property,head.height+'px','important');
@@ -68,12 +70,6 @@
    }
    header.dataset.eduHeader='shared';
   }
-  if(html.dataset.kioskStyleOne==='true')for(const header of root.document.querySelectorAll('.edu-output-header')){
-   const light=html.dataset.kioskHeader==='light';
-   header.style.setProperty('background',light?'var(--ev-surface)':'var(--ev-primary)','important');
-   header.style.setProperty('color',light?'var(--ev-text)':'var(--ev-primary-text)','important');
-   for(const node of header.querySelectorAll('.edu-header-title,.edu-header-meta,.hero-details,.condition-label'))node.style.setProperty('color','inherit','important');
-  }
   root.EduvizeGalleryPublishedView?.fitTitle?.();
  }
  async function embeddedSnapshot(snapshot){
@@ -100,7 +96,10 @@
  }
  function kioskStyleOne(snapshot){
   const p=snapshot.presentation,g=p?.geometry;
-  if(p?.mode!=='kiosk'||snapshot.appId==='kiosk'||snapshot.appId==='player')return snapshot;
+  if(p?.mode!=='kiosk'||snapshot.appId==='kiosk'||snapshot.appId==='player'){
+   delete root.document.documentElement.dataset.kioskStyleOne;
+   return snapshot;
+  }
   if(!g||!['landscape','portrait'].includes(g.orientation)||!['menu','tiles'].includes(p.kioskLayout))throw Error('Invalid kiosk presentation');
   // Keep the publication and its source settings intact. Only the displayed
   // presentation uses the already established NSP Style 1 layout.
@@ -157,11 +156,11 @@
   html.style.setProperty('--edu-footer-physical-short',geometry.short+'px');
   // NSP output is a fixed physical segment in both the editor and public URL.
   // Its shared footer rules must not depend on the viewer's browser viewport.
-  if(p.mode==='nsp'){
+  if(snapshot.appId!=='transport'&&p.mode==='nsp'){
    const w=geometry.width,h=geometry.height;
    html.dataset.eduCanvasWidth=w<=760?'xs':w<=1100?'sm':w<=1280?'md':'wide';
    html.dataset.eduCanvasStrip=h<=960&&w/h>=1.5?'true':'false';
-  }else{
+  }else if(snapshot.appId!=='transport'){
    delete html.dataset.eduCanvasWidth;
    delete html.dataset.eduCanvasStrip;
   }
@@ -174,16 +173,23 @@
    root.document.head.append(style);
   }
   if(p.mode==='kiosk')root.document.documentElement.dataset.kioskHeader=p.kioskLayout==='menu'?'light':'dark';
+  html.classList.toggle('edu-menu-app-header',html.dataset.kioskHeader==='light'&&(styleOne||p.mode==='kiosk'));
   root.document.documentElement.dataset.outputMode=p.mode;
   root.document.documentElement.dataset.outputInteraction=p.interaction;
   root.EduvizePublishedOutput=Object.freeze({id:snapshot.id,presentation:p,metrics});
-  if(p.mode==='nsp')applyNspHeader(metrics);
+  root.EduvizeOutputFrame?.apply?.({geometry,header,mode:p.mode,interaction:p.interaction});
+  if(p.mode==='nsp')applyOutputHeader(metrics);
   else if(p.mode==='kiosk')applyOuterFrame();
   // Read-only facade for renderers; it cannot generate URLs or read local preferences.
   function autoplay(host,advance,seconds=12){if(!host||typeof advance!=='function')return()=>{};const stop=pageTiming.firstInterval(()=>{if(!host.isConnected){stop();return;}if(!root.document.hidden&&p.interaction==='display')advance();},Math.max(3,Math.min(120,Number(seconds)||12))*1000,host);return stop;}
   function pager(nav,seconds=12){if(p.mode==='web'||!nav)return()=>{};if(activePagers.has(nav))return activePagers.get(nav);const cancel=autoplay(nav,()=>{const buttons=nav.querySelectorAll('button');if(buttons.length<2)return;if(!buttons[buttons.length-1].disabled)buttons[buttons.length-1].click();else{let limit=500;while(!buttons[0].disabled&&limit--)buttons[0].click();}},seconds),stop=()=>{cancel();activePagers.delete(nav);};activePagers.set(nav,stop);return stop;}
   root.EduvizeOutputModes=Object.freeze({mode:()=>p.mode,isKiosk:()=>p.mode==='kiosk',interaction:()=>p.interaction,isInteractive:()=>p.interaction==='interactive',autoplay,pager});
   return metrics;
+ }
+ function applyOutputHeader(metrics){
+  if(['gallery','documents','news'].includes(root.document.documentElement.dataset.kioskApp)&&root.EduvizeOutputHeader?.applyNow)root.EduvizeOutputHeader.applyNow();
+  else if(root.document.documentElement.dataset.kioskApp==='transport'&&root.EduvizeOutputHeader?.update)root.EduvizeOutputHeader.update();
+  else applyNspHeader(metrics);
  }
  function start(options){
   const outputId=options.outputId||new URL(root.location.href).searchParams.get('edu-output');
@@ -196,7 +202,7 @@
   const headerObserver=new MutationObserver(()=>{
    const mode=root.EduvizePublishedOutput?.presentation.mode;
    if(headerFrame||!['nsp','kiosk'].includes(mode))return;
-   headerFrame=root.requestAnimationFrame(()=>{headerFrame=0;if(stopped)return;if(mode==='nsp')applyNspHeader(root.EduvizePublishedOutput.metrics);else applyOuterFrame();});
+   headerFrame=root.requestAnimationFrame(()=>{headerFrame=0;if(stopped)return;if(mode==='nsp')applyOutputHeader(root.EduvizePublishedOutput.metrics);else applyOuterFrame();});
   });
   headerObserver.observe(root.document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','class']});
   async function bounded(callback){let timer;try{return await Promise.race([Promise.resolve().then(callback),new Promise((_,reject)=>{timer=root.setTimeout(()=>reject(Error("Renderer deadline exceeded")),10000);})]);}finally{root.clearTimeout(timer);}}
@@ -229,8 +235,8 @@
     const embedded=await embeddedSnapshot(snapshot);
     const displayed=kioskStyleOne(embedded);
     const layout=JSON.stringify([displayed.presentation,displayed.kioskViewport]);
-    if(revision!==snapshot.publishedRevision||layout!==lastLayout){rendering=true;renderAbort?.abort();renderAbort=new AbortController();const metrics=presentation(displayed);await bounded(()=>options.onPresentation?.(displayed.presentation,metrics));await bounded(()=>options.render(displayed,metrics,{signal:renderAbort.signal}));if(displayed.presentation.mode==='nsp')applyNspHeader(metrics);else if(displayed.presentation.mode==='kiosk')applyOuterFrame();revision=snapshot.publishedRevision;lastLayout=layout;rendering=false;}
-    else if(displayed.presentation.mode==='nsp')applyNspHeader(root.EduvizePublishedOutput.metrics);
+    if(revision!==snapshot.publishedRevision||layout!==lastLayout){rendering=true;renderAbort?.abort();renderAbort=new AbortController();const metrics=presentation(displayed);await bounded(()=>options.onPresentation?.(displayed.presentation,metrics));await bounded(()=>options.render(displayed,metrics,{signal:renderAbort.signal}));if(displayed.presentation.mode==='nsp')applyOutputHeader(metrics);else if(displayed.presentation.mode==='kiosk')applyOuterFrame();revision=snapshot.publishedRevision;lastLayout=layout;rendering=false;}
+    else if(displayed.presentation.mode==='nsp')applyOutputHeader(root.EduvizePublishedOutput.metrics);
     else if(displayed.presentation.mode==='kiosk')applyOuterFrame();
     lastSuccess=Date.now();options.onReady?.(displayed);
     if(themeResult.error)options.onError?.(themeResult.error);
@@ -258,5 +264,7 @@
   root.addEventListener('resize',resize);
   return Object.freeze({refresh,stop,outputId,updatePreviewPresentation});
  }
- root.EduvizeOutputRuntime=Object.freeze({start});
+ // A draft preview has its own data transport, but must enter the same
+ // presentation pipeline as a published snapshot before the app renders.
+ root.EduvizeOutputRuntime=Object.freeze({start,preparePresentation:presentation});
 })(typeof window==='undefined'?globalThis:window);
