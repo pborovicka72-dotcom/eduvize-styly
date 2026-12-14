@@ -61,7 +61,7 @@
  function update(){
   queued=false;if(publishedDocuments&&!root.EduvizePublishedOutput)return;
   if(published&&!publishedWisdom&&!publishedTransport&&!publishedGallery&&!publishedDocuments&&!publishedNews&&root.EduvizePublishedOutput?.presentation.mode==='nsp')return;
-  if(document.documentElement.classList.contains('weather-station'))return;const api=root.EduvizeSegmentProfile;if(!api||root.innerWidth<1||root.innerHeight<1)return;
+  const api=root.EduvizeSegmentProfile;if(!api||root.innerWidth<1||root.innerHeight<1)return;
   const wisdomPhysical=publishedWisdom?root.EduvizeWisdomPublishedHeaderMetrics:null,transportPhysical=transport?root.EduvizeTransportFrame:null;
   if(transport&&!transportPhysical)return;
   const galleryPhysical=publishedGallery?root.EduvizePublishedOutput?.metrics:null,documentsPhysical=publishedDocuments?root.EduvizePublishedOutput?.metrics:null,newsPhysical=publishedNews?root.EduvizePublishedOutput?.metrics:null,galleryViewport=document.documentElement.dataset.kioskApp==='gallery'?root.EduvizeGalleryViewport:null;
@@ -79,6 +79,7 @@
   const inset=(metrics.height-metrics.icon)/2;
   metrics={...metrics,gap:inset};
   const html=document.documentElement;
+  root.EduvizeOutputFrame?.apply?.({geometry,header:metrics,mode,interaction:root.EduvizePublishedOutput?.presentation.interaction||html.dataset.eduInteraction||root.EduvizeOutputModes?.interaction?.()});
   // Live output measures the actual segment iframe, not its scaled wrapper.
   writeStyle(html,'--edu-footer-physical-short',geometry.short+'px');
   if(html.dataset.kioskApp==='gallery'||html.dataset.kioskApp==='documents'||html.dataset.kioskApp==='news'){
@@ -176,17 +177,78 @@
 /* A single physical content rectangle for a scaled output and its live preview. */
 (function(root){'use strict';
  function pixels(value,fallback){const number=parseFloat(value);return Number.isFinite(number)?number:fallback;}
+ const layouts={
+  news:['#news-stage','#news-items','#news-footer'],
+  gallery:['body.gallery-display>main','.gallery-stage','footer'],
+  wisdom:['.edu-wisdom-output #display>.panel','.wisdom-quotation','.edu-output-footer'],
+  documents:['main.shell.edu-output-page','section.card',null],
+  menu:['#menu-app','#menu-content','#menu-source'],
+  transport:['#stage>.panel','.body','[data-edu-output-footer]'],
+  holidays:['main.shell','.calendar-metrics',null],
+  'day-progress':['#day-app','.day-content',null],
+  'school-calendar':['main:has(>.calendar-header)','.calendar-board','.edu-output-footer'],
+  'school-systems':['main.sis-screen','.sis-board','.sis-footer'],
+  weather:['main.shell','#weather-pages','footer.footer']
+ };
+ const grouped=new Set(['news','menu','school-calendar','school-systems','weather','day-progress']);
+ let pending=null,observer=null;
+ function setVariable(style,name,value){if(style.getPropertyValue(name)!==value)style.setProperty(name,value);}
+ function bind(){
+  pending=null;
+  const html=root.document.documentElement,definition=layouts[html.dataset.kioskApp];
+  if(!definition||html.dataset.outputMode==='web')return;
+  const frame=root.document.querySelector(definition[0]);
+  if(!frame)return;
+  const header=frame.querySelector('.edu-output-header');
+  const footer=definition[2]&&frame.querySelector(definition[2]);
+  if(!frame.querySelector(definition[1])||!header)return;
+  let contents;
+  if(grouped.has(html.dataset.kioskApp)){
+   let middle=frame.querySelector(':scope > .edu-shared-frame-content');
+   if(!middle){middle=root.document.createElement('div');middle.className='edu-shared-frame-content';middle.dataset.eduFrameMiddle='true';header.after(middle);}
+   for(let node=header.nextElementSibling;node&&node!==middle;){const next=node.nextElementSibling;middle.append(node);node=next;}
+   for(let node=middle.nextElementSibling;node&&node!==footer;){const next=node.nextElementSibling;middle.append(node);node=next;}
+   contents=[middle];
+  }else contents=frame.querySelectorAll(definition[1]);
+  frame.classList.add('edu-shared-frame');
+  if(frame.style.getPropertyValue('height')!=='var(--edu-frame-physical-height)'||frame.style.getPropertyPriority('height')!=='important')frame.style.setProperty('height','var(--edu-frame-physical-height)','important');
+  header.classList.add('edu-shared-frame-header');
+  for(const content of contents)content.classList.add('edu-shared-frame-content');
+  if(footer){
+   footer.classList.add('edu-shared-frame-footer');
+   const visible=Array.from(footer.children).some(child=>!child.hidden&&root.getComputedStyle(child).display!=='none'&&(child.textContent.trim()||child.querySelector('button:not([hidden]),a:not([hidden]),input:not([hidden])')));
+   const empty=!(visible||footer.childElementCount===0&&footer.textContent.trim());
+   footer.dataset.eduSharedEmpty=empty?'true':'false';
+   if(empty){footer.dataset.eduFrameHidden='true';footer.style.setProperty('display','none','important');footer.style.setProperty('margin','0','important');}
+   else if(footer.dataset.eduFrameHidden==='true'){delete footer.dataset.eduFrameHidden;footer.style.removeProperty('display');footer.style.removeProperty('margin');}
+  }
+ }
+ function scheduleBind(){if(pending!==null)return;pending=root.requestAnimationFrame(bind);}
+ function apply({geometry,header,mode,interaction}){
+  if(!geometry||!header||mode==='web')return;
+  const html=root.document.documentElement;
+  setVariable(html.style,'--edu-frame-physical-height',geometry.height+'px');
+  setVariable(html.style,'--edu-frame-physical-width',geometry.width+'px');
+  setVariable(html.style,'--edu-frame-header-height',header.height+'px');
+  setVariable(html.style,'--edu-frame-footer-height',(geometry.width<=1100?96:48)+'px');
+  html.dataset.eduFrameInteraction=interaction==='interactive'?'interactive':'display';
+  bind();
+  if(!observer&&root.document.body){
+   observer=new MutationObserver(scheduleBind);
+   observer.observe(root.document.body,{childList:true,characterData:true,attributes:true,attributeFilter:['hidden'],subtree:true});
+  }
+ }
  function contentRect({geometry,header,mode,interaction,footer=true}){
   const html=root.document.documentElement,style=root.getComputedStyle(html);
   const compact=root.EduvizeOutputFooter?.apply({width:geometry.width,height:geometry.height,mode,interaction});
   const showFooter=footer&&!(compact&&interaction==='display');
   const frame=mode==='web'?0:pixels(style.getPropertyValue('--edu-output-frame'),24);
   const headerGap=pixels(style.getPropertyValue('--edu-header-following-gap'),12);
-  const footerHeight=showFooter?pixels(style.getPropertyValue('--edu-footer-row-height'),48):0;
+  const footerHeight=showFooter?pixels(style.getPropertyValue('--edu-frame-footer-height'),geometry.width<=1100?96:48):0;
   const footerGap=showFooter?pixels(style.getPropertyValue('--edu-content-footer-gap'),12):0;
   return Object.freeze({width:Math.max(1,geometry.width-2*frame),height:Math.max(1,geometry.height-2*frame-header.height-headerGap-footerHeight-footerGap),frame,headerGap,footerGap,footerHeight,showFooter});
  }
- root.EduvizeOutputFrame=Object.freeze({contentRect});
+ root.EduvizeOutputFrame=Object.freeze({contentRect,apply});
 })(window);
 
 /* One physical catalogue geometry for document folders and gallery albums. */
