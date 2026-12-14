@@ -54,7 +54,6 @@
  const previewParams=new URLSearchParams(root.location.search);
  if(previewParams.get('preview')==='1'&&previewParams.get('kiosk_style_one')==='1'&&document.documentElement.dataset.kioskApp!=='kiosk'&&document.documentElement.dataset.kioskApp!=='player'){
   document.documentElement.dataset.kioskStyleOnePreview=previewParams.get('kiosk_layout')==='menu'?'menu':'tiles';
-  const style=document.createElement('style');style.textContent='html[data-kiosk-style-one-preview="menu"] :is(.edu-output-header,.calendar-header,.day-header,.head){background:var(--ev-surface)!important;color:var(--ev-text)!important}html[data-kiosk-style-one-preview="menu"] :is(.edu-output-header,.calendar-header,.day-header,.head) :is(.edu-header-title,.edu-header-meta,h1,p,strong,span){color:inherit!important}';document.head.append(style);
  }
  const defaultMode='nsp';
  let interactionPicker=null,outputSelect=null,chosen=null,layoutPicker=null,layoutField=null,layoutChosen=null;
