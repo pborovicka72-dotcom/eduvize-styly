@@ -4,21 +4,19 @@ html[data-kiosk-app][data-output-mode]{--edu-header-following-gap:12px}
 .edu-output-header--primary{background:var(--ev-primary)!important;color:var(--ev-primary-text)!important;border:0;border-radius:var(--ev-card-radius,16px)}
 /* A published kiosk menu uses the application's own light header in every
    renderer, including the shared Style 1 presentation. */
-html[data-kiosk-app][data-kiosk-header="light"]:is(.kiosk-output,[data-kiosk-style-one="true"])
+html[data-kiosk-app][data-kiosk-header="light"]:is(.kiosk-output,[data-kiosk-style-one="true"],[data-kiosk-style-one-preview="menu"])
  :is(.edu-output-header,.calendar-header){
  background:var(--ev-bg)!important;color:var(--ev-text)!important;
  border:0!important;border-bottom:3px solid var(--ev-secondary)!important;
  border-radius:0!important;box-shadow:none!important;
 }
-html[data-kiosk-app][data-kiosk-header="light"]:is(.kiosk-output,[data-kiosk-style-one="true"])
+html[data-kiosk-app][data-kiosk-header="light"]:is(.kiosk-output,[data-kiosk-style-one="true"],[data-kiosk-style-one-preview="menu"])
  :is(.edu-output-header,.calendar-header) :is(.edu-header-title,.edu-header-meta,.hero-details,.condition-label,.header-clock){color:inherit!important}
-html[data-kiosk-app][data-kiosk-header="light"]:is(.kiosk-output,[data-kiosk-style-one="true"])
+html[data-kiosk-app][data-kiosk-header="light"]:is(.kiosk-output,[data-kiosk-style-one="true"],[data-kiosk-style-one-preview="menu"])
  :is(.edu-output-header,.calendar-header) :is(.edu-app-icon,[data-edu-app-icon]){display:none!important}
-html[data-kiosk-app][data-kiosk-header="dark"]:is(.kiosk-output,[data-kiosk-style-one="true"])
+html[data-kiosk-app][data-kiosk-header="dark"]:is(.kiosk-output,[data-kiosk-style-one="true"],[data-kiosk-style-one-preview="tiles"])
  :is(.edu-output-header,.calendar-header){background:var(--ev-primary)!important;color:var(--ev-primary-text)!important}
 html[data-output-mode="web"] .edu-output-header--flow{height:auto;max-height:none;min-height:var(--edu-header-height,96px);overflow:visible}
-html[data-kiosk-style-one-preview="menu"] .edu-output-header--primary{background:var(--ev-surface)!important;color:var(--ev-text)!important}
-html[data-kiosk-style-one-preview="menu"] .edu-output-header--primary :is(.edu-header-title,.edu-header-meta){color:inherit!important}
 .edu-output-card{background:var(--ev-surface);border-radius:var(--ev-card-radius,16px)}
 .edu-output-card--secondary{background:var(--ev-secondary)}
 .edu-output-status{box-sizing:border-box;display:grid;place-items:center;min-height:100dvh;padding:24px;background:var(--ev-bg);color:var(--ev-text);font:500 clamp(16px,var(--edu-text-body,2vmin),34px)/1.35 var(--edu-admin-font,system-ui);text-align:center}
