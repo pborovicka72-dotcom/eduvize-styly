@@ -258,6 +258,9 @@
   return Object.freeze({width:Math.max(1,geometry.width-2*frame),height:Math.max(1,geometry.height-2*frame-header.height-headerGap-footerHeight-footerGap),frame,headerGap,footerGap,footerHeight,showFooter});
  }
  root.EduvizeOutputFrame=Object.freeze({contentRect,apply});
+ // A published renderer may load the shared header after the output runtime.
+ const current=root.EduvizePublishedOutput;
+ if(current?.metrics?.geometry&&current?.metrics?.header)apply({geometry:current.metrics.geometry,header:current.metrics.header,mode:current.presentation.mode,interaction:current.presentation.interaction});
 })(window);
 
 /* One physical catalogue geometry for document folders and gallery albums. */
