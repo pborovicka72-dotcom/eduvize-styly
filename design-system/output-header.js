@@ -82,8 +82,8 @@
   root.EduvizeOutputFrame?.apply?.({geometry,header:metrics,mode,interaction:root.EduvizePublishedOutput?.presentation.interaction||html.dataset.eduInteraction||root.EduvizeOutputModes?.interaction?.()});
   // Live output measures the actual segment iframe, not its scaled wrapper.
   writeStyle(html,'--edu-footer-physical-short',geometry.short+'px');
+  writeStyle(html,'--edu-output-physical-vmin',geometry.short/100+'px');
   if(html.dataset.kioskApp==='gallery'||html.dataset.kioskApp==='documents'||html.dataset.kioskApp==='news'){
-   writeStyle(html,'--edu-output-physical-vmin',geometry.short/100+'px');
    root.EduvizeOutputFooter?.apply({width:geometry.width,height:geometry.height,mode,interaction:root.EduvizePublishedOutput?.presentation.interaction||html.dataset.eduInteraction||root.EduvizeOutputModes?.interaction?.()});
   }
   // Activate common output bindings before slower theme/integrity scripts finish.

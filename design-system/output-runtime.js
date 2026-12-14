@@ -139,7 +139,7 @@
   }else if(g!==null)throw Error('Invalid web geometry');
   if(!profile)throw Error('Load shared segment-profile.js before published runtime');
   const geometry=profile.resolve(width,height);
-  if(snapshot.appId==='wisdom'&&p.mode!=='web')root.document.documentElement.style.setProperty('--edu-output-physical-vmin',geometry.short/100+'px');
+  if(p.mode!=='web')root.document.documentElement.style.setProperty('--edu-output-physical-vmin',geometry.short/100+'px');
   const styleOne=p.mode==='nsp'&&root.document.documentElement.dataset.kioskStyleOne==='true';
   let header=profile.header(geometry,p.mode);
   if(p.mode==='nsp'&&root.document.documentElement.dataset.kioskStyleOne==='true'){

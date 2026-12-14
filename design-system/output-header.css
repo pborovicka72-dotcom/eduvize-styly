@@ -585,3 +585,39 @@ html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-wid
  html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) :is(.page,#stage) .panel>[data-edu-output-footer]>:is(.state,.footer-caption,.updated){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(.page,#stage) .panel>[data-edu-output-footer]>:is(.state,.footer-caption,.updated){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* A single data-state card for every published segment. The scale comes from
+   the physical output segment, never from the browser viewport. */
+html[data-kiosk-app][data-output-mode] :is(
+ .edu-output-empty,
+ .forecast-empty,
+ .station-air-empty,
+ .message
+){
+ box-sizing:border-box!important;display:grid!important;place-items:center!important;
+ min-width:0;min-height:0;margin:0!important;
+ padding:clamp(12px,calc(var(--edu-output-physical-vmin,1vmin)*2),32px)!important;
+ border:var(--edu-card-border-width,2px) solid var(--edu-card-border-color,var(--ev-border))!important;
+ border-radius:var(--ev-card-radius,16px)!important;
+ background:var(--ev-surface)!important;color:var(--ev-muted,var(--ev-text))!important;
+ font:550 clamp(16px,calc(var(--edu-output-physical-vmin,1vmin)*2.1),32px)/1.35 var(--edu-admin-font,system-ui)!important;
+ text-align:center!important;overflow-wrap:anywhere;
+}
+html[data-kiosk-app="weather"][data-output-mode] :is(
+ #hourly-content.forecast-empty,#daily-forecast-content.forecast-empty,
+ #air-quality-content>.forecast-empty,.station-air-values>.station-air-empty
+){height:100%;width:100%;align-self:stretch!important}
+html[data-kiosk-app="transport"][data-output-mode] .departures-viewport:has(.message)>*{height:100%}
+html[data-kiosk-app="transport"][data-output-mode] .departures-viewport .message{height:100%;width:100%}
+html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-weather-strip]) :is(
+ .edu-output-empty,.forecast-empty,.station-air-empty,.message
+){padding:clamp(8px,calc(var(--edu-output-physical-vmin,1vmin)*1.5),18px)!important;
+ font-size:clamp(14px,calc(var(--edu-output-physical-vmin,1vmin)*1.8),22px)!important}
+
+/* Forecast panels are cards at every physical segment size. */
+html[data-kiosk-app="weather"][data-output-mode] #weather-pages :is(.hourly-panel,.daily-forecast-panel){
+ box-sizing:border-box!important;min-width:0;min-height:0;
+ border:var(--edu-card-border-width,2px) solid var(--edu-card-border-color,var(--ev-border))!important;
+ border-radius:var(--ev-card-radius,16px)!important;
+ background:var(--ev-surface)!important;
+ padding:clamp(8px,calc(var(--edu-output-physical-vmin,1vmin)*1.2),20px)!important;
+}
