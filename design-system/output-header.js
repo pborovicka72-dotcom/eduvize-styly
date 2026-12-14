@@ -192,7 +192,11 @@
  };
  const grouped=new Set(['news','menu','school-calendar','school-systems','weather','day-progress']);
  let pending=null,observer=null;
- function setVariable(style,name,value){if(style.getPropertyValue(name)!==value)style.setProperty(name,value);}
+ function setVariable(style,name,value,priority=''){if(style.getPropertyValue(name)!==value||style.getPropertyPriority(name)!==priority)style.setProperty(name,value,priority);}
+ function footerMetrics(geometry){
+  const control=Math.max(44,Math.min(76,Math.min(geometry.width,geometry.height)*.038));
+  return {control,height:geometry.width<=1100?96:Math.max(48,control+4)};
+ }
  function bind(){
   pending=null;
   const html=root.document.documentElement,definition=layouts[html.dataset.kioskApp];
@@ -230,7 +234,9 @@
   setVariable(html.style,'--edu-frame-physical-height',geometry.height+'px');
   setVariable(html.style,'--edu-frame-physical-width',geometry.width+'px');
   setVariable(html.style,'--edu-frame-header-height',header.height+'px');
-  setVariable(html.style,'--edu-frame-footer-height',(geometry.width<=1100?96:48)+'px');
+  const footer=footerMetrics(geometry);
+  setVariable(html.style,'--edu-footer-control-size',footer.control+'px','important');
+  setVariable(html.style,'--edu-frame-footer-height',footer.height+'px');
   html.dataset.eduFrameInteraction=interaction==='interactive'?'interactive':'display';
   bind();
   if(!observer&&root.document.body){
@@ -244,7 +250,7 @@
   const showFooter=footer&&!(compact&&interaction==='display');
   const frame=mode==='web'?0:pixels(style.getPropertyValue('--edu-output-frame'),24);
   const headerGap=pixels(style.getPropertyValue('--edu-header-following-gap'),12);
-  const footerHeight=showFooter?pixels(style.getPropertyValue('--edu-frame-footer-height'),geometry.width<=1100?96:48):0;
+  const footerHeight=showFooter?pixels(style.getPropertyValue('--edu-frame-footer-height'),footerMetrics(geometry).height):0;
   const footerGap=showFooter?pixels(style.getPropertyValue('--edu-content-footer-gap'),12):0;
   return Object.freeze({width:Math.max(1,geometry.width-2*frame),height:Math.max(1,geometry.height-2*frame-header.height-headerGap-footerHeight-footerGap),frame,headerGap,footerGap,footerHeight,showFooter});
  }
