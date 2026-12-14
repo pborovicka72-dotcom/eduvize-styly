@@ -392,7 +392,8 @@ html[data-kiosk-app][data-output-mode] .edu-output-header{
 html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) .edu-shared-frame{
  box-sizing:border-box!important;
  display:flex!important;flex:0 0 var(--edu-frame-physical-height)!important;flex-direction:column!important;
- width:100%!important;height:var(--edu-frame-physical-height)!important;
+ width:var(--edu-frame-physical-width)!important;height:var(--edu-frame-physical-height)!important;
+ min-width:var(--edu-frame-physical-width)!important;max-width:var(--edu-frame-physical-width)!important;
  min-height:0!important;max-height:var(--edu-frame-physical-height)!important;
  padding:var(--edu-output-frame,24px)!important;gap:0!important;
  overflow:hidden!important;
