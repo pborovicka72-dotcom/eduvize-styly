@@ -184,13 +184,13 @@
   documents:['main.shell.edu-output-page','section.card',null],
   menu:['#menu-app','#menu-content','#menu-source'],
   transport:['#stage>.panel','.body','[data-edu-output-footer]'],
-  holidays:['main.shell','.calendar-metrics',null],
+  holidays:['main.shell','.upcoming',null],
   'day-progress':['#day-app','.day-content',null],
   'school-calendar':['main:has(>.calendar-header)','.calendar-board','.edu-output-footer'],
   'school-systems':['main.sis-screen','.sis-board','.sis-footer'],
   weather:['main.shell','#weather-pages','footer.footer']
  };
- const grouped=new Set(['news','menu','school-calendar','school-systems','weather','day-progress']);
+ const grouped=new Set(['news','menu','school-calendar','school-systems','weather','day-progress','holidays']);
  let pending=null,observer=null;
  function setVariable(style,name,value,priority=''){if(style.getPropertyValue(name)!==value||style.getPropertyPriority(name)!==priority)style.setProperty(name,value,priority);}
  function footerMetrics(geometry){
@@ -206,6 +206,9 @@
   const header=frame.querySelector('.edu-output-header');
   const footer=definition[2]&&frame.querySelector(definition[2]);
   if(!frame.querySelector(definition[1])||!header)return;
+  // The school calendar authors its footer inside the board. Give the shared
+  // frame direct ownership so content and footer occupy separate flex tracks.
+  if(footer&&footer.parentElement!==frame)frame.append(footer);
   let contents;
   if(grouped.has(html.dataset.kioskApp)){
    let middle=frame.querySelector(':scope > .edu-shared-frame-content');
