@@ -195,7 +195,7 @@
  function setVariable(style,name,value,priority=''){if(style.getPropertyValue(name)!==value||style.getPropertyPriority(name)!==priority)style.setProperty(name,value,priority);}
  function footerMetrics(geometry){
   const control=Math.max(44,Math.min(76,Math.min(geometry.width,geometry.height)*.038));
-  return {control,height:geometry.width<=1100?96:Math.max(48,control+4)};
+  return {control,height:geometry.width<=1100?96:Math.max(80,control+4)};
  }
  function bind(){
   pending=null;
@@ -220,6 +220,9 @@
   for(const content of contents)content.classList.add('edu-shared-frame-content');
   if(footer){
    footer.classList.add('edu-shared-frame-footer');
+   for(const name of ['height','min-height','max-height'])footer.style.setProperty(name,'var(--edu-frame-footer-height)','important');
+   footer.style.setProperty('flex','0 0 var(--edu-frame-footer-height)','important');
+   footer.style.setProperty('margin','var(--edu-content-footer-gap,12px) 0 0','important');
    const visible=Array.from(footer.children).some(child=>!child.hidden&&root.getComputedStyle(child).display!=='none'&&(child.textContent.trim()||child.querySelector('button:not([hidden]),a:not([hidden]),input:not([hidden])')));
    const empty=!(visible||footer.childElementCount===0&&footer.textContent.trim());
    footer.dataset.eduSharedEmpty=empty?'true':'false';
