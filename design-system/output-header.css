@@ -419,7 +419,8 @@ html[data-kiosk-app="menu"][data-output-mode]:not([data-output-mode="web"]) [dat
 html[data-kiosk-app="school-calendar"][data-output-mode]:not([data-output-mode="web"]) [data-edu-frame-middle]>.calendar-board,
 html[data-kiosk-app="school-systems"][data-output-mode]:not([data-output-mode="web"]) [data-edu-frame-middle]>.sis-board,
 html[data-kiosk-app="weather"][data-output-mode]:not([data-output-mode="web"]) [data-edu-frame-middle]>#weather-pages,
-html[data-kiosk-app="day-progress"][data-output-mode]:not([data-output-mode="web"]) [data-edu-frame-middle]>.day-content{
+html[data-kiosk-app="day-progress"][data-output-mode]:not([data-output-mode="web"]) [data-edu-frame-middle]>.day-content,
+html[data-kiosk-app="holidays"][data-output-mode]:not([data-output-mode="web"]) [data-edu-frame-middle]>.upcoming{
  flex:1 1 0%!important;min-height:0!important;
 }
 html[data-kiosk-app="news"][data-output-mode]:not([data-output-mode="web"]) [data-edu-frame-middle]>#news-status:not(:empty),
@@ -444,6 +445,9 @@ html[data-kiosk-app="wisdom"][data-output-mode]:not([data-output-mode="web"]) .w
 html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="web"]) #stage.page:has(>.edu-shared-frame){
  padding:0!important;
 }
+html[data-kiosk-app="holidays"][data-output-mode]:not([data-output-mode="web"]) [data-edu-frame-middle]>.calendar-metrics.hidden{display:none!important}
+html[data-kiosk-app="holidays"][data-output-mode]:not([data-output-mode="web"]) [data-edu-frame-middle]>#upcoming.hidden{display:none!important}
+html[data-kiosk-app="holidays"][data-output-mode]:not([data-output-mode="web"]) body.calendar-reading [data-edu-frame-middle]>#upcoming{display:flex!important;flex-direction:column!important;gap:20px!important}
 html[data-kiosk-app="news"][data-output-mode]:not([data-output-mode="web"]) #news-status:empty{display:none!important}
 /* Ordinary pages use the same brand, header and following gap as other outputs. */
 html.web-output main.edu-output-page{display:flex!important;flex-direction:column!important;gap:0!important}
