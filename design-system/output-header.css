@@ -613,13 +613,13 @@ html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[da
 ){padding:clamp(8px,calc(var(--edu-output-physical-vmin,1vmin)*1.5),18px)!important;
  font-size:clamp(14px,calc(var(--edu-output-physical-vmin,1vmin)*1.8),22px)!important}
 
-/* Forecast panels are cards at every physical segment size. */
-html[data-kiosk-app="weather"][data-output-mode] #weather-pages :is(.hourly-panel,.daily-forecast-panel){
+/* Forecast items keep the shared card outline; their enclosing panels do not
+   paint a second frame. */
+html[data-kiosk-app="weather"][data-output-mode] #weather-pages :is(.forecast-card,.hour-cell,.daily-hour-cell){
  box-sizing:border-box!important;min-width:0;min-height:0;
  border:var(--edu-card-border-width,2px) solid var(--edu-card-border-color,var(--ev-border))!important;
  border-radius:var(--ev-card-radius,16px)!important;
  background:var(--ev-surface)!important;
- padding:clamp(8px,calc(var(--edu-output-physical-vmin,1vmin)*1.2),20px)!important;
 }
 
 /* Preserve the application content layout inside the one physical frame. */
