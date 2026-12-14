@@ -2,6 +2,20 @@
 /* Shared sizing only: colors, surfaces and corner radii continue to come from the active theme. */
 html[data-kiosk-app][data-output-mode]{--edu-header-following-gap:12px}
 .edu-output-header--primary{background:var(--ev-primary)!important;color:var(--ev-primary-text)!important;border:0;border-radius:var(--ev-card-radius,16px)}
+/* A published kiosk menu uses the application's own light header in every
+   renderer, including the shared Style 1 presentation. */
+html[data-kiosk-app][data-kiosk-header="light"]:is(.kiosk-output,[data-kiosk-style-one="true"])
+ :is(.edu-output-header,.calendar-header){
+ background:var(--ev-bg)!important;color:var(--ev-text)!important;
+ border:0!important;border-bottom:3px solid var(--ev-secondary)!important;
+ border-radius:0!important;box-shadow:none!important;
+}
+html[data-kiosk-app][data-kiosk-header="light"]:is(.kiosk-output,[data-kiosk-style-one="true"])
+ :is(.edu-output-header,.calendar-header) :is(.edu-header-title,.edu-header-meta,.hero-details,.condition-label,.header-clock){color:inherit!important}
+html[data-kiosk-app][data-kiosk-header="light"]:is(.kiosk-output,[data-kiosk-style-one="true"])
+ :is(.edu-output-header,.calendar-header) :is(.edu-app-icon,[data-edu-app-icon]){display:none!important}
+html[data-kiosk-app][data-kiosk-header="dark"]:is(.kiosk-output,[data-kiosk-style-one="true"])
+ :is(.edu-output-header,.calendar-header){background:var(--ev-primary)!important;color:var(--ev-primary-text)!important}
 html[data-output-mode="web"] .edu-output-header--flow{height:auto;max-height:none;min-height:var(--edu-header-height,96px);overflow:visible}
 html[data-kiosk-style-one-preview="menu"] .edu-output-header--primary{background:var(--ev-surface)!important;color:var(--ev-text)!important}
 html[data-kiosk-style-one-preview="menu"] .edu-output-header--primary :is(.edu-header-title,.edu-header-meta){color:inherit!important}
