@@ -363,6 +363,11 @@ html[data-kiosk-header="dark"].kiosk-output .edu-output-header :is(.edu-header-t
 }
 
 /* One shared outer frame for NSP, kiosk and Wisdom web output. */
+/* The physical NSP canvas owns clipping. Page-level scrollbars become visible
+   as seams when the player rounds a segment viewport by a pixel. */
+html[data-output-mode="nsp"],html[data-output-mode="nsp"] body{
+ overflow:hidden!important;
+}
 html[data-output-mode="web"]{--edu-web-output-max-width:1550px}
 html[data-output-mode="nsp"],html[data-output-mode="kiosk"],html[data-kiosk-app="wisdom"][data-output-mode="web"],html[data-kiosk-app="day-progress"][data-output-mode="web"],html[data-kiosk-app="weather"][data-output-mode="web"]{--edu-output-frame:24px}
 html[data-output-mode="kiosk"][data-kiosk-embedded="true"]{--edu-output-frame:0px}
