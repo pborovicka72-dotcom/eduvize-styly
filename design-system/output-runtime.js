@@ -10,6 +10,8 @@
  const roles={background:'--ev-bg',text:'--ev-text',muted:'--ev-muted',surface:'--ev-surface',primary:'--ev-primary',primaryText:'--ev-primary-text',secondary:'--ev-secondary',secondaryText:'--ev-secondary-text',accent:'--ev-accent',border:'--ev-border'},activePagers=new WeakMap();
  function applyOuterFrame(){
   const html=root.document.documentElement,embedded=html.dataset.kioskEmbedded==='true';
+  // Gallery's shared output CSS owns its physical outer frame in preview and publication.
+  if(html.dataset.kioskApp==='gallery')return;
   if(html.dataset.outputMode==='kiosk'&&html.dataset.kioskApp==='kiosk'){
    const host=root.document.querySelector('main.wrap');
    if(host)host.style.setProperty('padding',root.document.body.classList.contains('embedded-subpage')?'0':'24px','important');
@@ -31,9 +33,9 @@
   for(const [key,value] of Object.entries({...head,inset,gap:inset}))html.style.setProperty('--edu-header-'+key,value+'px');
   for(const [key,value] of Object.entries(metrics.text))html.style.setProperty('--edu-text-'+key,value+'px');
   applyOuterFrame();
-  // The school calendar uses the same presentation and shared CSS in its live
-  // preview and public output. Do not add a public-only inline header layer.
-  if(html.dataset.kioskApp==='school-calendar')return;
+  // Wisdom uses the same shared header binder in its preview and publication.
+  // Both calendars bind their headers through their shared presentation paths.
+  if(['school-calendar','holidays','wisdom'].includes(html.dataset.kioskApp))return;
   for(const header of root.document.querySelectorAll('.edu-output-header')){
    if(!header.getBoundingClientRect().width)continue;
    for(const property of ['height','min-height','max-height'])header.style.setProperty(property,head.height+'px','important');
@@ -68,12 +70,6 @@
    }
    header.dataset.eduHeader='shared';
   }
-  if(html.dataset.kioskStyleOne==='true')for(const header of root.document.querySelectorAll('.edu-output-header')){
-   const light=html.dataset.kioskHeader==='light';
-   header.style.setProperty('background',light?'var(--ev-surface)':'var(--ev-primary)','important');
-   header.style.setProperty('color',light?'var(--ev-text)':'var(--ev-primary-text)','important');
-   for(const node of header.querySelectorAll('.edu-header-title,.edu-header-meta,.hero-details,.condition-label'))node.style.setProperty('color','inherit','important');
-  }
   root.EduvizeGalleryPublishedView?.fitTitle?.();
  }
  async function embeddedSnapshot(snapshot){
@@ -100,7 +96,10 @@
  }
  function kioskStyleOne(snapshot){
   const p=snapshot.presentation,g=p?.geometry;
-  if(p?.mode!=='kiosk'||snapshot.appId==='kiosk'||snapshot.appId==='player')return snapshot;
+  if(p?.mode!=='kiosk'||snapshot.appId==='kiosk'||snapshot.appId==='player'){
+   delete root.document.documentElement.dataset.kioskStyleOne;
+   return snapshot;
+  }
   if(!g||!['landscape','portrait'].includes(g.orientation)||!['menu','tiles'].includes(p.kioskLayout))throw Error('Invalid kiosk presentation');
   // Keep the publication and its source settings intact. Only the displayed
   // presentation uses the already established NSP Style 1 layout.
@@ -174,9 +173,11 @@
    root.document.head.append(style);
   }
   if(p.mode==='kiosk')root.document.documentElement.dataset.kioskHeader=p.kioskLayout==='menu'?'light':'dark';
+  html.classList.toggle('edu-menu-app-header',html.dataset.kioskHeader==='light'&&(styleOne||p.mode==='kiosk'));
   root.document.documentElement.dataset.outputMode=p.mode;
   root.document.documentElement.dataset.outputInteraction=p.interaction;
   root.EduvizePublishedOutput=Object.freeze({id:snapshot.id,presentation:p,metrics});
+  root.EduvizeOutputFrame?.apply?.({geometry,header,mode:p.mode,interaction:p.interaction});
   if(p.mode==='nsp')applyOutputHeader(metrics);
   else if(p.mode==='kiosk')applyOuterFrame();
   // Read-only facade for renderers; it cannot generate URLs or read local preferences.
@@ -186,7 +187,7 @@
   return metrics;
  }
  function applyOutputHeader(metrics){
-  if(['gallery','documents'].includes(root.document.documentElement.dataset.kioskApp)&&root.EduvizeOutputHeader?.applyNow)root.EduvizeOutputHeader.applyNow();
+  if(['gallery','documents','news'].includes(root.document.documentElement.dataset.kioskApp)&&root.EduvizeOutputHeader?.applyNow)root.EduvizeOutputHeader.applyNow();
   else if(root.document.documentElement.dataset.kioskApp==='transport'&&root.EduvizeOutputHeader?.update)root.EduvizeOutputHeader.update();
   else applyNspHeader(metrics);
  }
@@ -263,5 +264,7 @@
   root.addEventListener('resize',resize);
   return Object.freeze({refresh,stop,outputId,updatePreviewPresentation});
  }
- root.EduvizeOutputRuntime=Object.freeze({start});
+ // A draft preview has its own data transport, but must enter the same
+ // presentation pipeline as a published snapshot before the app renders.
+ root.EduvizeOutputRuntime=Object.freeze({start,preparePresentation:presentation});
 })(typeof window==='undefined'?globalThis:window);

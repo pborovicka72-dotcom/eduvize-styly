@@ -1,11 +1,12 @@
 /* Station composition uses shared Eduvize tokens and the geometry policy in weather-layout.js. */
 html.weather-station{--station-ink:var(--ev-primary,#142d50);--station-accent:var(--ev-accent,#f8d344);--station-track:var(--ev-border,#dce6f0)}
 html.weather-station body main.shell{display:flex!important;flex-direction:column!important;max-width:none!important;width:100%!important;min-height:100dvh!important;height:auto!important;overflow:visible!important;gap:clamp(8px,.6vmin,20px)!important;padding:clamp(8px,.8vmin,24px)!important;box-sizing:border-box}
-html.weather-station .shell>:is(.hero,.weather-pages,.page-indicator),html.weather-station .edu-kiosk-pagination{display:none!important}
+html.weather-station .shell>:is(.weather-pages,.page-indicator),html.weather-station [data-edu-frame-middle]>:is(.weather-pages,.page-indicator),html.weather-station .edu-kiosk-pagination{display:none!important}
 html.weather-station .shell>.footer{order:10}
 /* The station has no pager, but keeps the same visible footer row as weather. */
-html.weather-station:is(.nsp-output,.kiosk-output):not([data-weather-strip]):not([data-weather-header-only]) body main.shell:has(> #weather-pages)>footer.footer:not([hidden]){display:grid!important}
+html.weather-station:is(.nsp-output,.kiosk-output):not([data-weather-strip]):not([data-weather-header-only]) body main.shell:has(#weather-pages)>footer.footer:not([hidden]){display:grid!important}
 html.weather-station .station-dashboard{--station-body:24px;--station-gap:clamp(10px,.8vmin,24px);position:relative;container-type:size;display:grid!important;grid-template-rows:minmax(0,1.45fr) minmax(0,1.25fr) minmax(0,.9fr) auto;gap:var(--station-gap);width:100%;flex:none;min-height:0;color:var(--ev-text,#142d50);font-family:inherit;font-size:var(--station-body);line-height:1.35}
+html.weather-station .edu-shared-frame [data-edu-frame-middle]>.station-dashboard{flex:1 1 0%!important;height:100%!important;min-height:0!important}
 .station-dashboard *{box-sizing:border-box;min-width:0}
 .weather-station .station-dashboard [hidden]{display:none!important}
 .station-top{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:var(--station-gap);min-height:0}
