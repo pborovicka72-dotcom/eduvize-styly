@@ -1,5 +1,5 @@
 @import url("kiosk-reading.css?v=71d22a46bba8006dd932");
-@import url("card-layout.css?v=20261214-borderless-r3");
+@import url("card-layout.css?v=20261214-info-cards-r1");
 /* Shared sizing only: colors, surfaces and corner radii continue to come from the active theme. */
 html[data-kiosk-app][data-output-mode]{--edu-header-following-gap:12px}
 .edu-output-header--primary{background:var(--ev-primary)!important;color:var(--ev-primary-text)!important;border:0;border-radius:var(--ev-card-radius,16px)}
@@ -176,13 +176,13 @@ html[data-kiosk-app][data-output-mode] .shell>footer.footer{
  padding:var(--edu-footer-padding-block) var(--edu-footer-padding-inline)!important;
  background:var(--edu-footer-background)!important;
  display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
- align-items:center!important;align-content:center!important;gap:12px!important;
+ align-items:end!important;align-content:end!important;gap:12px!important;
 }
 /* A footer inside a card uses the same dimensions, surface and typography as
    the page footer. Applications own only its placement and its controls. */
 html[data-kiosk-app][data-output-mode] .edu-segment-footer{
  box-sizing:border-box!important;display:flex!important;flex:0 0 auto;
- align-items:center!important;justify-content:center!important;gap:12px!important;
+ align-items:flex-end!important;justify-content:center!important;gap:12px!important;
  min-width:0;height:var(--edu-footer-row-height)!important;min-height:var(--edu-footer-row-height)!important;
  padding:var(--edu-footer-padding-block) var(--edu-footer-padding-inline)!important;
  background:var(--edu-footer-background)!important;
@@ -241,12 +241,12 @@ html[data-output-mode="nsp"][data-edu-footer-compact]:is([data-edu-interaction="
  :is(#footer,.edu-output-footer,[data-edu-output-footer]):not([data-edu-footer-always]){display:none!important}
 /* In a narrow segment the controls stay centered in the first row; source
    and update details share the second row and may wrap within their cells. */
-@media (max-width:1280px){
+@media (max-width:1100px){
  html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) .shell>footer.footer:has(.edu-footer-meta){
   grid-template-columns:max-content minmax(0,1fr)!important;
  }
  html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) .shell>footer.footer:has(.edu-footer-meta)>:first-child{
-  grid-column:1;grid-row:2;align-self:start;
+  grid-column:1;grid-row:2;align-self:end;
  }
  html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) .shell>footer.footer:has(.edu-footer-meta)>.edu-footer-meta{
   grid-column:2;grid-row:2;justify-self:end;flex-wrap:nowrap;white-space:nowrap;
@@ -257,16 +257,16 @@ html[data-output-mode="nsp"][data-edu-footer-compact]:is([data-edu-interaction="
 }
 /* NSP responds to its verified segment width, independent of browser size. */
 
- html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"],[data-edu-canvas-width="md"]) .shell>footer.footer:has(.edu-footer-meta){
+ html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) .shell>footer.footer:has(.edu-footer-meta){
   grid-template-columns:max-content minmax(0,1fr)!important;
  }
- html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"],[data-edu-canvas-width="md"]) .shell>footer.footer:has(.edu-footer-meta)>:first-child{
-  grid-column:1;grid-row:2;align-self:start;
+ html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) .shell>footer.footer:has(.edu-footer-meta)>:first-child{
+  grid-column:1;grid-row:2;align-self:end;
  }
- html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"],[data-edu-canvas-width="md"]) .shell>footer.footer:has(.edu-footer-meta)>.edu-footer-meta{
+ html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) .shell>footer.footer:has(.edu-footer-meta)>.edu-footer-meta{
   grid-column:2;grid-row:2;justify-self:end;flex-wrap:nowrap;white-space:nowrap;
  }
- html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"],[data-edu-canvas-width="md"]) .shell>footer.footer:has(.edu-footer-meta)>:is(.edu-pagination,.edu-kiosk-pagination){
+ html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) .shell>footer.footer:has(.edu-footer-meta)>:is(.edu-pagination,.edu-kiosk-pagination){
   grid-column:1/-1;grid-row:1;justify-self:center;
  }
 
@@ -464,19 +464,32 @@ html[data-output-mode="nsp"][data-kiosk-app] .edu-output-header .edu-header-titl
  overflow-wrap:anywhere!important;
 }
 
-/* Keep the same global footer surface and grid with or without touch controls. */
+/* Transport uses one bottom-aligned row while the segment can fit all details. */
 html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]{
- display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
- grid-template-rows:max-content max-content!important;grid-template-areas:none!important;align-items:center!important;align-content:center!important;gap:2px 12px!important;
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto minmax(0,1fr)!important;
+ grid-template-rows:max-content!important;grid-template-areas:none!important;align-items:end!important;align-content:end!important;gap:2px 12px!important;
  height:var(--edu-footer-row-height)!important;min-height:var(--edu-footer-row-height)!important;padding:var(--edu-footer-padding-block) var(--edu-footer-padding-inline)!important;
  background:var(--edu-footer-background)!important;font-size:var(--edu-footer-text-size)!important;line-height:1.3!important;
 }
-html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>.state{grid-column:1!important;grid-row:1!important;justify-self:start!important;min-width:0}
-html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>.footer-caption{grid-column:1!important;grid-row:2!important;min-width:0}
-html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>#pagination{grid-column:2!important;grid-row:1/3!important;justify-self:center!important;min-width:0;visibility:visible!important}
+html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>.state{grid-column:1!important;grid-row:1!important;justify-self:start!important;align-self:end!important;min-width:0}
+html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>.footer-caption{grid-column:2!important;grid-row:1!important;justify-self:start!important;align-self:end!important;min-width:0}
+html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>#pagination{grid-column:3!important;grid-row:1!important;justify-self:center!important;align-self:end!important;min-width:0;visibility:visible!important}
 html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>#pagination:empty{display:none!important}
-html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>.edu-kiosk-pagination{grid-column:2!important;grid-row:1/3!important;justify-self:center!important;min-width:0}
-html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>.updated{grid-column:3!important;grid-row:1/3!important;justify-self:end!important;min-width:0}
+html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>.edu-kiosk-pagination{grid-column:3!important;grid-row:1!important;justify-self:center!important;align-self:end!important;min-width:0}
+html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>.updated{grid-column:4!important;grid-row:1!important;justify-self:end!important;align-self:end!important;min-width:0}
+/* The small transport layout moves controls above the detail row. */
+@media (max-width:1100px){
+ html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) :is(.page,#stage) .panel>[data-edu-output-footer]:has(>#pagination:not(:empty),>.edu-kiosk-pagination:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;grid-template-rows:max-content max-content!important}
+ html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) :is(.page,#stage) .panel>[data-edu-output-footer]:has(>#pagination:not(:empty),>.edu-kiosk-pagination:not([hidden]))>.state{grid-column:1!important;grid-row:2!important}
+ html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) :is(.page,#stage) .panel>[data-edu-output-footer]:has(>#pagination:not(:empty),>.edu-kiosk-pagination:not([hidden]))>.footer-caption{grid-column:2!important;grid-row:2!important}
+ html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) :is(.page,#stage) .panel>[data-edu-output-footer]:has(>#pagination:not(:empty),>.edu-kiosk-pagination:not([hidden]))>:is(#pagination,.edu-kiosk-pagination){grid-column:1/-1!important;grid-row:1!important}
+ html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) :is(.page,#stage) .panel>[data-edu-output-footer]:has(>#pagination:not(:empty),>.edu-kiosk-pagination:not([hidden]))>.updated{grid-column:3!important;grid-row:2!important}
+}
+html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(.page,#stage) .panel>[data-edu-output-footer]:has(>#pagination:not(:empty),>.edu-kiosk-pagination:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;grid-template-rows:max-content max-content!important}
+html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(.page,#stage) .panel>[data-edu-output-footer]:has(>#pagination:not(:empty),>.edu-kiosk-pagination:not([hidden]))>.state{grid-column:1!important;grid-row:2!important}
+html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(.page,#stage) .panel>[data-edu-output-footer]:has(>#pagination:not(:empty),>.edu-kiosk-pagination:not([hidden]))>.footer-caption{grid-column:2!important;grid-row:2!important}
+html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(.page,#stage) .panel>[data-edu-output-footer]:has(>#pagination:not(:empty),>.edu-kiosk-pagination:not([hidden]))>:is(#pagination,.edu-kiosk-pagination){grid-column:1/-1!important;grid-row:1!important}
+html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(.page,#stage) .panel>[data-edu-output-footer]:has(>#pagination:not(:empty),>.edu-kiosk-pagination:not([hidden]))>.updated{grid-column:3!important;grid-row:2!important}
 html[data-kiosk-app="transport"][data-output-mode] .page{container:transport-frame / inline-size}
 html[data-kiosk-app="transport"][data-output-mode="nsp"][data-edu-footer-compact]:is([data-edu-interaction="display"],[data-output-interaction="display"])
  :is(.page,#stage) .panel>[data-edu-output-footer]:not([data-edu-footer-always]){display:none!important}
@@ -530,22 +543,22 @@ html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) :is(#browse
 
 /* Shared two-row footer: paging above, descriptive text below. The same
    renderer is used by private preview and published output. */
-@media (max-width:1280px){
+@media (max-width:1100px){
  html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)){
-  grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:max-content max-content!important;align-content:center!important;gap:4px 12px!important;
+  grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:max-content max-content!important;align-content:end!important;gap:4px 12px!important;
  }
 }
-html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"],[data-edu-canvas-width="md"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)){
- grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:max-content max-content!important;align-content:center!important;gap:4px 12px!important;
+html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)){
+ grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:max-content max-content!important;align-content:end!important;gap:4px 12px!important;
 }
-@media (max-width:1280px){
+@media (max-width:1100px){
  html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)) > :is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls){grid-column:1/-1!important;grid-row:1!important;justify-self:center!important}
  html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)) > :first-child:not(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)){grid-column:1!important;grid-row:2!important;justify-self:start!important}
  html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)) > .edu-footer-meta{grid-column:2!important;grid-row:2!important;justify-self:end!important}
 }
-html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"],[data-edu-canvas-width="md"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)) > :is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls){grid-column:1/-1!important;grid-row:1!important;justify-self:center!important}
-html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"],[data-edu-canvas-width="md"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)) > :first-child:not(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)){grid-column:1!important;grid-row:2!important;justify-self:start!important}
-html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"],[data-edu-canvas-width="md"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)) > .edu-footer-meta{grid-column:2!important;grid-row:2!important;justify-self:end!important}
+html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)) > :is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls){grid-column:1/-1!important;grid-row:1!important;justify-self:center!important}
+html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)) > :first-child:not(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)){grid-column:1!important;grid-row:2!important;justify-self:start!important}
+html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)) > .edu-footer-meta{grid-column:2!important;grid-row:2!important;justify-self:end!important}
 /* Transport's pager is a sibling of the footer, so it gets the upper row. */
 @media (max-width:1100px){
  html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) .panel:has(>.edu-kiosk-pagination){grid-template-rows:auto minmax(0,1fr) auto auto}
@@ -556,10 +569,15 @@ html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-wid
 html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) .panel:has(>.edu-kiosk-pagination)>.edu-kiosk-pagination{grid-row:3!important}
 html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) .panel:has(>.edu-kiosk-pagination)>.footer{grid-row:4!important}
 @media (max-width:1100px){
- html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) .panel:has(>.edu-kiosk-pagination)>.footer{display:flex!important;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px!important}
+ html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) .panel:has(>.edu-kiosk-pagination)>.footer{display:flex!important;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:4px 12px!important}
  html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) .panel:has(>.edu-kiosk-pagination)>.footer>#pagination{display:none!important}
  html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) .panel:has(>.edu-kiosk-pagination)>.footer>#updated{margin-inline-start:auto}
 }
-html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) .panel:has(>.edu-kiosk-pagination)>.footer{display:flex!important;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px!important}
+html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) .panel:has(>.edu-kiosk-pagination)>.footer{display:flex!important;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:4px 12px!important}
 html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) .panel:has(>.edu-kiosk-pagination)>.footer>#pagination{display:none!important}
 html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) .panel:has(>.edu-kiosk-pagination)>.footer>#updated{margin-inline-start:auto}
+
+@media (max-width:1100px){
+ html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) :is(.page,#stage) .panel>[data-edu-output-footer]>:is(.state,.footer-caption,.updated){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(.page,#stage) .panel>[data-edu-output-footer]>:is(.state,.footer-caption,.updated){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
