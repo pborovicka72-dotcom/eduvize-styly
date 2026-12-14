@@ -13,6 +13,15 @@ window.EduvizeNSPViewportFit=Object.freeze({
  },
  transform(viewWidth,viewHeight,width,height){
   return this.native(viewWidth,viewHeight,width,height)?'none':'scale('+this.scale(viewWidth,viewHeight,width,height)+')';
+ },
+ placement(viewWidth,viewHeight,width,height){
+  const scale=this.scale(viewWidth,viewHeight,width,height);
+  return Object.freeze({
+   left:(viewWidth-width*scale)/2,
+   top:(viewHeight-height*scale)/2,
+   transform:this.native(viewWidth,viewHeight,width,height)?'none':'scale('+scale+')',
+   transformOrigin:'top left'
+  });
  }
 });
 /* Canonical Newline Signage Pro geometry */
