@@ -621,3 +621,28 @@ html[data-kiosk-app="weather"][data-output-mode] #weather-pages :is(.hourly-pane
  background:var(--ev-surface)!important;
  padding:clamp(8px,calc(var(--edu-output-physical-vmin,1vmin)*1.2),20px)!important;
 }
+
+/* Preserve the application content layout inside the one physical frame. */
+html[data-kiosk-app="holidays"][data-output-mode]:not([data-output-mode="web"]) body.ev-modern .edu-shared-frame>[data-edu-frame-middle].shell{
+ box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:0!important;
+ max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;
+}
+html[data-kiosk-app="holidays"][data-output-mode="nsp"] body.ev-modern[data-segment-layout="panoramic"] .edu-shared-frame>[data-edu-frame-middle].shell{
+ display:grid!important;grid-template-rows:minmax(0,1fr)!important;row-gap:0!important;
+}
+html[data-kiosk-app="holidays"][data-output-mode="nsp"] body.calendar-reading.ev-modern .edu-shared-frame>[data-edu-frame-middle].shell{
+ display:flex!important;flex-direction:column!important;
+}
+html[data-kiosk-app="holidays"][data-output-mode="nsp"] body.calendar-reading.ev-modern .edu-shared-frame>[data-edu-frame-middle].shell>#upcoming{
+ display:grid!important;
+}
+html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] .edu-shared-frame>[data-edu-frame-middle]{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) minmax(0,3fr)!important;
+ grid-template-rows:minmax(0,1fr) auto!important;
+ grid-template-areas:"summary pages" "summary pager"!important;
+ gap:8px!important;
+}
+html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] .edu-shared-frame>[data-edu-frame-middle]>.weather-summary{
+ grid-area:summary;margin:0!important;
+}
