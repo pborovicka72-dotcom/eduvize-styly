@@ -213,6 +213,8 @@
   if(grouped.has(html.dataset.kioskApp)){
    let middle=frame.querySelector(':scope > .edu-shared-frame-content');
    if(!middle){middle=root.document.createElement('div');middle.className='edu-shared-frame-content';middle.dataset.eduFrameMiddle='true';header.after(middle);}
+   // Existing holiday reading rules address the content shell directly.
+   if(html.dataset.kioskApp==='holidays')middle.classList.add('shell');
    for(let node=header.nextElementSibling;node&&node!==middle;){const next=node.nextElementSibling;middle.append(node);node=next;}
    for(let node=middle.nextElementSibling;node&&node!==footer;){const next=node.nextElementSibling;middle.append(node);node=next;}
    contents=[middle];
