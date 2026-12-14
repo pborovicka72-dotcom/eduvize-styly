@@ -7,14 +7,14 @@
   script.src='/eduvize-styly/design-system/output-loading.js?v=20261208-shared-loading-r1';
   document.head.append(script);
  }
- const published=new URLSearchParams(root.location.search).has('edu-output'),publishedMenu=published&&document.documentElement.dataset.menuPublished==='true',publishedWeather=published&&document.documentElement.dataset.kioskApp==='weather',publishedWisdom=published&&document.documentElement.dataset.kioskApp==='wisdom',publishedGallery=published&&document.documentElement.dataset.kioskApp==='gallery',publishedDocuments=published&&document.documentElement.dataset.kioskApp==='documents',transport=document.documentElement.dataset.kioskApp==='transport',publishedTransport=published&&transport;
- if(published&&!publishedMenu&&!publishedWeather&&!publishedWisdom&&!publishedTransport&&!publishedGallery&&!publishedDocuments)return; // Other publications retain their existing lifecycle boundary.
+ const published=new URLSearchParams(root.location.search).has('edu-output'),publishedMenu=published&&document.documentElement.dataset.menuPublished==='true',publishedWeather=published&&document.documentElement.dataset.kioskApp==='weather',publishedWisdom=published&&document.documentElement.dataset.kioskApp==='wisdom',publishedGallery=published&&document.documentElement.dataset.kioskApp==='gallery',publishedDocuments=published&&document.documentElement.dataset.kioskApp==='documents',publishedNews=published&&document.documentElement.dataset.kioskApp==='news',transport=document.documentElement.dataset.kioskApp==='transport',publishedTransport=published&&transport;
+ if(['school-calendar','holidays'].includes(document.documentElement.dataset.kioskApp)||published&&!publishedMenu&&!publishedWeather&&!publishedWisdom&&!publishedTransport&&!publishedGallery&&!publishedDocuments&&!publishedNews)return; // These calendars bind the same physical header tokens in their shared presentation path.
  let parentHeight=null,queued=false,lastParentLayout='';const headerStates=new WeakMap();
  function writeStyle(node,name,value,priority=''){
   value=String(value);if(node.style.getPropertyValue(name)!==value||node.style.getPropertyPriority(name)!==priority)node.style.setProperty(name,value,priority);
  }
  function headerStyle(value){const next=value==='light'?'light':'dark';if(document.documentElement.dataset.kioskHeader!==next)document.documentElement.dataset.kioskHeader=next;}
- if(!publishedMenu){
+ if(!published){
   const presentation=root.EduvizePublishedOutput?.presentation;
   headerStyle(presentation?.mode==='kiosk'?(presentation.kioskLayout==='menu'?'light':'dark'):new URLSearchParams(root.location.search).get('kiosk_header'));
  }
@@ -60,14 +60,14 @@
  function htmlWeather(){return document.documentElement.dataset.kioskApp==='weather';}
  function update(){
   queued=false;if(publishedDocuments&&!root.EduvizePublishedOutput)return;
-  if(published&&!publishedTransport&&!publishedGallery&&!publishedDocuments&&root.EduvizePublishedOutput?.presentation.mode==='nsp')return;
+  if(published&&!publishedWisdom&&!publishedTransport&&!publishedGallery&&!publishedDocuments&&!publishedNews&&root.EduvizePublishedOutput?.presentation.mode==='nsp')return;
   if(document.documentElement.classList.contains('weather-station'))return;const api=root.EduvizeSegmentProfile;if(!api||root.innerWidth<1||root.innerHeight<1)return;
   const wisdomPhysical=publishedWisdom?root.EduvizeWisdomPublishedHeaderMetrics:null,transportPhysical=transport?root.EduvizeTransportFrame:null;
   if(transport&&!transportPhysical)return;
-  const galleryPhysical=publishedGallery?root.EduvizePublishedOutput?.metrics:null,documentsPhysical=publishedDocuments?root.EduvizePublishedOutput?.metrics:null,galleryViewport=document.documentElement.dataset.kioskApp==='gallery'?root.EduvizeGalleryViewport:null;
-  const geometry=galleryPhysical?.geometry||documentsPhysical?.geometry||root.EduvizeDocumentsFrame?.geometry||(galleryViewport?api.resolve(galleryViewport.width,galleryViewport.height):null)||transportPhysical?.geometry|| (wisdomPhysical?api.resolve(wisdomPhysical.width,wisdomPhysical.height):api.resolve(root.innerWidth,root.innerHeight));
+  const galleryPhysical=publishedGallery?root.EduvizePublishedOutput?.metrics:null,documentsPhysical=publishedDocuments?root.EduvizePublishedOutput?.metrics:null,newsPhysical=publishedNews?root.EduvizePublishedOutput?.metrics:null,galleryViewport=document.documentElement.dataset.kioskApp==='gallery'?root.EduvizeGalleryViewport:null;
+  const geometry=galleryPhysical?.geometry||documentsPhysical?.geometry||newsPhysical?.geometry||root.EduvizeDocumentsFrame?.geometry||(galleryViewport?api.resolve(galleryViewport.width,galleryViewport.height):null)||transportPhysical?.geometry|| (wisdomPhysical?api.resolve(wisdomPhysical.width,wisdomPhysical.height):api.resolve(root.innerWidth,root.innerHeight));
   const verifiedMode=document.documentElement.dataset.kioskApp==='gallery'?document.documentElement.dataset.eduOutputMode||document.documentElement.dataset.outputMode:(publishedWisdom||publishedTransport||publishedDocuments)&&document.documentElement.dataset.outputMode,mode=['web','nsp','kiosk'].includes(verifiedMode)?verifiedMode:root.EduvizeOutputModes?.mode?.()||(root.EduvizeOutputModes?.isKiosk?.()?'kiosk':'nsp');
-  let metrics=galleryPhysical?.header||documentsPhysical?.header||wisdomPhysical?.header||api.header(geometry,mode);
+  let metrics=galleryPhysical?.header||documentsPhysical?.header||newsPhysical?.header||wisdomPhysical?.header||api.header(geometry,mode);
   if(mode==='kiosk'&&parentHeight){const h=Math.min(parentHeight,metrics.height);metrics={...metrics,height:h,icon:h*.6,title:h*.34,meta:h*.18,padding:h*.1,gap:h*.15};}
 
   const weather=htmlWeather();
@@ -81,7 +81,7 @@
   const html=document.documentElement;
   // Live output measures the actual segment iframe, not its scaled wrapper.
   writeStyle(html,'--edu-footer-physical-short',geometry.short+'px');
-  if(html.dataset.kioskApp==='gallery'||html.dataset.kioskApp==='documents'){
+  if(html.dataset.kioskApp==='gallery'||html.dataset.kioskApp==='documents'||html.dataset.kioskApp==='news'){
    writeStyle(html,'--edu-output-physical-vmin',geometry.short/100+'px');
    root.EduvizeOutputFooter?.apply({width:geometry.width,height:geometry.height,mode,interaction:root.EduvizePublishedOutput?.presentation.interaction||html.dataset.eduInteraction||root.EduvizeOutputModes?.interaction?.()});
   }
@@ -94,7 +94,7 @@
   for(const [name,value] of Object.entries(metrics))writeStyle(html,'--edu-header-'+name,value+'px');
   // A cached older segment-profile.js still exposes text(); its policy remains
   // valid for all applications that loaded that older profile.
-  const text=documentsPhysical?.text||(typeof api.textFor==='function'?api.textFor(geometry,mode,html.dataset.kioskApp,!!html.dataset.kioskStyleOnePreview):api.text(geometry,mode));
+  const text=documentsPhysical?.text||newsPhysical?.text||(typeof api.textFor==='function'?api.textFor(geometry,mode,html.dataset.kioskApp,!!html.dataset.kioskStyleOnePreview):api.text(geometry,mode));
   for(const [name,value] of Object.entries(text))writeStyle(html,'--edu-text-'+name,value+'px');
   document.querySelectorAll('.edu-output-header').forEach(header=>{
    // Hidden source headers must not mutate values observed by alternate views.
@@ -126,13 +126,13 @@
     for(const node of nodes)node.style.fontSize=metrics.meta+'px';
 
    }
-   if(mode!=='nsp'||html.dataset.kioskApp==='gallery'||html.dataset.kioskApp==='documents')fitTitles(header);
+   if(mode!=='nsp'||html.dataset.kioskApp==='gallery'||html.dataset.kioskApp==='documents'||html.dataset.kioskApp==='news')fitTitles(header);
    header.dataset.eduHeader='shared';headerStates.set(header,state);
   });
  }
  function schedule(){if(publishedMenu&&!root.EduvizePublishedOutput)return;if(queued)return;queued=true;requestAnimationFrame(update);}
  root.addEventListener('resize',schedule);
- root.addEventListener('message',event=>{if(event.source!==root.parent||root.parent===root||!root.EduvizeOutputModes?.isKiosk?.())return;if(event.data?.type==='eduvize-kiosk-layout'){const state=JSON.stringify([event.data.headerStyle,event.data.menuLayout,event.data.parentMode,event.data.headerHeight,event.data.headerInset]);if(state===lastParentLayout)return;lastParentLayout=state;headerStyle(event.data.headerStyle||(event.data.menuLayout?'light':'dark'));if(event.data.parentMode)document.documentElement.classList.toggle('edu-kiosk-header-legacy',event.data.parentMode!=='kiosk');document.documentElement.classList.toggle('edu-menu-app-header',event.data.menuLayout===true);schedule();}const h=Number(event.data?.headerHeight);if(event.data?.type==='eduvize-kiosk-layout'&&Number.isFinite(h)&&h>=44&&h<=root.innerHeight*.4){parentHeight=h;schedule();}});
+ root.addEventListener('message',event=>{if(event.source!==root.parent||root.parent===root||published||root.EduvizePublishedOutput||!root.EduvizeOutputModes?.isKiosk?.())return;if(event.data?.type==='eduvize-kiosk-layout'){const state=JSON.stringify([event.data.headerStyle,event.data.menuLayout,event.data.parentMode,event.data.headerHeight,event.data.headerInset]);if(state===lastParentLayout)return;lastParentLayout=state;headerStyle(event.data.headerStyle||(event.data.menuLayout?'light':'dark'));if(event.data.parentMode)document.documentElement.classList.toggle('edu-kiosk-header-legacy',event.data.parentMode!=='kiosk');document.documentElement.classList.toggle('edu-menu-app-header',event.data.menuLayout===true);schedule();}const h=Number(event.data?.headerHeight);if(event.data?.type==='eduvize-kiosk-layout'&&Number.isFinite(h)&&h>=44&&h<=root.innerHeight*.4){parentHeight=h;schedule();}});
  function start(){
   if(root.EduvizeOutputModes?.mode?.()==='kiosk'&&document.documentElement.dataset.kioskApp==='weather'){
    const transforms=new WeakMap();
@@ -156,18 +156,37 @@
 /* One physical-segment footer policy for editor previews and publications. */
 (function (root) {
  'use strict';
+ function isCompact({width,height,mode}) {
+  const w=Number(width),h=Number(height);
+  return mode==='nsp'&&Number.isFinite(w)&&Number.isFinite(h)&&w>0&&h>0&&
+   ((h<=960&&w/h>=1.5)||(w<=1200&&h<=720));
+ }
  function apply({width,height,mode,interaction}) {
   const html=root.document.documentElement;
-  const w=Number(width),h=Number(height);
-  const compact=mode==='nsp'&&Number.isFinite(w)&&Number.isFinite(h)&&w>0&&h>0&&
-   ((h<=960&&w/h>=1.5)||(w<=1200&&h<=720));
+  const compact=isCompact({width,height,mode});
   html.dataset.eduFooterPolicy='physical';
   html.toggleAttribute('data-edu-footer-compact',compact);
   if(['web','nsp','kiosk'].includes(mode))html.dataset.outputMode=mode;
   html.dataset.outputInteraction=interaction==='interactive'?'interactive':'display';
   return compact;
  }
- root.EduvizeOutputFooter=Object.freeze({apply});
+ root.EduvizeOutputFooter=Object.freeze({apply,isCompact});
+})(window);
+
+/* A single physical content rectangle for a scaled output and its live preview. */
+(function(root){'use strict';
+ function pixels(value,fallback){const number=parseFloat(value);return Number.isFinite(number)?number:fallback;}
+ function contentRect({geometry,header,mode,interaction,footer=true}){
+  const html=root.document.documentElement,style=root.getComputedStyle(html);
+  const compact=root.EduvizeOutputFooter?.apply({width:geometry.width,height:geometry.height,mode,interaction});
+  const showFooter=footer&&!(compact&&interaction==='display');
+  const frame=mode==='web'?0:pixels(style.getPropertyValue('--edu-output-frame'),24);
+  const headerGap=pixels(style.getPropertyValue('--edu-header-following-gap'),12);
+  const footerHeight=showFooter?pixels(style.getPropertyValue('--edu-footer-row-height'),48):0;
+  const footerGap=showFooter?pixels(style.getPropertyValue('--edu-content-footer-gap'),12):0;
+  return Object.freeze({width:Math.max(1,geometry.width-2*frame),height:Math.max(1,geometry.height-2*frame-header.height-headerGap-footerHeight-footerGap),frame,headerGap,footerGap,footerHeight,showFooter});
+ }
+ root.EduvizeOutputFrame=Object.freeze({contentRect});
 })(window);
 
 /* One physical catalogue geometry for document folders and gallery albums. */
