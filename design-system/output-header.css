@@ -395,6 +395,17 @@ html[data-kiosk-app][data-output-mode] .edu-output-header{
 /* One physical header/content/footer frame. The geometry is supplied by the
    selected NSP segment or the kiosk content viewport, never by the scaled
    administration preview. Application CSS only arranges items inside content. */
+/* A scaled physical frame must not enlarge the page's scrollable document.
+   NSP captures each segment as a separate page; any overflow can expose a
+   rasterized edge where adjacent segments meet. */
+html.nsp-output[data-kiosk-app],
+html.nsp-output[data-kiosk-app] body{
+ box-sizing:border-box!important;
+ width:100vw!important;height:100dvh!important;
+ max-width:100vw!important;max-height:100dvh!important;
+ overflow:hidden!important;
+}
+html.nsp-output[data-kiosk-app] .edu-shared-frame{position:fixed!important}
 html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) .edu-shared-frame{
  box-sizing:border-box!important;
  display:flex!important;flex:0 0 var(--edu-frame-physical-height)!important;flex-direction:column!important;
