@@ -386,6 +386,63 @@ html:is([data-output-mode="nsp"],[data-output-mode="kiosk"]) .edu-output-header{
 html[data-kiosk-app][data-output-mode] .edu-output-header{
  margin-block-end:var(--edu-header-following-gap,0px)!important;
 }
+/* One physical header/content/footer frame. The geometry is supplied by the
+   selected NSP segment or the kiosk content viewport, never by the scaled
+   administration preview. Application CSS only arranges items inside content. */
+html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) .edu-shared-frame{
+ box-sizing:border-box!important;
+ display:flex!important;flex:0 0 var(--edu-frame-physical-height)!important;flex-direction:column!important;
+ width:100%!important;height:var(--edu-frame-physical-height)!important;
+ min-height:0!important;max-height:var(--edu-frame-physical-height)!important;
+ padding:var(--edu-output-frame,24px)!important;gap:0!important;
+ overflow:hidden!important;
+}
+html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) .edu-shared-frame>.edu-output-page-brand{display:none!important}
+html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) .edu-shared-frame>.edu-shared-frame-header{
+ box-sizing:border-box!important;flex:0 0 var(--edu-frame-header-height)!important;
+ height:var(--edu-frame-header-height)!important;
+ min-height:var(--edu-frame-header-height)!important;
+ max-height:var(--edu-frame-header-height)!important;
+ margin:0 0 var(--edu-header-following-gap,12px)!important;
+}
+html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) .edu-shared-frame>.edu-shared-frame-content{
+ box-sizing:border-box!important;flex:1 1 0%!important;min-height:0!important;
+ margin-block:0!important;
+}
+html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) .edu-shared-frame>[data-edu-frame-middle]{
+ display:flex!important;flex-direction:column!important;min-width:0!important;overflow:hidden!important;
+}
+html[data-kiosk-app="news"][data-output-mode]:not([data-output-mode="web"]) [data-edu-frame-middle]>#news-items,
+html[data-kiosk-app="menu"][data-output-mode]:not([data-output-mode="web"]) [data-edu-frame-middle]>#menu-content,
+html[data-kiosk-app="school-calendar"][data-output-mode]:not([data-output-mode="web"]) [data-edu-frame-middle]>.calendar-board,
+html[data-kiosk-app="school-systems"][data-output-mode]:not([data-output-mode="web"]) [data-edu-frame-middle]>.sis-board,
+html[data-kiosk-app="weather"][data-output-mode]:not([data-output-mode="web"]) [data-edu-frame-middle]>#weather-pages,
+html[data-kiosk-app="day-progress"][data-output-mode]:not([data-output-mode="web"]) [data-edu-frame-middle]>.day-content{
+ flex:1 1 0%!important;min-height:0!important;
+}
+html[data-kiosk-app="news"][data-output-mode]:not([data-output-mode="web"]) [data-edu-frame-middle]>#news-status:not(:empty),
+html[data-kiosk-app="weather"][data-output-mode]:not([data-output-mode="web"]) [data-edu-frame-middle]>.weather-summary{
+ margin-block-end:var(--edu-header-following-gap,12px)!important;
+}
+html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) .edu-shared-frame>.edu-shared-frame-footer{
+ box-sizing:border-box!important;
+ flex:0 0 var(--edu-frame-footer-height)!important;
+ height:var(--edu-frame-footer-height)!important;
+ min-height:var(--edu-frame-footer-height)!important;
+ max-height:var(--edu-frame-footer-height)!important;
+ margin:var(--edu-content-footer-gap,12px) 0 0!important;
+ overflow:hidden!important;
+}
+html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) .edu-shared-frame>.edu-shared-frame-footer:is([hidden],[data-edu-shared-empty="true"]){
+ display:none!important;margin:0!important;
+}
+/* Wisdom's panel is the physical frame; its outer web shell must not add a
+   second inset. Transport likewise keeps its page wrapper neutral. */
+html[data-kiosk-app="wisdom"][data-output-mode]:not([data-output-mode="web"]) .web-shell:has(#display>.edu-shared-frame),
+html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="web"]) #stage.page:has(>.edu-shared-frame){
+ padding:0!important;
+}
+html[data-kiosk-app="news"][data-output-mode]:not([data-output-mode="web"]) #news-status:empty{display:none!important}
 /* Ordinary pages use the same brand, header and following gap as other outputs. */
 html.web-output main.edu-output-page{display:flex!important;flex-direction:column!important;gap:0!important}
 html.web-output main.edu-output-page>.edu-output-page-brand{display:block;flex:none;margin-bottom:clamp(16px,2vw,24px)}
