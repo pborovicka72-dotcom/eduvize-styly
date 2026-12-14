@@ -406,6 +406,10 @@ html.nsp-output[data-kiosk-app] body{
  overflow:hidden!important;
 }
 html.nsp-output[data-kiosk-app] .edu-shared-frame{position:fixed!important}
+/* Some apps place the physical frame inside a full-size page wrapper. The
+   wrapper must leave document flow too, or NSP still receives a scrollable
+   document as tall as the unscaled physical segment. */
+html.nsp-output[data-kiosk-app] body>:has(.edu-shared-frame){position:fixed!important}
 html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) .edu-shared-frame{
  box-sizing:border-box!important;
  display:flex!important;flex:0 0 var(--edu-frame-physical-height)!important;flex-direction:column!important;
