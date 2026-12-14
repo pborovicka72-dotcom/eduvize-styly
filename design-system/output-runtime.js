@@ -177,6 +177,7 @@
   root.document.documentElement.dataset.outputMode=p.mode;
   root.document.documentElement.dataset.outputInteraction=p.interaction;
   root.EduvizePublishedOutput=Object.freeze({id:snapshot.id,presentation:p,metrics});
+  root.EduvizeOutputFrame?.apply?.({geometry,header,mode:p.mode,interaction:p.interaction});
   if(p.mode==='nsp')applyOutputHeader(metrics);
   else if(p.mode==='kiosk')applyOuterFrame();
   // Read-only facade for renderers; it cannot generate URLs or read local preferences.
