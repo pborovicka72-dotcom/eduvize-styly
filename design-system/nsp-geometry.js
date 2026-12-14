@@ -1,5 +1,5 @@
 /* Canonical Newline Signage Pro geometry */
-/* Fill small viewport rounding differences; contain previews with another shape. */
+/* Cover matching segment shapes at any display scale; contain previews with another shape. */
 window.EduvizeNSPViewportFit=Object.freeze({
  native(viewWidth,viewHeight,width,height){
   if(![viewWidth,viewHeight,width,height].every(value=>Number.isFinite(value)&&value>0))throw Error('Neplatná geometrie segmentu.');
@@ -8,8 +8,8 @@ window.EduvizeNSPViewportFit=Object.freeze({
  scale(viewWidth,viewHeight,width,height){
   if(![viewWidth,viewHeight,width,height].every(value=>Number.isFinite(value)&&value>0))throw Error('Neplatná geometrie segmentu.');
   const widthScale=viewWidth/width,heightScale=viewHeight/height;
-  const nearPhysical=Math.abs(viewWidth-width)<=3&&Math.abs(viewHeight-height)<=3;
-  return nearPhysical?Math.max(widthScale,heightScale):Math.min(widthScale,heightScale);
+  const sameShape=Math.abs(widthScale-heightScale)/Math.max(widthScale,heightScale)<=0.01;
+  return sameShape?Math.max(widthScale,heightScale):Math.min(widthScale,heightScale);
  },
  transform(viewWidth,viewHeight,width,height){
   return this.native(viewWidth,viewHeight,width,height)?'none':'scale('+this.scale(viewWidth,viewHeight,width,height)+')';
