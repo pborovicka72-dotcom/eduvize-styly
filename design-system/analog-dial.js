@@ -23,7 +23,25 @@ export function createAnalogDial({id, className = ''} = {}) {
     dial.append(hand);
   }
   // The actual dial width matters, including narrow kiosk segments.
+  let lastWidth = 0;
   const resize = new ResizeObserver(() => {
+    const width = dial.offsetWidth;
+    if (width && width !== lastWidth) {
+      lastWidth = width;
+      const sizes = {
+        border: Math.max(2, width * .018),
+        tick: Math.max(1, width * .009),
+        center: Math.max(4, width * .041),
+        number: Math.max(11, Math.min(40, width * .073)),
+        hand: Math.max(2, width * .018),
+        hour: Math.max(3, width * .027),
+        second: Math.max(1, width * .009)
+      };
+      for (const [name, size] of Object.entries(sizes))
+        dial.style.setProperty(`--edu-analog-${name}`, `${size}px`);
+      for (const name of ['tick', 'hand', 'hour', 'second'])
+        dial.style.setProperty(`--edu-analog-${name}-offset`, `${-sizes[name] / 2}px`);
+    }
     dial.dataset.showTicks = dial.getBoundingClientRect().width >= 160 ? 'true' : 'false';
   });
   resize.observe(dial);
