@@ -20,6 +20,8 @@
  let album=null,items=[],pages=[],page=0,firstPage=true,paused=false,elapsed=0,last=performance.now(),minSeconds=8,generation=0,activeVideos=[],soundGranted=false,music=null,fadeFrame=0,loading=false,pendingMedia=false,currentFrame=null,previewContent='',draftSerial=0,musicGeneration=0;
  let browse=null,browserObserver=null,selectedPhoto=null,selectedGroup=null;
  const interactive=()=>document.documentElement.dataset.eduInteraction==='interactive';
+ const albumPlayback=()=>interactive()&&!webMode&&(selectedGroup!==null||browse?.level==='album');
+ const autoplay=()=>!interactive()||albumPlayback();
  function kioskWebsite(){try{return parent!==window&&parent.location.origin===location.origin&&parent.document.documentElement.dataset.kioskApp==='kiosk';}catch{return false;}}
  function websiteRequest(path,params){const url=new URL(G.API+'/api/gallery/'+encodeURIComponent(album.website.albumId)+'/website'+path);for(const [key,value] of Object.entries(params))if(value)url.searchParams.set(key,value);return url;}
  async function browserCatalog(pageUrl){
@@ -62,18 +64,19 @@
  function playVideo(video){if(paused||!album||video.dataset.done==='1'||!activeVideos.includes(video))return;video.play().catch(()=>{if(paused||!album||video.dataset.done==='1'||!activeVideos.includes(video))return;video.muted=true;video.play().catch(()=>{if(activeVideos.includes(video))video.dataset.done='1';});soundGranted=false;soundButton();});}
  function audioVolume(){if(!music||!album)return;const current=music,s=config(),duck=s.videoSound&&activeVideos.some(v=>!v.ended&&!v.paused&&!v.muted);const target=(paused?0:(Number(s.volume)||0)/100)*(duck?.08:1);cancelAnimationFrame(fadeFrame);const start=current.volume,t0=performance.now();const step=()=>{if(music!==current||!album)return;const f=Math.min(1,(performance.now()-t0)/500);current.volume=start+(target-start)*f;if(f<1)fadeFrame=requestAnimationFrame(step);};step();}
  function soundButton(){if(!album)return;let button=document.querySelector('.gallery-sound');const s=config(),wanted=s.music||s.videoSound;if(!wanted||soundGranted){button?.remove();return;}if(!button){button=document.createElement('button');button.className='gallery-sound';button.textContent='Zapnout zvuk';button.onclick=()=>{if(!album)return;soundGranted=true;for(const v of activeVideos){v.muted=!config().videoSound;playVideo(v);}playMusic();button.remove();audioVolume();};$('stage').append(button);}}
- async function setupMusic(){stopMusic();if(webMode||interactive())return;const ticket=musicGeneration,sourceAlbum=album,s=config(),item=sourceAlbum.items.find(i=>i.id===s.music&&i.mime.startsWith('audio/'));if(!item)return;try{const url=await G.mediaUrl(sourceAlbum,item);if(ticket!==musicGeneration||album!==sourceAlbum)return;music=new Audio(url);music.hidden=true;music.className='gallery-music';music.loop=true;music.volume=0;$('stage').append(music);playMusic();}catch{if(ticket!==musicGeneration||album!==sourceAlbum)return;soundGranted=false;}audioVolume();}
- function prepare(){clearPrefetched();const s=config();items=album.items.filter(i=>!i.mime.startsWith('audio/')&&(s.videos||!i.mime.startsWith('video/'))&&(s.websiteUrl||i.uploadedAlbumId&&i.uploadedAlbumId!==s.uploadedAlbumIds?.[0]||s.whole||s.selection.includes(i.id)));if(!s.websiteUrl)items.sort((a,b)=>{const albums=s.uploadedAlbumIds||[],rank=albums.indexOf(a.uploadedAlbumId)-albums.indexOf(b.uploadedAlbumId);return rank|| (s.sort==='name'?a.name.localeCompare(b.name,'cs'):(a.date||'').localeCompare(b.date||''));});const n=s.style==='single'||smallSegment?1:s.count;pages=[];if(interactive()&&!webMode)pages=visibleItems().map(item=>[item]);else if(s.websiteUrl){for(const name of [...new Set(items.map(item=>item.websiteAlbumName))]){const group=items.filter(item=>item.websiteAlbumName===name);for(let i=0;i<group.length;i+=n)pages.push(group.slice(i,i+n));}}else if(s.uploadedAlbumIds?.length>1){for(const id of s.uploadedAlbumIds){const group=items.filter(item=>item.uploadedAlbumId===id);for(let i=0;i<group.length;i+=n)pages.push(group.slice(i,i+n));}}else for(let i=0;i<items.length;i+=n)pages.push(items.slice(i,i+n));page=Math.min(page,Math.max(0,pages.length-1));}
+ async function setupMusic(){stopMusic();if(webMode||interactive()&&!albumPlayback())return;const ticket=musicGeneration,sourceAlbum=album,s=config(),item=sourceAlbum.items.find(i=>i.id===s.music&&i.mime.startsWith('audio/'));if(!item)return;try{const url=await G.mediaUrl(sourceAlbum,item);if(ticket!==musicGeneration||album!==sourceAlbum)return;music=new Audio(url);music.hidden=true;music.className='gallery-music';music.loop=true;music.volume=0;$('stage').append(music);playMusic();}catch{if(ticket!==musicGeneration||album!==sourceAlbum)return;soundGranted=false;}audioVolume();}
+ function prepare(){clearPrefetched();const s=config();items=album.items.filter(i=>!i.mime.startsWith('audio/')&&(s.videos||!i.mime.startsWith('video/'))&&(s.websiteUrl||i.uploadedAlbumId&&i.uploadedAlbumId!==s.uploadedAlbumIds?.[0]||s.whole||s.selection.includes(i.id)));if(!s.websiteUrl)items.sort((a,b)=>{const albums=s.uploadedAlbumIds||[],rank=albums.indexOf(a.uploadedAlbumId)-albums.indexOf(b.uploadedAlbumId);return rank|| (s.sort==='name'?a.name.localeCompare(b.name,'cs'):(a.date||'').localeCompare(b.date||''));});const n=s.style==='single'||smallSegment?1:s.count,visible=visibleItems();pages=[];if(interactive()&&!webMode&&!albumPlayback())pages=visible.map(item=>[item]);else if(s.websiteUrl){for(const name of [...new Set(visible.map(item=>item.websiteAlbumName))]){const group=visible.filter(item=>item.websiteAlbumName===name);for(let i=0;i<group.length;i+=n)pages.push(group.slice(i,i+n));}}else if(s.uploadedAlbumIds?.length>1){for(const id of s.uploadedAlbumIds){const group=visible.filter(item=>item.uploadedAlbumId===id);for(let i=0;i<group.length;i+=n)pages.push(group.slice(i,i+n));}}else for(let i=0;i<visible.length;i+=n)pages.push(visible.slice(i,i+n));page=Math.min(page,Math.max(0,pages.length-1));}
+ function startAlbumPlayback(){page=0;firstPage=true;elapsed=0;paused=false;prepare();void show().then(()=>{if(albumPlayback())return setupMusic();});}
  function updateHeading(override){if(!album)return;if(override){$('title').textContent=override;$('title').title=override;window.EduvizeGalleryPublishedView?.fitTitle?.();return;}if(webMode){const title=String(config().displayName||'').trim()||album.name||'Fotogalerie školy';$('title').textContent=title;$('title').title=title;window.EduvizeGalleryPublishedView?.fitTitle?.();return;}const s=config(),website=!!s.websiteUrl||album.previewSourceType==='website',name=pages[page]?.[0]?.websiteAlbumName||pages[page]?.[0]?.uploadedAlbumName||(website?'Fotogalerie školy':album.name),multiple=website&&new Set(items.map(item=>item.websiteAlbumName)).size>1||!website&&new Set(items.map(item=>item.uploadedAlbumId).filter(Boolean)).size>1,custom=String(s.displayName||'').trim(),title=website&&album.preview&&!pages.length?name:multiple?name:custom&&(!website||custom!==album.name)?custom:name;$('title').textContent=title;$('title').title=title;window.EduvizeGalleryPublishedView?.fitTitle?.();}
  function updateControls(){$('pause').textContent=paused?'Pokračovat':'Pozastavit';$('pause').setAttribute('aria-label',paused?'Pokračovat v přehrávání':'Pozastavit přehrávání');const count=pages.length?(page+1)+' / '+pages.length+(p.get('local')==='1'?' · místní album':''):'';$('page-info').textContent=count;const canTurn=pages.length>1;$('previous').disabled=$('next').disabled=!canTurn;}
- function renderChrome({title,header=true,footer=true}={}){updateHeading(title);$('heading').hidden=!header;document.querySelector('.gallery-display footer').hidden=!footer;updateControls();$('pause').hidden=interactive();}
+ function renderChrome({title,header=true,footer=true}={}){updateHeading(title);$('heading').hidden=!header;document.querySelector('.gallery-display footer').hidden=!footer;updateControls();$('pause').hidden=interactive()&&!albumPlayback();}
  async function showBrowser(){
   if(!browse||browse.level==='album')return;
   browserObserver?.disconnect();browserObserver=null;
   const ticket=++generation,host=$('stage'),site=album.website;
   $('gallery-browser-return').hidden=true;
   loading=true;pendingMedia=true;host.replaceChildren();message('Načítám alba…','loading');currentFrame=null;
-  for(const video of activeVideos)stopMedia(video);activeVideos=[];
+  for(const video of activeVideos)stopMedia(video);activeVideos=[];stopMusic();
   const pageUrl=browse.level==='root'?site.source:browse.year;
   try{
    const data=await browserCatalog(pageUrl);
@@ -87,7 +90,7 @@
     const year=data.kind==='years',card=document.createElement('button');card.type='button';card.className='gallery-browser-card edu-catalog-card';
     const icon=document.createElement('span');icon.className='gallery-browser-icon edu-catalog-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
     const title=document.createElement('strong');title.className='edu-catalog-title';title.textContent=entry.title;
-    const action=document.createElement('span');action.className='gallery-browser-action edu-catalog-foot';action.textContent=year?'Zobrazit alba →':'Otevřít album →';card.append(icon,title,action);
+    const action=document.createElement('span');action.className='gallery-browser-action edu-catalog-foot';action.textContent=year?'Zobrazit alba →':'Přehrát album →';card.append(icon,title,action);
     card.onclick=async()=>{
      if(year){browse={level:'year',year:entry.url,title:entry.title};void show();return;}
      const parentUrl=browse.level==='year'?browse.year:'';
@@ -95,7 +98,7 @@
      const selected={level:'album',year:parentUrl,url:entry.url,title:entry.title};browse=selected;
      const original=album;album={...album,website:{...site,albums:[entry.url],browse:true,parent:parentUrl}};
      message('Načítám album…','loading');
-     try{const hydrated=await hydrateWebsite(album);if(browse!==selected)return;album=hydrated;prepare();await show();}
+     try{const hydrated=await hydrateWebsite(album);if(browse!==selected)return;album=hydrated;startAlbumPlayback();}
      catch(error){if(browse!==selected)return;album=original;browse=parentUrl?{level:'year',year:parentUrl}:{level:'root'};await show();message(error.message);}
     };
     grid.append(card);
@@ -148,9 +151,9 @@
     thumbnail.append(image);
    }else thumbnail.textContent='▶';
    const title=document.createElement('strong');title.className='edu-catalog-title';title.textContent=grouped?item.title:G.caption(album,item,index)||item.name||'Fotografie '+(index+1);
-   const action=document.createElement('span');action.className='gallery-browser-action edu-catalog-foot';action.textContent=grouped?item.count+' fotografií · Otevřít album →':'Otevřít →';
+   const action=document.createElement('span');action.className='gallery-browser-action edu-catalog-foot';action.textContent=grouped?item.count+' fotografií · Přehrát album →':'Otevřít →';
    card.append(thumbnail,title,action);
-   card.onclick=()=>{if(grouped){selectedGroup=item.id;page=0;prepare();}else{selectedPhoto=item.id;page=index;}void show();};
+   card.onclick=()=>{if(grouped){selectedGroup=item.id;selectedPhoto=null;startAlbumPlayback();}else{selectedPhoto=item.id;page=index;void show();}};
    grid.append(card);
   });
   const nav=document.createElement('nav');nav.className='gallery-browser-pagination edu-kiosk-pagination';nav.setAttribute('aria-label','Stránkování fotografií');nav.hidden=true;
@@ -208,7 +211,7 @@
  async function show(){
   if(!album)return;
   if(browse&&browse.level!=='album'){await showBrowser();return;}
-  if(interactive()&&!webMode&&selectedPhoto===null){showCatalog();return;}
+  if(interactive()&&!webMode&&!albumPlayback()&&selectedPhoto===null){showCatalog();return;}
   browserObserver?.disconnect();browserObserver=null;
   $('gallery-browser-return').hidden=!(browse||interactive());
   if(webMode){await showWeb();return;}
@@ -250,7 +253,7 @@
    const candidate=ready.find(value=>value.item===c.item),video=c.item.mime.startsWith('video/'),entry=candidate.entry;
    if(entry)prefetched.delete(c.item.id);
    const media=video?document.createElement('video'):entry.image;media.className='gallery-media';media.style.objectFit=c.fit;
-   if(video){media.muted=interactive()?false:!s.videoSound||!soundGranted;media.controls=interactive();media.playsInline=true;media.preload='auto';media.dataset.done='0';media.dataset.time='-1';media.dataset.progress=String(performance.now());media.onloadedmetadata=()=>{if(media.videoWidth&&media.videoHeight){c.item.width=media.videoWidth;c.item.height=media.videoHeight;relayout();}};media.onended=()=>{media.dataset.done='1';audioVolume();};media.onplay=audioVolume;media.onpause=audioVolume;nextVideos.push(media);}else{media.alt=c.item.name;media.decoding='async';}
+   if(video){media.muted=autoplay()?!s.videoSound||!soundGranted:false;media.controls=interactive();media.playsInline=true;media.preload='auto';media.dataset.done='0';media.dataset.time='-1';media.dataset.progress=String(performance.now());media.onloadedmetadata=()=>{if(media.videoWidth&&media.videoHeight){c.item.width=media.videoWidth;c.item.height=media.videoHeight;relayout();}};media.onended=()=>{media.dataset.done='1';audioVolume();};media.onplay=audioVolume;media.onpause=audioVolume;nextVideos.push(media);}else{media.alt=c.item.name;media.decoding='async';}
    const failure=()=>{if(ticket!==generation)return;media.dataset.done='1';const note=stateNode('Soubor není dostupný: '+c.item.name);note.classList.remove('edu-output-message--stage');note.classList.add('edu-output-message--inline');tile.replaceChildren(note);audioVolume();};if(video)media.onerror=failure;
    if(video)media.src=candidate.url;
    if(!video&&c.fit==='contain'&&backdrops.has(c.item.id))tile.append(backdrops.get(c.item.id));
@@ -261,9 +264,9 @@
   renderChrome({header:interactive()||!!s.header});
   const old=currentFrame;currentFrame=frame;
   if(s.transition==='fade')frame.classList.add('gallery-fade');if(s.transition==='slide')frame.classList.add('gallery-slide');
-  if(host.querySelector('.gallery-photo-catalog'))host.replaceChildren(frame);else{host.prepend(frame);old?.remove();}relayout();
+  if(host.querySelector('.gallery-browser'))host.replaceChildren(frame);else{host.prepend(frame);old?.remove();}relayout();
   elapsed=0;last=performance.now();minSeconds=ready.length?s.seconds:Math.min(s.seconds,2);pendingMedia=false;loading=false;
-  if(!interactive()){for(const video of activeVideos)playVideo(video);soundButton();audioVolume();prefetchFollowing();}
+  if(autoplay()){for(const video of activeVideos)playVideo(video);soundButton();audioVolume();prefetchFollowing();}
   }
  }
  async function showWeb(){
@@ -286,7 +289,7 @@
   renderChrome({footer:false});
   loading=false;pendingMedia=false;
  }
- function advance(delta){if(pages.length<2)return;firstPage=false;page=(page+delta+pages.length)%pages.length;if(interactive())selectedPhoto=pages[page]?.[0]?.id||null;void show();}
+ function advance(delta){if(pages.length<2)return;firstPage=false;page=(page+delta+pages.length)%pages.length;if(interactive()&&!albumPlayback())selectedPhoto=pages[page]?.[0]?.id||null;void show();}
  $('gallery-browser-return').onclick=()=>{
   if(interactive()&&selectedPhoto!==null){selectedPhoto=null;void show();return;}
   if(interactive()&&selectedGroup!==null){selectedGroup=null;prepare();void show();return;}
@@ -297,7 +300,7 @@
   page=0;prepare();void show();
  };
  $('next').onclick=()=>advance(1);$('previous').onclick=()=>advance(-1);$('pause').onclick=()=>{paused=!paused;for(const v of activeVideos)if(paused)v.pause();else playVideo(v);if(music){if(paused)music.pause();else playMusic();}audioVolume();updateControls();};$('fullscreen').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});};
- setInterval(()=>{const now=performance.now(),dt=(now-last)/1000;last=now;if(webMode||interactive()||paused||loading||pendingMedia||!pages.length)return;elapsed+=Math.min(dt,1);const limit=config().videoMaxSeconds;for(const v of activeVideos){if(v.dataset.done==='1')continue;if(limit>0&&v.currentTime>=limit){v.dataset.done='1';v.pause();audioVolume();continue;}if(v.currentTime!==Number(v.dataset.time)){v.dataset.time=String(v.currentTime);v.dataset.progress=String(now);}else if(now-Number(v.dataset.progress||now)>30000){v.dataset.done='1';v.pause();audioVolume();}}const videosDone=activeVideos.every(v=>v.ended||v.dataset.done==='1');if(elapsed>=minSeconds+(firstPage?(window.EduvizePageTiming?.extra()??5):0)&&videosDone&&pages.length>1)advance(1);},250);
+ setInterval(()=>{const now=performance.now(),dt=(now-last)/1000;last=now;if(webMode||!autoplay()||paused||loading||pendingMedia||!pages.length)return;elapsed+=Math.min(dt,1);const limit=config().videoMaxSeconds;for(const v of activeVideos){if(v.dataset.done==='1')continue;if(limit>0&&v.currentTime>=limit){v.dataset.done='1';v.pause();audioVolume();continue;}if(v.currentTime!==Number(v.dataset.time)){v.dataset.time=String(v.currentTime);v.dataset.progress=String(now);}else if(now-Number(v.dataset.progress||now)>30000){v.dataset.done='1';v.pause();audioVolume();}}const videosDone=activeVideos.every(v=>v.ended||v.dataset.done==='1');if(elapsed>=minSeconds+(firstPage?(window.EduvizePageTiming?.extra()??5):0)&&videosDone&&pages.length>1)advance(1);},250);
  setInterval(async()=>{if(!album?.settings?.websiteUrl||album.preview||loading)return;const current=album;try{const updated=await hydrateWebsite({...current,items:[]});if(album!==current)return;const oldIds=current.items.map(i=>i.id).join(','),newIds=updated.items.map(i=>i.id).join(',');if(oldIds!==newIds){current.items=updated.items;page=0;if(interactive())selectedPhoto=null;prepare();await show();}}catch{}},300000);
  function relayout(){if(!currentFrame||!album)return;const host=$('stage'),box={width:host.clientWidth,height:host.clientHeight};for(const c of L.compose(currentFrame.galleryItems||[],box.width,box.height,config())){const tile=[...currentFrame.children].find(e=>e.dataset.item===c.item.id);if(!tile)continue;Object.assign(tile.style,{left:c.x+'px',top:c.y+'px',width:c.w+'px',height:c.h+'px'});const media=tile.querySelector('.gallery-media');if(media)media.style.objectFit=c.fit;}}
  let resizeTimer;new ResizeObserver(()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(relayout,80);}).observe($('stage'));
