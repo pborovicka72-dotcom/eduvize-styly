@@ -3,7 +3,7 @@
  const ID=/^[a-f0-9]{32}$/;
  const clone=value=>JSON.parse(JSON.stringify(value));
  const stable=value=>JSON.stringify(value,(_,item)=>item&&typeof item==='object'&&!Array.isArray(item)?Object.fromEntries(Object.entries(item).sort(([a],[b])=>a.localeCompare(b))):item);
- const comparablePresentation=value=>{const p=clone(value);if(p?.geometry?.registryId==='nsp-4k'){if(p.geometry.width===null)delete p.geometry.width;if(p.geometry.height===null)delete p.geometry.height;}return p;};
+ const comparablePresentation=value=>{const p=clone(value);if(p.kioskLayout===null)delete p.kioskLayout;if(p?.geometry?.registryId==='nsp-4k'){if(p.geometry.width===null)delete p.geometry.width;if(p.geometry.height===null)delete p.geometry.height;}return p;};
  function publishedMatchesDraft(c,published,draft){
   if(published.schemaVersion!==draft.schemaVersion||(published.payloadVersion!==undefined&&published.payloadVersion!==draft.payloadVersion))return false;
   if(!published.presentation||!published.payload||!draft.presentation||!draft.payload)return false;
@@ -25,7 +25,7 @@
  const authIdentity=()=>{const auth=root.EduvizeAdminAuth,state=auth?.status?.();return JSON.stringify([auth?.getToken?.()||'',state?.connected,state?.schoolId||'',state?.profileId||'',state?.scopes||[]]);};
  let observedAuthIdentity=authIdentity();
  root.addEventListener?.('eduvize-admin-auth-change',()=>{const next=authIdentity();if(next!==observedAuthIdentity){observedAuthIdentity=next;authGeneration++;}});
- root.addEventListener?.('eduvize-profile-selected',()=>{authGeneration++;});
+ root.addEventListener?.('eduvize-profile-selected',()=>{const next=authIdentity();if(next!==observedAuthIdentity){observedAuthIdentity=next;authGeneration++;}});
  function capturePrincipal(c){
   const auth=root.EduvizeAdminAuth,generation=authGeneration,scope=auth?.getToken?.('configurations')?'configurations':'documents',token=auth?.getToken?.(scope);
   const signature=()=>{const state=auth?.status?.();return JSON.stringify([state?.connected,state?.schoolId||'',state?.profileId||'',state?.scopes||[]]);},before=signature();
@@ -293,9 +293,20 @@
   const legacy={generate,link,state:async()=>lookup(context())};
   if(options.workflow!=='saved-copy-preview')return Object.freeze(legacy);
   if(typeof options.draft!=='function'||typeof options.previewDraftUrl!=='function')throw new TypeError('Saved DTO reader and native draft preview URL required');
+  async function generateWithConfirmedClock(c,draft,binding,savedCommit){
+   try{return await generateHeld(c,draft,binding);}
+   catch(error){
+    if(c.appId!=='day-progress'||error?.code!=='HOURS_NEEDS_CONFIGURATION')throw error;
+    // A previous signed clock may not exist (first publication) or may no
+    // longer match the school source. Confirm the new saved revision once,
+    // then resume the same idempotent output operation.
+    await call(c,()=>options.draft({savedCommit,purpose:'copy-after-miss'}));
+    return generateHeld(c,draft,binding);
+   }
+  }
   async function publishSaved(c,savedCommit,seedBinding=null){
    const draft=await call(c,()=>options.draft({savedCommit}));
-   let result=await generateHeld(c,draft,seedBinding);
+   let result=await generateWithConfirmedClock(c,draft,seedBinding,savedCommit);
    // Recover an older operation first, then publish the exact requested saved snapshot.
    if(result.recoveredPreviousChange)result=await generateHeld(c,draft);
    return result;
@@ -306,9 +317,19 @@
    return lock(scope(c),async()=>{
     current(c);
     if(savedCommit&&(c.appId!=='day-progress'||savedCommit.profileId!==c.profileId||savedCommit.appId!==c.appId||!Number.isSafeInteger(savedCommit.revision)||savedCommit.revision<1))fail('INVALID_SAVED_COMMIT','Uložené nastavení se změnilo. Zkuste akci znovu.');
-    let draft=await call(c,()=>options.draft({savedCommit,purpose:c.appId==='day-progress'?'lookup':'copy'}));
+    // The saved settings read and output-slot lookup are independent GETs for
+    // Gallery and Day Progress. Start both before waiting for OneDrive.
+    let draft,binding;
+    if(c.appId==='gallery'||c.appId==='day-progress'){
+     [draft,binding]=await Promise.all([
+      call(c,()=>options.draft({savedCommit,purpose:c.appId==='day-progress'?'lookup':'copy'})),lookup(c)
+     ]);
+    }else{
+     draft=await call(c,()=>options.draft({savedCommit,purpose:'copy'}));
+     binding=await lookup(c);
+    }
     if(!variantMatches(c,draft))fail('SAVED_VARIANT_MISMATCH','Uložený formát nebo varianta výstupu se změnily. Uložte nastavení a zkuste kopírování znovu.');
-    const binding=await lookup(c),existing=binding.output;
+    const existing=binding.output;
     if(existing?.state==='revoked')fail('OUTPUT_REVOKED','Tento odkaz byl odvolán. Ověřte používaný výstup.');
     if(existing?.state==='published'){
      const published=binding.verifiedPublic||await call(c,()=>client.getPublicOutput(existing.id));
@@ -321,12 +342,7 @@
      }
     }
     if(existing&&existing.state!=='published'&&!read(scope(c)).pending)fail('PUBLISH_UNCONFIRMED','Existující výstup není zveřejněný. Uložte nastavení znovu.');
-    // Day's clock proof is short-lived. Only renew it if the saved output must be published.
-    if(c.appId==='day-progress'){
-     draft=await call(c,()=>options.draft({savedCommit,purpose:'copy'}));
-     if(!variantMatches(c,draft))fail('SAVED_VARIANT_MISMATCH','Uložený formát nebo varianta výstupu se změnily. Uložte nastavení a zkuste kopírování znovu.');
-    }
-    let result=await generateHeld(c,draft,binding);
+    let result=await generateWithConfirmedClock(c,draft,binding,savedCommit);
     if(result.recoveredPreviousChange)result=await generateHeld(c,draft);
     return publicUrl(result.url,result.id);
    });
@@ -518,24 +534,26 @@
   }
   function sink(){try{return root.EduvizeProfiles?.statusFor?.(options.context().appId)||null;}catch{return null;}}
   function result(message,state='success'){const target=sink();if(target){target.useResult(status);target.result(message,state);}else{status.textContent=message;if(status.dataset)status.dataset.state=state;}}
-  let busy=false,fallback=null,clipboard=null,statusEpoch=0,copySaveDepth=0;
+  let busy=false,fallback=null,clipboard=null,statusEpoch=0,copyInProgress=false;
   function clearFallback(){if(fallback){fallback.active=false;fallback.url='';fallback.input.value='';fallback.host.remove();fallback=null;}}
-  function invalidate(){
+  function invalidate(reason='context'){
    statusEpoch++;clearFallback();clipboard?.cancel();
-   if(busy)result('Kopírování bylo přerušeno změnou účtu nebo nastavení. Zkuste akci znovu.','error');
+   if(busy)result('Kopírování bylo přerušeno změnou účtu nebo nastavení ('+reason+'). Zkuste akci znovu.','error');
   }
-  const actionIdentity=()=>{try{return JSON.stringify([authIdentity(),options.context()]);}catch{return '';}};
-  let observedActionIdentity=actionIdentity();
+  // Segment choice is checked by the captured output context. An auth refresh
+  // must compare only the principal, even if a segment was selected earlier.
+  let observedPrincipalIdentity=authIdentity();
   for(const event of ['eduvize-admin-auth-change','eduvize-profile-selected'])root.addEventListener?.(event,()=>{
-   const next=actionIdentity();
-   if(next!==observedActionIdentity){observedActionIdentity=next;invalidate();}
+   const next=authIdentity();
+   if(next!==observedPrincipalIdentity){observedPrincipalIdentity=next;invalidate('profil');}
   });
   // The editor is inert during Copy. A trusted blur/change can still arrive
   // in Safari after the click; visible.ensure() verifies the captured form.
   for(const event of ['input','change'])root.addEventListener?.(event,()=>{
-   if(!busy)invalidate();
+   if(!busy)invalidate('formulář');
   });
-  root.addEventListener?.('click',event=>{if(event.target?.closest?.('[data-edu-save],[data-edu-profile-save]'))invalidate();},true);
+  root.addEventListener?.('click',event=>{if(event.target?.closest?.('[data-edu-save],[data-edu-profile-save]'))invalidate('uložení');},true);
+  root.addEventListener?.('click',event=>{if(event.target?.closest?.('#segments .ev-box, #ev-segments .ev-box'))invalidate('segment');},true);
   function canonicalUrl(url){
    const value=new URL(url),origin=options.origin||root.location?.origin;
    if(typeof url!=='string'||value.origin!==origin||value.username||value.password||value.search||value.hash||!/^\/o\/[a-f0-9]{32}$/.test(value.pathname)||value.href!==url)fail('INVALID_RESPONSE','Server vrátil neplatný odkaz.');
@@ -557,9 +575,9 @@
    if(busy)return;const ticket=++statusEpoch,active=()=>{if(ticket!==statusEpoch)fail('ACTION_CANCELLED','Kopírování bylo přerušeno novou akcí.');},report=(message,state)=>{if(ticket===statusEpoch)result(message,state);};busy=true;copyButton.disabled=openButton.disabled=true;if(fallback)fallback.retry.disabled=true;
    if(!keepFallback)clearFallback();
    let releaseEditor;
-   try{const target=sink();if(target){target.useResult(status);target.beginAction();}else{status.textContent='';if(status.dataset)delete status.dataset.state;}if(holdEditor){releaseEditor=holdEditorDuringCopy(copyButton);report('Připravuji odkaz…','pending');}await fn(report,active);}
+   try{const target=sink();if(target){target.useResult(status);target.beginAction();}else{status.textContent='';if(status.dataset)delete status.dataset.state;}if(holdEditor){copyInProgress=true;releaseEditor=holdEditorDuringCopy(copyButton);report('Připravuji odkaz…','pending');}await fn(report,active);}
    catch(error){if(ticket===statusEpoch){if(error.code!=='CLIPBOARD_UNCONFIRMED')clearFallback();report(error.message||'Výsledek se nepodařilo potvrdit.',error.settingsSaved===true?'partial':'error');}}
-   finally{releaseEditor?.();clipboard=null;busy=false;copyButton.disabled=openButton.disabled=false;if(fallback)fallback.retry.disabled=false;}
+   finally{releaseEditor?.();copyInProgress=false;clipboard=null;busy=false;copyButton.disabled=openButton.disabled=false;if(fallback)fallback.retry.disabled=false;}
   }
   function retryPrepared(entry){return run(async(report,active)=>{
    if(!entry.active||fallback!==entry)return;entry.valid();active();let pending;
@@ -579,8 +597,7 @@
     const visible=typeof options.captureVisibleCopy==='function'?options.captureVisibleCopy():root.EduvizeProfiles?.captureVisibleCopy?.(options.context().appId);
     if(!visible||typeof visible.ensure!=='function')fail('VISIBLE_STATE_UNAVAILABLE','Viditelné nastavení není připravené ke kopírování.');
     const prepared=Promise.resolve().then(async()=>{
-      valid();copySaveDepth++;
-      let confirmed;try{confirmed=await visible.ensure();}finally{copySaveDepth--;}
+      valid();const confirmed=await visible.ensure();
       valid();
       if(confirmed?.url)return canonicalUrl(confirmed.url);
       try{return await actions.ensurePublishedFromSaved({savedCommit:confirmed?.savedCommit||null});}
@@ -597,12 +614,12 @@
     try{
      const url=await prepared;valid();
      try{await clipboard.confirm();valid();clearFallback();report(root.EduvizeProfiles?.statusMessages?.copied||'Veřejný výstup je připravený. Odkaz zkopírován.');}
-     catch(error){valid();if(error.code==='CLIPBOARD_UNCONFIRMED')showFallback(url,principal);throw error;}
+     catch(error){valid();if(error.code==='CLIPBOARD_UNCONFIRMED')showFallback(url,valid);throw error;}
     }catch(error){clipboard?.cancel();throw error;}
    },false,true);
   });
   openButton.addEventListener('click',()=>run(async(report,active)=>{await actions.previewDraft();active();report(root.EduvizeProfiles?.statusMessages?.preview||'Náhled rozpracovaného nastavení otevřen v nové záložce.');}));
-  return Object.freeze({...actions,withSavedCommit:saveFn=>{if(!copySaveDepth)invalidate();return actions.withSavedCommit(saveFn);},contextChanged:()=>{invalidate();const target=sink();if(target)target.beginAction();else result('','');},refresh:async()=>actions.state()});
+  return Object.freeze({...actions,withSavedCommit:saveFn=>{if(!copyInProgress)invalidate('uložení');return actions.withSavedCommit(saveFn);},contextChanged:()=>{invalidate('kontext');const target=sink();if(target)target.beginAction();else result('','');},refresh:async()=>actions.state()});
  }
  root.EduvizeOutputActions=Object.freeze({create,mount,canonicalSlot,schemaVersion:2,sourceDiscriminator:'news-source-v1',gallerySourceDiscriminator:'gallery-album-v1',galleryPreviewHost:'gallery-protected-physical-v1',weatherPreviewHost:'weather-protected-physical-v1',transportPreviewHost:'transport-protected-physical-v1',wisdomPreviewHost:'wisdom-protected-physical-v1',previewPresentation:'physical-viewport-v1',formContext:'profile-applied-v1',menuPreviewHost:'menu-native-physical-v1',newsPreviewHost:'news-protected-physical-v1',documentsPreviewHost:'documents-protected-physical-v1'});
 })(typeof window==='undefined'?globalThis:window);
