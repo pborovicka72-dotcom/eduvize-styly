@@ -1,9 +1,9 @@
-.edu-analog-dial{position:relative;box-sizing:border-box;display:grid;place-items:center;flex:none;aspect-ratio:1;border:4px solid var(--ev-primary,#294a54);border-radius:50%;background:var(--ev-surface,#fff);color:var(--ev-primary,#294a54)}
+.edu-analog-dial{position:relative;box-sizing:border-box;display:grid;place-items:center;flex:none;aspect-ratio:1;border:var(--edu-analog-border,4px) solid var(--ev-primary,#294a54);border-radius:50%;background:var(--ev-surface,#fff);color:var(--ev-primary,#294a54)}
 .edu-analog-dial__tick{display:none;position:absolute;inset:0;transform:rotate(var(--dial-angle));pointer-events:none}
 .edu-analog-dial[data-show-ticks=true] .edu-analog-dial__tick{display:block}
-.edu-analog-dial__tick::before{content:'';position:absolute;top:7%;left:calc(50% - 1px);width:2px;height:7%;border-radius:2px;background:currentColor}
-.edu-analog-dial::after{content:'';position:absolute;width:9px;height:9px;border-radius:50%;background:currentColor}
-.edu-analog-dial__number{position:absolute;font-size:clamp(11px,.52vw,16px);font-weight:700;line-height:1;color:inherit}
+.edu-analog-dial__tick::before{content:'';position:absolute;top:7%;left:50%;margin-left:var(--edu-analog-tick-offset,-1px);width:var(--edu-analog-tick,2px);height:7%;border-radius:var(--edu-analog-tick,2px);background:currentColor}
+.edu-analog-dial::after{content:'';position:absolute;width:var(--edu-analog-center,9px);height:var(--edu-analog-center,9px);border-radius:50%;background:currentColor}
+.edu-analog-dial__number{position:absolute;font-size:var(--edu-analog-number,16px);font-weight:700;line-height:1;color:inherit}
 .edu-analog-dial__number--12{top:5%}.edu-analog-dial__number--3{right:8%}.edu-analog-dial__number--6{bottom:5%}.edu-analog-dial__number--9{left:8%}
-.edu-analog-dial__hand{position:absolute;left:50%;bottom:50%;width:4px;margin-left:-2px;border-radius:4px;background:currentColor;transform-origin:center bottom}
-.edu-analog-dial__hand--hour{height:27%;width:6px;margin-left:-3px}.edu-analog-dial__hand--minute{height:38%}.edu-analog-dial__hand--second{height:42%;width:2px;margin-left:-1px;background:var(--ev-accent,#00a9a8)}
+.edu-analog-dial__hand{position:absolute;left:50%;bottom:50%;width:var(--edu-analog-hand,4px);margin-left:var(--edu-analog-hand-offset,-2px);border-radius:var(--edu-analog-hand,4px);background:currentColor;transform-origin:center bottom}
+.edu-analog-dial__hand--hour{height:27%;width:var(--edu-analog-hour,6px);margin-left:var(--edu-analog-hour-offset,-3px)}.edu-analog-dial__hand--minute{height:38%}.edu-analog-dial__hand--second{height:42%;width:var(--edu-analog-second,2px);margin-left:var(--edu-analog-second-offset,-1px);background:var(--ev-accent,#00a9a8)}
