@@ -20,7 +20,7 @@
    let response,value;
    // The verified kiosk menu can supply a recently fetched public reply for
    // the first paint. Cold start and later refreshes keep the network path.
-   if(!abort.signal.aborted&&!privateRequest&&method==='GET'&&body===undefined){
+   if(!contentOptions.fresh&&!abort.signal.aborted&&!privateRequest&&method==='GET'&&body===undefined){
     try{let host=root.parent;for(let depth=0;depth<4&&host!==root;depth++){
      if(host.location.origin!==origin)break;
      const candidate=host.EduvizeKioskCanonicalRuntime?.warmValue?.(path)??host.EduvizeOutputClient?.sharedValue?.(path);
@@ -29,7 +29,7 @@
      if(host.parent===host)break;host=host.parent;
     }}catch{}
    }
-   const share=!abort.signal.aborted&&!privateRequest&&method==='GET'&&shareable(path);
+   const share=!contentOptions.fresh&&!abort.signal.aborted&&!privateRequest&&method==='GET'&&shareable(path);
    if(share){const candidate=sharedValue(path);if(candidate!==null){const cached=await candidate;if(cached!==null&&!abort.signal.aborted){root.clearTimeout(timer);for(const signal of signals)signal.removeEventListener('abort',parentAbort);return cached;}}}
    const task=(async()=>{try{response=await fetcher(origin+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),credentials:privateRequest?'omit':'same-origin',cache:'no-store',redirect:'error',signal:abort.signal});
     if(contentOptions.bitmap&&response.ok){
@@ -64,12 +64,12 @@
     throw new TypeError('Invalid child renderer policy path');
    const value=await request('/api/public/v1/outputs/'+parentOutputId+'/children/'+refId,'GET',undefined,undefined,false,contentOptions);
    const invalid=()=>{throw new OutputError(502,'INVALID_RESPONSE','Server vrátil neplatné přiřazení vloženého výstupu.');};
-   if(!value||Array.isArray(value)||value.schemaVersion!==2||value.parentOutputId!==parentOutputId||value.refId!==refId||value.outputId!==refId||value.appId!==appId||
+   if(!value||Array.isArray(value)||value.schemaVersion!==2||value.parentOutputId!==parentOutputId||value.refId!==refId||typeof value.outputId!=='string'||!/^[a-f0-9]{32}$/.test(value.outputId)||value.appId!==appId||
       value.parentPublishedRevision!==parentPublishedRevision||!Number.isSafeInteger(value.publishedRevision)||value.publishedRevision<0||
-      !value.renderer||value.renderer.policyId!==rendererPolicy||value.renderer.url!==rendererPath+'?edu-output='+refId)invalid();
+      !value.renderer||value.renderer.policyId!==rendererPolicy||value.renderer.url!==rendererPath+'?edu-output='+value.outputId)invalid();
    let renderer;try{renderer=new URL(value.renderer.url,origin);}catch{invalid();}
    if(renderer.origin!==origin||renderer.username||renderer.password||renderer.pathname!==rendererPath||renderer.hash||
-      [...renderer.searchParams.keys()].length!==1||renderer.searchParams.get('edu-output')!==refId)invalid();
+      [...renderer.searchParams.keys()].length!==1||renderer.searchParams.get('edu-output')!==value.outputId)invalid();
    return value;
   }
   return Object.freeze({
@@ -93,7 +93,7 @@
    getPublicChildDescriptor,
    getPublicTheme:outputId=>request('/api/public/v1/outputs/'+checkId(outputId)+'/theme','GET',undefined,undefined,false),
    getPublicData:(outputId,contentOptions={})=>request('/api/public/v1/outputs/'+checkId(outputId)+'/data','GET',undefined,undefined,false,contentOptions),
-   getPublicOutput:outputId=>request('/api/public/v1/outputs/'+checkId(outputId),'GET',undefined,undefined,false)
+   getPublicOutput:(outputId,contentOptions={})=>request('/api/public/v1/outputs/'+checkId(outputId),'GET',undefined,undefined,false,contentOptions)
   });
  }
  root.EduvizeOutputClient=Object.freeze({create,OutputError,sharedValue,schemaVersion:1,libraryVersion:1});
