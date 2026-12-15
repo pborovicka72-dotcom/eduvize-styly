@@ -52,6 +52,26 @@
  const pageTiming=root.EduvizePageTiming;
  const modes=Object.freeze([{id:'web',label:'Běžná stránka'},{id:'nsp',label:'Newline Signage Pro'},{id:'kiosk',label:'Kiosek'}]);
  const previewParams=new URLSearchParams(root.location.search);
+ // Preview contract: segment geometry, kiosk layout/header, interaction and paging
+ // change presentation only. Keep the document and its loaded application data;
+ // changed source/profile/content settings require a new document.
+ if(previewParams.get('preview')==='1'&&previewParams.get('ev_inner')==='1'&&
+    ['transport','menu','documents','holidays','school-systems','gallery','kiosk','day-progress'].includes(document.documentElement.dataset.kioskApp)){
+  root.EduvizePreviewApplyContext=value=>{
+   let next;try{next=new URL(value,root.location.href);}catch{return false;}
+   const current=new URL(root.location.href);
+   const identity=url=>{const copy=new URL(url.href);for(const key of ['segment_orientation','segment_style','segment_block','orientation','style','block','kiosk_layout','kiosk_header','interaction','paging'])copy.searchParams.delete(key);copy.searchParams.sort();return copy.href;};
+   if(root.parent===root||next.origin!==current.origin||next.pathname!==current.pathname||next.searchParams.get('preview')!=='1'||identity(next)!==identity(current))return false;
+   try{if(root.parent.location.origin!==root.location.origin)return false;}catch{return false;}
+   if(next.href===current.href)return true;
+   root.history.replaceState(null,'',next);
+   if(next.searchParams.get('kiosk_style_one')==='1')document.documentElement.dataset.kioskStyleOnePreview=next.searchParams.get('kiosk_layout')==='menu'?'menu':'tiles';
+   if(next.searchParams.has('kiosk_header'))document.documentElement.dataset.kioskHeader=next.searchParams.get('kiosk_header');
+   root.dispatchEvent(new Event('eduvize-preview-presentation-change'));
+   root.dispatchEvent(new Event('resize'));
+   return true;
+  };
+ }
  if(previewParams.get('preview')==='1'&&previewParams.get('kiosk_style_one')==='1'&&document.documentElement.dataset.kioskApp!=='kiosk'&&document.documentElement.dataset.kioskApp!=='player'){
   document.documentElement.dataset.kioskStyleOnePreview=previewParams.get('kiosk_layout')==='menu'?'menu':'tiles';
  }
