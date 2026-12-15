@@ -27,5 +27,17 @@
  async function demo(){const script=document.createElement('script');script.src='demo.js?v=71d22a46bba8006dd932';await new Promise((resolve,reject)=>{if(root.EduvizeGalleryDemo)return resolve();script.onload=resolve;script.onerror=reject;document.head.append(script);});return root.EduvizeGalleryDemo();}
  function releaseMedia(album,item){const base=(album.profile||'')+':'+album.id+':'+item.id;for(const key of [base,base+':thumb',base+':display']){adminMedia.get(key)?.promise.then(url=>{if(url.startsWith('blob:'))URL.revokeObjectURL(url);}).catch(()=>{});adminMedia.delete(key);}const url=urls.get(item.id);if(url)URL.revokeObjectURL(url);urls.delete(item.id);}
  function caption(album,item,index){const s={...defaults,...album.settings};if(s.captionMode==='off'||s.websiteUrl&&s.captionMode==='manual')return '';if(s.websiteUrl)return item.websiteAlbumName+' · '+(item.websiteAlbumIndex+1);const manual=String(s.captions?.[item.id]||item.caption||'').trim();return manual||(s.captionMode==='auto'?(item.uploadedAlbumName||String(s.displayName||'').trim()||album.name)+' · '+((item.uploadedAlbumIndex??index)+1):'');}
- root.EduvizeGallery={API,defaults,caption,request,upload,op,mediaUrl,releaseMedia,metadata,safeUrl,takenDate,demo,segmentAllowed};
+ function websiteOutputItems(groups,{sourceUrl='',admin=false}={}){
+  return (groups||[]).flatMap(group=>(group.items||[]).map((item,index)=>{
+   const url=sourceUrl||group.url,name=String(group.name||'Fotogalerie školy');
+   const output={...item,name:item.name||name,websiteAlbumName:name,websiteAlbumIndex:index,websiteAlbumUrl:url,date:''};
+   if(admin)output.websiteAdminUrl=API+'/api/admin/gallery/website/photo?'+new URLSearchParams({source:url,id:item.id});
+   return output;
+  }));
+ }
+ function normalizeOutputAlbum(value){
+  if(!value||typeof value!=='object')throw Error('Album není dostupné.');
+  return {...value,settings:{...defaults,...value.settings},items:Array.isArray(value.items)?value.items.map(item=>({...item})):[]};
+ }
+ root.EduvizeGallery={API,defaults,caption,websiteOutputItems,normalizeOutputAlbum,request,upload,op,mediaUrl,releaseMedia,metadata,safeUrl,takenDate,demo,segmentAllowed};
 })(window);
