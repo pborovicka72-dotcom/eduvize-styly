@@ -62,7 +62,6 @@ function choose(next){
 function boxes(node,style){L[state.orientation][style].forEach(([w,h],i)=>{const [x,y]=P[state.orientation][style][i],W=state.orientation==='portrait'?2160:3840,H=state.orientation==='portrait'?3840:2160;const ok=allowed(w,h,state.orientation,style,i+1);const box=document.createElement('span');box.className='ev-box'+(state.style===style&&state.block===i+1?' active':'')+(!ok?' disabled':'');box.textContent=String(i+1);box.style.cssText='left:'+(x/W*100)+'%;top:'+(y/H*100)+'%;width:'+(w/W*100)+'%;height:'+(h/H*100)+'%';box.title=ok?'Segment '+(i+1)+' · '+w+' × '+h:'Segment není dostupný';box.tabIndex=ok?0:-1;box.onclick=e=>{e.stopPropagation();if(ok)choose({style,block:i+1})};box.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();box.click()}};node.append(box)})}
 function draw(){
 const kiosk=outputMode==='kiosk',web=outputMode!=='nsp',previewNode=q('#ev-preview');
-
 const previewAllowed=options.previewReady?.()!==false;
 q('.ev-picker-title').textContent=kiosk?'Náhled kiosku':web?'Náhled běžné stránky':window.EduvizeNSPSelectorText.title;
 for(const selector of ['.ev-picker-hint','#ev-tabs','#ev-cards','#ev-block-title','#ev-blocks'])q(selector).hidden=web;
@@ -90,8 +89,7 @@ if(web){
   persistentPreview={host:previewNode,frame,key:identity.href,url,mode:outputMode};
   frame.onload=()=>{const loaded=pendingFrameLoads.get(frame);pendingFrameLoads.delete(frame);options.onPreviewLoad?.(frame);if(loaded&&persistentPreview?.frame===frame&&persistentPreview.url!==loaded.url){if(options.onPreviewContext){if(options.onPreviewContext(frame,persistentPreview.url)===false)loadPreviewFrame(frame,persistentPreview.url);}else if(frame.contentWindow?.EduvizePreviewApplyContext?.(persistentPreview.url)!==true)loadPreviewFrame(frame,persistentPreview.url);}};
   if(!keep)previewNode.append(frame);
-  // An app may update an existing preview even when its query changes. Weather
-  // keeps the old public renderer visible until the new draft is ready.
+  // Reuse the same frame when an app can update its presentation in place.
   const handled=!reused&&!!keep&&options.onPreviewContext?.(frame,url)===true;
   if(((!reused&&!handled)||document.documentElement.hasAttribute('data-edu-profile-hydration'))&&!pendingFrameLoads.has(frame))loadPreviewFrame(frame,url);
   else if(!pendingFrameLoads.has(frame)){if(options.onPreviewContext){if(options.onPreviewContext(frame,url)===false)loadPreviewFrame(frame,url);}else if(frame.contentWindow?.EduvizePreviewApplyContext?.(url)!==true)loadPreviewFrame(frame,url);}
@@ -171,7 +169,7 @@ function weatherSegmentAllowed(w,h,orientation,style,block){
   ?layouts?.kioskAllowed?.(w,h,orientation,style,block)
   :layouts?.contentAllowed?.(w,h,orientation,style,block))===true;
 }
-picker=window.EduvizeNSPPicker.mount(root,{initial,interactivePreview:true,preservePreview:true,preservePhysicalResolution:location.pathname==='/eduvize-svatky/config.html',reuseGeometryChanges:true,reuseQueryParams:isWeather?['kiosk_layout','kiosk_header']:[],onPreviewContext:isWeather?(frame,url)=>frame.contentWindow?.EduvizeWeatherApplyPreviewContext?.(url)===true:false,allowed:(w,h,o,st,b)=>isDocuments?window.EduvizeNSPPicker.contentAllowed(w,h,o,st,b):isWeather?weatherSegmentAllowed(w,h,o,st,b):true,previewUrl:state=>{const u=new URL(output(state));u.searchParams.set('preview','1');return u.href},onChange:state=>{try{localStorage.setItem(key,JSON.stringify(state))}catch{}if(isWeather&&mode.value!=='kiosk'&&mode.value!=='off'&&mode.value!=='signage'){mode.value='signage';mode.dispatchEvent(new Event('change',{bubbles:true}))}else if(!isDocuments&&!isWeather){mode.value='nsp'}syncMode()}});
+picker=window.EduvizeNSPPicker.mount(root,{initial,interactivePreview:true,preservePreview:true,preservePhysicalResolution:location.pathname==='/eduvize-svatky/config.html',reuseGeometryChanges:true,reuseQueryParams:isWeather?['kiosk_layout','kiosk_header']:[],onPreviewContext:isWeather?(frame,url)=>frame.contentWindow?.EduvizeWeatherApplyPreviewContext?.(url)===true:undefined,allowed:(w,h,o,st,b)=>isDocuments?window.EduvizeNSPPicker.contentAllowed(w,h,o,st,b):isWeather?weatherSegmentAllowed(w,h,o,st,b):true,previewUrl:state=>{const u=new URL(output(state));u.searchParams.set('preview','1');return u.href},onChange:state=>{try{localStorage.setItem(key,JSON.stringify(state))}catch{}if(isWeather&&mode.value!=='kiosk'&&mode.value!=='off'&&mode.value!=='signage'){mode.value='signage';mode.dispatchEvent(new Event('change',{bubbles:true}))}else if(!isDocuments&&!isWeather){mode.value='nsp'}syncMode()}});
 mode.addEventListener('change',syncMode);syncMode();
 let previewRefresh;document.addEventListener('input',refreshPreview);document.addEventListener('change',refreshPreview);function refreshPreview(event){if(root.contains(event.target)||!event.target.matches('input:not([type=password]):not([type=file]),select,textarea'))return;clearTimeout(previewRefresh);previewRefresh=setTimeout(()=>{picker.set(picker.get());syncMode()},250)}
 window.EduvizeSegmentSelection={setKioskGeometry:next=>picker.setKioskGeometry(next),kioskGeometry:()=>picker.kioskGeometry(),params:()=>picker.get(),url:()=>output(picker.get()),set:next=>{syncMode();picker.set(next);try{localStorage.setItem(key,JSON.stringify(picker.get()))}catch{}}};
