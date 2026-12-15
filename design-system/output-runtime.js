@@ -1,5 +1,18 @@
 /* Explicit published-output lifecycle. Applications own rendering and live data adapters. */
 (function(root){'use strict';
+ // Every published output uses the same Czech line-breaking rules. Pages that
+ // already include the shared typography assets keep their existing load.
+ for(const [file,tag,attribute] of [['typography.css','link','href'],['typography.js','script','src']]){
+  if(file.endsWith('.js')&&root.EduvizeTypography)continue;
+  const path='/eduvize-styly/design-system/'+file;
+  if([...root.document.querySelectorAll(tag+'['+attribute+']')].some(node=>{
+   try{return new URL(node.getAttribute(attribute),root.location.href).pathname===path;}catch{return false;}
+  }))continue;
+  const node=root.document.createElement(tag);
+  if(tag==='link'){node.rel='stylesheet';node.href=path+'?v=20261215-all-outputs-r1';}
+  else{node.src=path+'?v=20261215-all-outputs-r1';node.async=false;}
+  root.document.head.append(node);
+ }
  // Published pages without output-header.js still use the same loading state.
  if(root.document.documentElement.dataset.kioskApp&&!root.document.querySelector('script[src*="/output-loading.js"]')){
   const script=root.document.createElement('script');
