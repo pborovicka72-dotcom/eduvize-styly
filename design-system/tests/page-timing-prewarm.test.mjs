@@ -51,8 +51,10 @@ test('prewarmed kiosk output stays on its first page until activation', async ()
   app.timing.firstInterval(() => advances++, 12000, {});
   await app.timing.load();
   await Promise.resolve();
+  assert.equal(app.timing.visible(), false);
   assert.equal(app.timers.size, 0);
   app.activate();
+  assert.equal(app.timing.visible(), true);
   assert.deepEqual([...app.timers.values()].map(timer => timer.delay), [17000]);
   app.fire();
   assert.equal(advances, 1);
