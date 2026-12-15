@@ -28,7 +28,8 @@ host.innerHTML='<strong class="ev-picker-title"></strong><p class="ev-picker-hin
 host.querySelector('.ev-picker-title').textContent=window.EduvizeNSPSelectorText.title;
 host.querySelector('.ev-picker-hint').textContent=window.EduvizeNSPSelectorText.hint;
 const q=x=>host.querySelector(x);const initialParams=new URLSearchParams(location.search);
-let state={...window.EduvizeNSPPicker.defaultSelection},outputMode='nsp',persistentPreview=null,kioskViewport={width:3840,height:2160,orientation:'landscape'};
+let state={...window.EduvizeNSPPicker.defaultSelection},outputMode='nsp',persistentPreview=null,pendingAtomicPreview=null,kioskViewport={width:3840,height:2160,orientation:'landscape'};
+function cancelAtomicPreview(){if(!pendingAtomicPreview)return;window.removeEventListener('message',pendingAtomicPreview.onMessage);window.EduvizePreviewViewport?.unmount(pendingAtomicPreview.frame);pendingAtomicPreview.host.remove();pendingAtomicPreview=null;}
 // Safari may stretch the canvas to the wrapper's minimum height even when
 // aspect-ratio is set. Size it from its actual width for every NSP segment.
 function sizeCanvas(){
@@ -62,6 +63,7 @@ function choose(next){
 function boxes(node,style){L[state.orientation][style].forEach(([w,h],i)=>{const [x,y]=P[state.orientation][style][i],W=state.orientation==='portrait'?2160:3840,H=state.orientation==='portrait'?3840:2160;const ok=allowed(w,h,state.orientation,style,i+1);const box=document.createElement('span');box.className='ev-box'+(state.style===style&&state.block===i+1?' active':'')+(!ok?' disabled':'');box.textContent=String(i+1);box.style.cssText='left:'+(x/W*100)+'%;top:'+(y/H*100)+'%;width:'+(w/W*100)+'%;height:'+(h/H*100)+'%';box.title=ok?'Segment '+(i+1)+' · '+w+' × '+h:'Segment není dostupný';box.tabIndex=ok?0:-1;box.onclick=e=>{e.stopPropagation();if(ok)choose({style,block:i+1})};box.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();box.click()}};node.append(box)})}
 function draw(){
 const kiosk=outputMode==='kiosk',web=outputMode!=='nsp',previewNode=q('#ev-preview');
+cancelAtomicPreview();
 const previewAllowed=options.previewReady?.()!==false;
 q('.ev-picker-title').textContent=kiosk?'Náhled kiosku':web?'Náhled běžné stránky':window.EduvizeNSPSelectorText.title;
 for(const selector of ['.ev-picker-hint','#ev-tabs','#ev-cards','#ev-block-title','#ev-blocks'])q(selector).hidden=web;
@@ -120,6 +122,24 @@ if(cell&&options.previewUrl&&previewAllowed){
  cell.textContent='';cell.tabIndex=-1;cell.onclick=null;cell.onkeydown=null;
  const previewUrl=new URL(options.previewUrl({...state}),location.href);previewUrl.searchParams.set('ev_inner','1');previewUrl.searchParams.set('viewMode','nsp');
  const [width,height]=entries[state.block-1];
+ if(options.atomicPreviewChange===true&&persistentPreview?.frame?.isConnected){
+  if(persistentPreview.url===previewUrl.href)return;
+  // Keep the complete old public renderer in its old cell while a new one
+  // renders at the new physical geometry. Commit only after its ready signal.
+  const [x,y]=P[state.orientation][state.style][state.block-1],W=state.orientation==='portrait'?2160:3840,H=state.orientation==='portrait'?3840:2160;
+  const host=document.createElement('div');host.className='ev-persistent-preview';host.style.cssText='position:absolute;z-index:4;left:'+(x/W*100)+'%;top:'+(y/H*100)+'%;width:'+(width/W*100)+'%;height:'+(height/H*100)+'%';
+  const frame=document.createElement('iframe');frame.allowFullscreen=true;frame.allow='fullscreen';frame.title='Náhled vybraného segmentu';frame.className='ev-interactive-preview';frame.style.visibility='hidden';host.append(frame);preview.append(host);
+  const pending={host,frame,url:previewUrl.href,onMessage:null};pendingAtomicPreview=pending;
+  pending.onMessage=event=>{if(pendingAtomicPreview!==pending||event.origin!==location.origin||event.source!==frame.contentWindow||!['eduvize-weather-preview-ready','eduvize-weather-preview-error'].includes(event.data?.type))return;
+   window.removeEventListener('message',pending.onMessage);pendingFrameLoads.delete(frame);
+   const old=persistentPreview;window.EduvizePreviewViewport?.unmount(old?.frame);old?.host.remove();
+   persistentPreview={host,frame,key:previewUrl.href,url:previewUrl.href};pendingAtomicPreview=null;frame.style.visibility='visible';options.onPreviewLoad?.(frame);
+  };
+  window.addEventListener('message',pending.onMessage);
+  const mount=api=>{if(pendingAtomicPreview===pending&&frame.isConnected){api.mount(frame,{host,width,height,aspect:false,preservePhysicalResolution:options.preservePhysicalResolution===true});loadPreviewFrame(frame,previewUrl.href)}};
+  if(window.EduvizePreviewViewport)mount(window.EduvizePreviewViewport);else previewReady.then(mount);
+  return;
+ }
  let frame,viewport=cell,reused=false;
  if(options.preservePreview===true){
   // Keep the browsing context attached to one parent while the selected segment moves.
@@ -163,12 +183,14 @@ function weatherSegmentAllowed(w,h,orientation,style,block){
  if(isWeb())return true;
  const layouts=window.EduvizeNSPLayouts;
  // The station dashboard needs kiosk-sized cells; the ordinary forecast has
- // its own content matrix. Both decisions must match the public renderer.
+ // its own content matrix when interactive. Display-only Weather can render
+ // every physical cell; its controls are removed by the shared output mode.
+ if(document.getElementById('setting-weather-style')?.value!=='station'&&window.EduvizeOutputModes?.selection?.()==='display')return !!layouts?.layouts?.[orientation]?.[style]?.[block-1];
  return (document.getElementById('setting-weather-style')?.value==='station'
   ?layouts?.kioskAllowed?.(w,h,orientation,style,block)
   :layouts?.contentAllowed?.(w,h,orientation,style,block))===true;
 }
-picker=window.EduvizeNSPPicker.mount(root,{initial,interactivePreview:true,preservePreview:true,preservePhysicalResolution:location.pathname==='/eduvize-svatky/config.html',reuseGeometryChanges:true,reuseQueryParams:isWeather?['kiosk_layout','kiosk_header']:[],onPreviewContext:isWeather?(frame,url)=>frame.contentWindow?.EduvizeWeatherApplyPreviewContext?.(url)===true:false,allowed:(w,h,o,st,b)=>isDocuments?window.EduvizeNSPPicker.contentAllowed(w,h,o,st,b):isWeather?weatherSegmentAllowed(w,h,o,st,b):true,previewUrl:state=>{const u=new URL(output(state));u.searchParams.set('preview','1');return u.href},onChange:state=>{try{localStorage.setItem(key,JSON.stringify(state))}catch{}if(isWeather&&mode.value!=='kiosk'&&mode.value!=='off'&&mode.value!=='signage'){mode.value='signage';mode.dispatchEvent(new Event('change',{bubbles:true}))}else if(!isDocuments&&!isWeather){mode.value='nsp'}syncMode()}});
+picker=window.EduvizeNSPPicker.mount(root,{initial,interactivePreview:true,preservePreview:true,atomicPreviewChange:isWeather,preservePhysicalResolution:location.pathname==='/eduvize-svatky/config.html',reuseGeometryChanges:true,reuseQueryParams:isWeather?['kiosk_layout','kiosk_header']:[],onPreviewContext:isWeather?(frame,url)=>frame.contentWindow?.EduvizeWeatherApplyPreviewContext?.(url)===true:false,allowed:(w,h,o,st,b)=>isDocuments?window.EduvizeNSPPicker.contentAllowed(w,h,o,st,b):isWeather?weatherSegmentAllowed(w,h,o,st,b):true,previewUrl:state=>{const u=new URL(output(state));u.searchParams.set('preview','1');return u.href},onChange:state=>{try{localStorage.setItem(key,JSON.stringify(state))}catch{}if(isWeather&&mode.value!=='kiosk'&&mode.value!=='off'&&mode.value!=='signage'){mode.value='signage';mode.dispatchEvent(new Event('change',{bubbles:true}))}else if(!isDocuments&&!isWeather){mode.value='nsp'}syncMode()}});
 mode.addEventListener('change',syncMode);syncMode();
 let previewRefresh;document.addEventListener('input',refreshPreview);document.addEventListener('change',refreshPreview);function refreshPreview(event){if(root.contains(event.target)||!event.target.matches('input:not([type=password]):not([type=file]),select,textarea'))return;clearTimeout(previewRefresh);previewRefresh=setTimeout(()=>{picker.set(picker.get());syncMode()},250)}
 window.EduvizeSegmentSelection={setKioskGeometry:next=>picker.setKioskGeometry(next),kioskGeometry:()=>picker.kioskGeometry(),params:()=>picker.get(),url:()=>output(picker.get()),set:next=>{syncMode();picker.set(next);try{localStorage.setItem(key,JSON.stringify(picker.get()))}catch{}}};
