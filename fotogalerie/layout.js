@@ -24,7 +24,7 @@
   let orders=[items];
   if(options.smart!==false){const sorted=[...items].sort((a,b)=>ratio(a)-ratio(b));orders.push(sorted,[...sorted].reverse(),sorted.filter((_,i)=>i%2===0).concat(sorted.filter((_,i)=>i%2)));}
   if(options.style==='rows'){
-   const count=items.length,rows=width>height?Math.max(1,Math.round(Math.sqrt(count*height/width))):Math.ceil(count/2),per=Math.ceil(count/rows),out=[];
+   const count=items.length,rows=options.portraitKiosk?count:width>height?Math.max(1,Math.round(Math.sqrt(count*height/width))):Math.ceil(count/2),per=Math.ceil(count/rows),out=[];
    const groups=[];for(let i=0;i<count;i+=per)groups.push(items.slice(i,i+per));
    const weights=groups.map(g=>1/g.reduce((s,i)=>s+ratio(i),0)),sum=weights.reduce((a,b)=>a+b,0);let y=0;
    groups.forEach((g,i)=>{const h=(height-gap*(groups.length-1))*weights[i]/sum,total=g.reduce((s,i)=>s+ratio(i),0);let x=0;g.forEach(item=>{const w=(width-gap*(g.length-1))*ratio(item)/total;out.push({item,x,y,w,h});x+=w+gap;});y+=h+gap;});
@@ -33,7 +33,8 @@
   let best=null,score=Infinity;
   for(const order of orders)for(const tree of trees(order)){
    const cells=place(tree,0,0,width,height,gap),cost=cells.reduce((s,c)=>{const r=c.w/c.h,loss=1-Math.min(r/ratio(c.item),ratio(c.item)/r);return s+loss*loss*c.w*c.h/(width*height)+(loss>(Number(options.crop)||0)/100?.08:0);},0);
-   if(cost<score){score=cost;best=cells;}
+   const mean=1/cells.length,balance=options.portraitKiosk?cells.reduce((sum,c)=>{const area=c.w*c.h/(width*height);return sum+(area-mean)**2;},0)*.25:0;
+   if(cost+balance<score){score=cost+balance;best=cells;}
   }
   return decorate(best||[],options);
  }
