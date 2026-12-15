@@ -29,7 +29,7 @@ export function createAnalogDial({id, className = ''} = {}) {
     if (width && width !== lastWidth) {
       lastWidth = width;
       const sizes = {
-        border: Math.max(2, width * .018),
+        border: Math.max(2, width / 55),
         tick: Math.max(1, width * .009),
         center: Math.max(4, width * .041),
         number: Math.max(11, Math.min(40, width * .073)),
