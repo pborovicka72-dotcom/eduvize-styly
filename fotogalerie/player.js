@@ -139,7 +139,7 @@
   $('gallery-browser-return').hidden=true;
   if(!entries.length){host.replaceChildren(stateNode('Album zatím neobsahuje vybrané fotografie nebo videa.'));renderChrome({title:'Fotogalerie',footer:false});return;}
   const panel=document.createElement('div');panel.className='gallery-browser gallery-photo-catalog';
-  if(browse?.level==='album'||selectedGroup!==null){const back=document.createElement('button');back.type='button';back.className='gallery-browser-back edu-navigation-button';back.textContent='← Zpět na alba';back.onclick=()=>{$('gallery-browser-return').click();};panel.append(back);}
+  if(browse?.level==='album'||selectedGroup!==null){const back=document.createElement('button');back.type='button';back.className='gallery-browser-back edu-navigation-button edu-gallery-albums-button';back.setAttribute('aria-label','Alba');back.innerHTML=$('gallery-browser-return').innerHTML;back.onclick=()=>{$('gallery-browser-return').click();};panel.append(back);}
   const grid=document.createElement('div');grid.className='gallery-browser-grid edu-catalog-grid';
   entries.forEach((item,index)=>{
    const card=document.createElement('button');card.type='button';card.className='gallery-browser-card edu-catalog-card'+(grouped?'':' gallery-photo-card');
