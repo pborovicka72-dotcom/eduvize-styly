@@ -189,7 +189,9 @@
   html.classList.toggle('edu-menu-app-header',html.dataset.kioskHeader==='light'&&(styleOne||p.mode==='kiosk'));
   root.document.documentElement.dataset.outputMode=p.mode;
   root.document.documentElement.dataset.outputInteraction=p.interaction;
+  const previousGeometry=root.EduvizePublishedOutput?.metrics?.geometry;
   root.EduvizePublishedOutput=Object.freeze({id:snapshot.id,presentation:p,metrics});
+  if(previousGeometry&&(previousGeometry.width!==geometry.width||previousGeometry.height!==geometry.height))root.dispatchEvent(new Event('eduvize-output-presentation-change'));
   root.EduvizeOutputFrame?.apply?.({geometry,header,mode:p.mode,interaction:p.interaction});
   if(p.mode==='nsp')applyOutputHeader(metrics);
   else if(p.mode==='kiosk')applyOuterFrame();
