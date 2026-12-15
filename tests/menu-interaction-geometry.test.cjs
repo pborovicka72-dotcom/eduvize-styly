@@ -7,14 +7,18 @@ const window = {};
 vm.runInNewContext(fs.readFileSync(new URL('../design-system/nsp-geometry.js', `file://${__filename}`), 'utf8'), { window });
 const { interactionAllowed, layouts } = window.EduvizeNSPLayouts;
 
-test('Shared interaction defaults to allowed for every application and segment', () => {
-  for (const app of ['menu', 'documents', 'weather', 'news', 'school-systems', 'kiosk', 'gallery', 'school-calendar', 'holidays']) {
-    for (const orientation of Object.keys(layouts)) {
-      for (const segments of Object.values(layouts[orientation])) {
-        for (const rect of segments) assert.equal(interactionAllowed(...rect, app, 'nsp'), true, `${app}: ${rect}`);
-      }
-    }
+test('Small and long horizontal segments are display-only except for Holidays', () => {
+  for (const app of ['menu', 'documents', 'weather', 'news', 'school-systems', 'kiosk', 'gallery', 'school-calendar', 'transport', 'day-progress', 'wisdom']) {
+    assert.equal(interactionAllowed(...layouts.landscape[6][2], app, 'nsp'), false, `${app}: small`);
+    assert.equal(interactionAllowed(...layouts.landscape[8][1], app, 'nsp'), false, `${app}: long strip`);
+    assert.equal(interactionAllowed(...layouts.portrait[3][0], app, 'nsp'), false, `${app}: portrait template strip`);
+    assert.equal(interactionAllowed(2400, 800, app, 'nsp'), false, `${app}: long strip above minimum height`);
+    assert.equal(interactionAllowed(...layouts.landscape[6][0], app, 'nsp'), true, `${app}: narrow tall`);
+    assert.equal(interactionAllowed(...layouts.portrait[3][2], app, 'nsp'), true, `${app}: portrait narrow tall`);
   }
+  assert.equal(interactionAllowed(...layouts.landscape[6][2], 'holidays', 'nsp'), true);
+  assert.equal(interactionAllowed(2400, 800, 'holidays', 'nsp'), true);
+  assert.equal(interactionAllowed(...layouts.landscape[6][2], 'menu', 'web'), true);
 });
 
 test('Content and kiosk segment exceptions remain independent of interaction default', () => {
