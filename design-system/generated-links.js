@@ -121,9 +121,11 @@
  }
  function displayTitle(item){const type=outputs[item.output]||'Výstup',name=(item.label||item.sourceName||item.appName||'').trim();let title=name.startsWith(type+' - ')?name:type+' - '+name;if(item.app==='gallery'&&item.sourceName&&name!==item.sourceName&&!name.includes(item.sourceName))title+=' · '+item.sourceName;if(item.variantName&&name!==item.variantName&&!name.includes(item.variantName))title+=' · '+item.variantName;return title;}
  function cardDetails(item){const parts=[];if(item.sourceName&&item.sourceName!==item.appName&&item.sourceName!==item.label)parts.push(item.sourceName);if(item.output==='nsp')parts.push(item.orientation==='portrait'?'Na výšku':'Na šířku','Styl '+item.style,dimensions(item));else if(item.output==='kiosk')parts.push('Kiosek',item.orientation==='portrait'?'Na výšku':'Na šířku',item.details);else parts.push('Běžná stránka');parts.push(interactionInfo(item).label);return parts.filter(Boolean).join(' · ');}
+ const publicationDateFormat=new Intl.DateTimeFormat('cs-CZ',{timeZone:'Europe/Prague',day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
  function linkRow(item){
   const card=el('article','','edu-link-card'),top=el('div','','edu-link-card__top'),identity=el('div','','edu-link-card__identity');
-  identity.append(el('h3',displayTitle(item)),el('p',cardDetails(item),'edu-admin__hint'));
+  const published=el('time','Publikováno '+publicationDateFormat.format(new Date(item.copiedAt)),'edu-link-card__published');published.dateTime=item.copiedAt;
+  identity.append(el('h3',displayTitle(item)),el('p',cardDetails(item),'edu-admin__hint'),published);
   const quick=el('div','','edu-link-quick'),copy=button('Kopírovat');copy.classList.remove('edu-admin__button--secondary');
   copy.onclick=async()=>{try{const c=await readContext(item.profileId);c.check();await (clipboardWrite||navigator.clipboard.writeText.bind(navigator.clipboard))(item.url);c.check();notify('Odkaz zkopírován.');}catch(error){notify(error.code==='LIBRARY_CONTEXT_CHANGED'?error.message:'Odkaz se nepodařilo zkopírovat.');}};
   const open=el('a','Otevřít','edu-admin__button edu-admin__button--secondary edu-link-open');open.href=item.url;open.target='_self';open.rel='noopener noreferrer';open.dataset.eduOpenOutput='';
@@ -170,7 +172,7 @@
   c.check();return found?{id:found.id,url:found.url,output:found.output}:null;
  }
  root.EduvizeGeneratedLinks=Object.freeze({remember,refresh,outputUrl,publishedFor,interactionInfo,interactionBadge,initialProfile});
- const css=document.createElement('link');css.rel='stylesheet';css.href=BASE+'design-system/generated-links.css?v=20261123-group-spacing-r1';document.head.append(css);installClipboard();
+ const css=document.createElement('link');css.rel='stylesheet';css.href=BASE+'design-system/generated-links.css?v=20261215-published-date-r1';document.head.append(css);installClipboard();
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
  function synchronize(){authEpoch++;readGeneration++;activeRead?.abort();activeRead=null;activeViewContext=null;viewRead=null;retainedRead=false;loading=true;readIncomplete=false;items=[];if(panel){syncProfileUi();panel.querySelector('[data-link-status]').textContent='Načítám odkazy profilu…';draw();}clearTimeout(reloadTimer);reloadTimer=setTimeout(()=>{void resumeVisible();},100);}
  function authContext(){const auth=root.EduvizeAdminAuth,state=auth?.status()||{},selectedScope=scope();return JSON.stringify([state.connected,state.schoolId||'',state.profileId||'',selectedScope,auth?.getToken(selectedScope)||'']);}

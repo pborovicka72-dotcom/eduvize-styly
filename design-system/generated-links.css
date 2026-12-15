@@ -70,6 +70,7 @@ body>.edu-link-feedback[hidden]{display:none!important}
 .edu-link-card__identity{grid-column:2}
 .edu-link-card h3{white-space:normal;overflow:visible;text-overflow:clip;margin:0 0 4px}
 .edu-link-card__identity>p{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
+.edu-link-card__published{display:block;margin-top:4px;color:var(--ev-muted,var(--edu-admin-muted));font-size:.8em;line-height:1.35}
 .edu-link-quick{grid-column:2;justify-content:flex-start;gap:8px 10px}
 .edu-link-more>.edu-link-card__actions{justify-content:flex-start;align-items:center;gap:12px 24px}
 @media(max-width:700px){.edu-link-card{padding:14px}.edu-link-card__top{grid-template-columns:64px minmax(0,1fr);column-gap:12px}.edu-link-segment[role=img]{max-width:64px}.edu-link-quick{grid-column:1/-1}.edu-link-group__items{padding:0 10px 10px}}
