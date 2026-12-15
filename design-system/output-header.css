@@ -225,6 +225,19 @@ html[data-kiosk-app="documents"][data-output-mode] .edu-document-navigation-acti
 html[data-kiosk-app="documents"][data-output-mode] .edu-document-navigation-actions[hidden]{display:none!important}
 html[data-kiosk-app="documents"][data-output-mode] .edu-document-navigation .controls{justify-content:center!important;padding:0!important;margin:0!important}
 html[data-kiosk-app="gallery"][data-output-mode] .gallery-display footer>.gallery-controls{grid-column:2;justify-self:center}
+/* Gallery album navigation occupies the footer action slot and uses the shared button treatment. */
+html[data-kiosk-app="gallery"][data-output-mode] .gallery-display footer>#gallery-browser-return{
+ grid-column:1!important;grid-row:1!important;justify-self:start!important;align-self:center!important;
+ width:max-content!important;max-width:100%;margin:0!important;gap:.45em!important;
+}
+html[data-kiosk-app="gallery"][data-output-mode] .gallery-display footer>#gallery-browser-return[hidden]{display:none!important}
+html[data-kiosk-app="gallery"][data-output-mode] .edu-gallery-albums-button svg{width:1.15em;height:1.15em;flex:none}
+/* NSP compactness follows the selected physical segment, not the browser viewport. */
+html[data-kiosk-app="gallery"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) .edu-gallery-albums-button .edu-gallery-albums-label{display:none!important}
+html[data-kiosk-app="gallery"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) .edu-gallery-albums-button{
+ width:var(--edu-footer-pager-size)!important;min-width:var(--edu-footer-pager-size)!important;
+ padding:0!important;justify-content:center!important;
+}
 html[data-kiosk-app][data-output-mode] .edu-output-footer>.footer-caption{grid-column:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 html[data-kiosk-app][data-output-mode] .edu-output-footer>.edu-footer-meta{grid-column:3;justify-self:end;min-width:0;overflow:hidden;text-overflow:ellipsis}
 /* A source-only footer uses its full width and never occupies a third row. */
