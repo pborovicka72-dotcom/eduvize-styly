@@ -306,9 +306,19 @@
    return lock(scope(c),async()=>{
     current(c);
     if(savedCommit&&(c.appId!=='day-progress'||savedCommit.profileId!==c.profileId||savedCommit.appId!==c.appId||!Number.isSafeInteger(savedCommit.revision)||savedCommit.revision<1))fail('INVALID_SAVED_COMMIT','Uložené nastavení se změnilo. Zkuste akci znovu.');
-    let draft=await call(c,()=>options.draft({savedCommit,purpose:c.appId==='day-progress'?'lookup':'copy'}));
+    // Gallery's saved-album read and output-slot read are independent GETs.
+    // Start them together so OneDrive latency does not delay the registry lookup.
+    let draft,binding;
+    if(c.appId==='gallery'){
+     [draft,binding]=await Promise.all([
+      call(c,()=>options.draft({savedCommit,purpose:'copy'})),lookup(c)
+     ]);
+    }else{
+     draft=await call(c,()=>options.draft({savedCommit,purpose:c.appId==='day-progress'?'lookup':'copy'}));
+     binding=await lookup(c);
+    }
     if(!variantMatches(c,draft))fail('SAVED_VARIANT_MISMATCH','Uložený formát nebo varianta výstupu se změnily. Uložte nastavení a zkuste kopírování znovu.');
-    const binding=await lookup(c),existing=binding.output;
+    const existing=binding.output;
     if(existing?.state==='revoked')fail('OUTPUT_REVOKED','Tento odkaz byl odvolán. Ověřte používaný výstup.');
     if(existing?.state==='published'){
      const published=binding.verifiedPublic||await call(c,()=>client.getPublicOutput(existing.id));
