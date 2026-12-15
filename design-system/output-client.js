@@ -64,12 +64,12 @@
     throw new TypeError('Invalid child renderer policy path');
    const value=await request('/api/public/v1/outputs/'+parentOutputId+'/children/'+refId,'GET',undefined,undefined,false,contentOptions);
    const invalid=()=>{throw new OutputError(502,'INVALID_RESPONSE','Server vrátil neplatné přiřazení vloženého výstupu.');};
-   if(!value||Array.isArray(value)||value.schemaVersion!==2||value.parentOutputId!==parentOutputId||value.refId!==refId||value.outputId!==refId||value.appId!==appId||
+   if(!value||Array.isArray(value)||value.schemaVersion!==2||value.parentOutputId!==parentOutputId||value.refId!==refId||typeof value.outputId!=='string'||!/^[a-f0-9]{32}$/.test(value.outputId)||value.appId!==appId||
       value.parentPublishedRevision!==parentPublishedRevision||!Number.isSafeInteger(value.publishedRevision)||value.publishedRevision<0||
-      !value.renderer||value.renderer.policyId!==rendererPolicy||value.renderer.url!==rendererPath+'?edu-output='+refId)invalid();
+      !value.renderer||value.renderer.policyId!==rendererPolicy||value.renderer.url!==rendererPath+'?edu-output='+value.outputId)invalid();
    let renderer;try{renderer=new URL(value.renderer.url,origin);}catch{invalid();}
    if(renderer.origin!==origin||renderer.username||renderer.password||renderer.pathname!==rendererPath||renderer.hash||
-      [...renderer.searchParams.keys()].length!==1||renderer.searchParams.get('edu-output')!==refId)invalid();
+      [...renderer.searchParams.keys()].length!==1||renderer.searchParams.get('edu-output')!==value.outputId)invalid();
    return value;
   }
   return Object.freeze({
