@@ -36,6 +36,7 @@
       if(item.key==='school-systems'){
         setting.textContent='';
         if(!status.schoolId)setting.textContent='Vyberte školu';
+        else if(!systems)setting.textContent='Načítám nastavení…';
         else if(systems?.error)setting.textContent='Nepodařilo se načíst';
         else if(!systems?.connected)setting.textContent='Připojte školní systém';
         else if(!systems?.editable)setting.textContent='Úprava v aplikaci';
