@@ -144,10 +144,9 @@
   const covers=grouped?await Promise.all(entries.map(async item=>{if(!item.cover)return null;try{const url=await G.mediaUrl(album,item.cover),image=new Image();image.src=url;await image.decode();return url;}catch{return null;}})):[];
   if(ticket!==generation)return;
   entries.forEach((item,index)=>{
-   const card=document.createElement('button');card.type='button';card.className='gallery-browser-card edu-catalog-card'+(grouped?'':' gallery-photo-card');
+   const card=document.createElement('button');card.type='button';card.className='gallery-browser-card edu-catalog-card'+(grouped?' gallery-album-card':' gallery-photo-card');
    const thumbnail=document.createElement('span');thumbnail.className=grouped?'gallery-browser-icon edu-catalog-icon':'gallery-photo-thumbnail';
-   if(grouped&&covers[index]){const image=document.createElement('img');image.className='gallery-album-cover';image.alt='';image.src=covers[index];thumbnail.append(image);}
-   else if(grouped)thumbnail.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+   if(grouped)thumbnail.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
    else if(item.mime.startsWith('image/')){
     const image=document.createElement('img');image.alt='';image.loading='lazy';image.decoding='async';
     void G.mediaUrl(album,item).then(url=>{if(ticket===generation)image.src=url;}).catch(()=>{});
@@ -155,6 +154,7 @@
    }else thumbnail.textContent='▶';
    const title=document.createElement('strong');title.className='edu-catalog-title';title.textContent=grouped?item.title:G.caption(album,item,index)||item.name||'Fotografie '+(index+1);
    const action=document.createElement('span');action.className='gallery-browser-action edu-catalog-foot';action.append(Object.assign(document.createElement('span'),{textContent:grouped?item.count+' fotografií':''}),Object.assign(document.createElement('span'),{className:'arrow',textContent:'→'}));
+   if(grouped&&covers[index]){const cover=document.createElement('img');cover.className='gallery-album-background';cover.alt='';cover.src=covers[index];card.append(cover);}
    card.append(thumbnail,title,action);
    card.onclick=()=>{if(grouped){selectedGroup=item.id;selectedPhoto=null;startAlbumPlayback();}else{selectedPhoto=item.id;page=index;void show();}};
    grid.append(card);
