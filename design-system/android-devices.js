@@ -95,7 +95,7 @@
    $('screen-place-list').replaceChildren(...places.map(screen=>{
     const row=document.createElement('div');row.className='screen-place-row';
     const description=paired.get(screen.id),label=document.createElement('span'),actions=document.createElement('span');
-    label.append(text('strong',screen.name),text('small',(screen.role==='kiosk'?'Kiosek':'Obrazovka')+' · '+(description?.online?'Online':description?'Spárováno · offline':'Čeká na spárování')));
+    label.append(text('strong',screen.name),text('small',(screen.role==='kiosk'?'Kiosek':'Obrazovka')+' · '+(description?.online?'Online':description?'Spárováno · aplikace bez spojení':'Čeká na spárování')));
     actions.className='screen-place-actions';
     const rename=text('button','Přejmenovat');rename.type='button';rename.className='edu-admin__button edu-admin__button--secondary';
     rename.onclick=async()=>{const name=prompt('Nový název místa',screen.name)?.trim();if(!name||name===screen.name)return;rename.disabled=true;try{await request('/api/account/screens/'+encodeURIComponent(screen.id),{method:'PUT',body:JSON.stringify({name,profileId:screen.profileId,role:screen.role,state:'declared',expectedRevision:screen.revision})},true);await load();}catch(e){say('screen-place-status',e.message);}finally{rename.disabled=false;}};
@@ -115,7 +115,7 @@
     const seen=typeof d.lastSeen==='number'?new Intl.DateTimeFormat('cs-CZ',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Prague'}).format(new Date(d.lastSeen*1000)):'Dosud se nepřipojilo';
     const hasUpdate=release&&typeof d.appVersionCode==='number'&&d.appVersionCode<release.versionCode;
     const diagnostic=d.diagnostics||{};
-    details.append(text('strong',names.get(d.screenId)),text('small',(d.online?'Online':'Offline')+' · '+(d.appVersionName?'APK '+d.appVersionName+' · ':'')+'Naposledy '+seen),
+    details.append(text('strong',names.get(d.screenId)),text('small',(d.online?'Online':'Aplikace bez spojení')+' · '+(d.appVersionName?'APK '+d.appVersionName+' · ':'')+'Naposledy '+seen),
       text('small','Režim: '+(d.currentMode==='player'?'Přehrávač':d.currentMode==='kiosk'?'Kiosek':'nezjištěn')+' · Kiosek '+(d.modeOutputs?.kiosk?'přiřazen':'nepřiřazen')+' · Přehrávač '+(d.modeOutputs?.player?'přiřazen':'nepřiřazen')),
       text('small','PIN správy: '+(d.managementPinSet?'nastaven':'nenastaven')+(diagnostic.androidVersion?' · Android '+diagnostic.androidVersion:'')+
         (diagnostic.lastFailureKind?' · Poslední výpadek: '+diagnostic.lastFailureKind+(diagnostic.lastFailureAt?' ('+diagnostic.lastFailureAt+')':''):'')));
