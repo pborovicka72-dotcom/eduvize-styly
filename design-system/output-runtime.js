@@ -291,7 +291,7 @@
   }
   const visibility=()=>{if(!root.document.hidden)refresh();};
   const resize=()=>{if(stopped||root.parent===root)return;if(running){viewportPending=true;return;}void refresh();};
-  const publicationKey=options.appId==='wisdom'?'wisdom':options.appId==='kiosk'?'kiosk':null;
+  const publicationKey=['documents','wisdom','kiosk'].includes(options.appId)?options.appId:null;
   const poll=()=>{if(!root.document.hidden)refresh();};
   const cancelPoll=publicationKey?refreshPolicy.every(publicationKey,poll,60000):(()=>{const timer=root.setInterval(poll,60000);return()=>root.clearInterval(timer);})();
   function stop(){if(stopped)return;stopped=true;cancelPoll();root.cancelAnimationFrame(headerFrame);headerObserver.disconnect();root.document.removeEventListener('visibilitychange',visibility);root.removeEventListener('resize',resize);controller.abort();renderAbort?.abort();}
