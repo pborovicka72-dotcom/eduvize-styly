@@ -8,16 +8,16 @@
   <link rel="stylesheet" href="./design-system/admin-tokens.css">
   <link rel="stylesheet" href="./design-system/admin-components.css">
   <link rel="stylesheet" href="./design-system/admin-shell.css">
-  <link rel="stylesheet" href="./design-system/service-overview.css?v=20261216-r2">
+  <link rel="stylesheet" href="./design-system/service-overview.css?v=20261216-global-r1">
   <script src="./design-system/admin-auth.js"></script>
-  <script defer src="./design-system/service-overview.js?v=20261216-r2"></script>
+  <script defer src="./design-system/service-overview.js?v=20261216-global-r1"></script>
 </head>
 <body class="ev-admin">
   <main class="edu-admin-page service-overview">
     <a class="service-back" href="./aplikace.html#prehled">← Správa Eduvize</a>
     <p class="service-eyebrow">EDUVIZE · SPRÁVA SLUŽBY</p>
     <h1>Servisní přehled aplikací</h1>
-    <p class="service-intro">Přehled skutečné četnosti kontroly zdrojů. Interval školních systémů lze upravit pro vybranou školu; ostatní intervaly jsou pevná pravidla aplikací.</p>
+    <p class="service-intro">Správce Eduvize nastavuje interval pro každou aplikaci. Zvolená hodnota platí jednotně pro všechny školy.</p>
     <p id="service-access" role="status">Ověřuji oprávnění…</p>
     <section id="service-content" hidden>
       <div class="service-toolbar">
@@ -30,7 +30,7 @@
           <tbody id="service-rows"></tbody>
         </table>
       </div>
-      <p class="service-note">Interval kontroly nevyjadřuje stáří dat u jejich původního poskytovatele. Čas posledního úspěšného načtení se nyní centrálně nesbírá, proto jej zde neuvádíme.</p>
+      <p class="service-note">Interval kontroly nevyjadřuje stáří dat u jejich původního poskytovatele. Nová hodnota se projeví při další kontrole nastavení ve výstupech.</p>
     </section>
   </main>
 </body>
