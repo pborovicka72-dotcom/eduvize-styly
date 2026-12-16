@@ -64,6 +64,7 @@
   const button=(text,secondary=true)=>{const e=make('button',text,'edu-admin__button'+(secondary?' edu-admin__button--secondary':''));e.type='button';return e;};
   const fingerprint=value=>JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b))):v);
   const visibleCopyActions=new Map();
+  const saveActions=new Map();
   function selection(){const own=root.EduvizeAdminAuth?.status();if(own?.schoolId&&own.profileId)return own.profileId;const query=new URL(location.href).searchParams.get('edu-profile');if(query&&/^[a-f0-9]{32}$/.test(query))return query;try{const id=localStorage.getItem(SELECTION);return /^[a-f0-9]{32}$/.test(id||'')?id:'';}catch{return '';}}
   function select(id){try{if(id)localStorage.setItem(SELECTION,id);else localStorage.removeItem(SELECTION);}catch{}const u=new URL(location.href);if(id)u.searchParams.set('edu-profile',id);else u.searchParams.delete('edu-profile');history.replaceState(null,'',u.href);root.dispatchEvent(new Event('eduvize-profile-selected'));}
   function manageUrl(id){const u=new URL(ACCOUNT);if(id)u.searchParams.set('edu-profile',id);u.hash='configurations';return u.href;}
@@ -547,6 +548,11 @@
       say(dirty()?'Nastavení bylo uloženo, ale ve formuláři vznikly další neuložené změny.':statusMessages.saved(copy?lastProfileCommit?.outputUpdated:null),dirty()?'dirty':'saved');
     });
     const saveProfileWork=(options=null)=>adapter.app==='documents'?saveDocumentsProfileWork(options):legacySaveProfileWork(options);
+    saveActions.set(adapter.app,async()=>{
+      const result=await saveProfileWork();
+      if(errorText||dirty()||needsLogin||needsReload)throw Error(errorText||'Nastavení se nepodařilo uložit.');
+      return result;
+    });
     visibleCopyActions.set(adapter.app,()=>{
       if(!ready||!initialized||!identityVerified||!profileId||tracked!==profileId||activeId()!==profileId||needsReload||profileApplyFailed||busy)throw Error('Nejprve dokončete načtení nastavení.');
       const readVisible=()=>adapter.app==='documents'&&nativeDeparture?nativeDeparture.read():adapter.read();
@@ -876,7 +882,7 @@
     ui.select.onchange=async()=>{const id=ui.select.value;if(!id)return;ui.select.disabled=true;try{if(root.EduvizeProfileBeforeSwitch&&!await root.EduvizeProfileBeforeSwitch()){ui.select.value=root.EduvizeAdminAuth.status().profileId;return;}await root.EduvizeAdminAuth.selectProfile(id);select(id);}catch(e){ui.status.textContent=e.message;}finally{ui.select.disabled=false;}};
     watchAuth(refresh);const initialError=await refresh();root.EduvizeProfileHydration?.finish(initialError||null);
   }
-  root.EduvizeProfiles=Object.freeze({assertOutputContext,outputContextVersion:'profile-applied-v1',transportApplyBoundary:'superseded-v1',statusMessages,createStatus,statusFor:app=>recoverySinks.get(app)||null,captureVisibleCopy:app=>{const capture=visibleCopyActions.get(app);if(!capture)throw Error('Viditelné nastavení výstupu není připravené.');return capture();},departureChoice,mountNativeDeparture,mount,manager,picker,fields,segment,applySegment,apps,request,fingerprint});
+  root.EduvizeProfiles=Object.freeze({assertOutputContext,outputContextVersion:'profile-applied-v1',transportApplyBoundary:'superseded-v1',statusMessages,createStatus,statusFor:app=>recoverySinks.get(app)||null,captureVisibleCopy:app=>{const capture=visibleCopyActions.get(app);if(!capture)throw Error('Viditelné nastavení výstupu není připravené.');return capture();},saveCurrent:app=>{const save=saveActions.get(app);if(!save)throw Error('Ukládání nastavení není připravené.');return save();},departureChoice,mountNativeDeparture,mount,manager,picker,fields,segment,applySegment,apps,request,fingerprint});
   function start(){const profiles=document.getElementById('configurations');if(profiles)manager(profiles);if(root.EduvizeProfileAdapter){mount(root.EduvizeProfileAdapter);}}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
   root.addEventListener('eduvize-profile-adapter-ready',()=>{mount(root.EduvizeProfileAdapter);});
