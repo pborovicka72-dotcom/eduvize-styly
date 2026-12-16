@@ -546,6 +546,17 @@ html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) :is(#browse
  border-radius:var(--ev-icon-radius,10px)!important;background:var(--ev-secondary)!important;color:var(--ev-secondary-text)!important;
 }
 html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) :is(#browse,#stage,#tiles) .edu-catalog-icon svg{width:60%!important;height:60%!important}
+/* Album covers remain untouched; only the text carries an opaque reading surface. */
+html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) :is(#browse,#stage,#tiles) .gallery-album-card{position:relative!important;isolation:isolate}
+html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) :is(#browse,#stage,#tiles) .gallery-album-card>.gallery-album-background{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;z-index:0!important;pointer-events:none!important}
+html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) :is(#browse,#stage,#tiles) .gallery-album-card::after{content:none!important}
+html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) :is(#browse,#stage,#tiles) .gallery-album-card>:not(.gallery-album-background){position:relative;z-index:2}
+html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) :is(#browse,#stage,#tiles) .gallery-album-card>.edu-catalog-title,
+html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) :is(#browse,#stage,#tiles) .gallery-album-card>.edu-catalog-foot{
+ box-sizing:border-box!important;width:fit-content!important;max-width:100%!important;align-self:flex-start!important;
+ padding:.3em .5em!important;border-radius:var(--ev-control-radius,10px)!important;
+ background:var(--ev-surface)!important;color:var(--ev-text)!important;
+}
 html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) :is(#browse,#stage,#tiles) .edu-catalog-title{
  font:600 var(--edu-catalog-title,28px)/1.2 var(--edu-admin-font,system-ui)!important;
  white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
