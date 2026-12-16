@@ -25,6 +25,6 @@
 .service-note{margin:12px 0 0;color:var(--edu-admin-muted,#53666b);font-size:13px;line-height:1.45}
 @media(max-width:700px){.service-overview{padding-top:20px}.service-toolbar button{width:100%}.service-overview th,.service-overview td{padding:11px 12px}}
 .service-interval{display:inline-flex;align-items:center;gap:8px;margin-right:8px;font-weight:600}
-.service-interval select{min-height:38px;padding:5px 8px;border:1px solid var(--edu-admin-border,#c3d6d9);border-radius:8px;background:var(--edu-admin-surface,#fff);color:inherit;font:inherit}
+.service-overview td select{min-height:38px;padding:5px 8px;margin-right:8px;border:1px solid var(--edu-admin-border,#c3d6d9);border-radius:8px;background:var(--edu-admin-surface,#fff);color:inherit;font:inherit}
 .service-overview td button{min-height:38px;padding:5px 12px;border:1px solid var(--edu-admin-border,#c3d6d9);border-radius:8px;background:var(--edu-admin-secondary,#dce9eb);color:inherit;font:inherit;font-weight:700;cursor:pointer}
 .service-overview td button:disabled{opacity:.55;cursor:default}
