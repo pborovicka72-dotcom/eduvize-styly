@@ -13,8 +13,6 @@ html[data-kiosk-app][data-kiosk-header="light"]:is(.kiosk-output,[data-kiosk-sty
 }
 html[data-kiosk-app][data-kiosk-header="light"]:is(.kiosk-output,[data-kiosk-style-one="true"],[data-kiosk-style-one-preview="menu"])
  :is(.edu-output-header,.calendar-header) :is(.edu-header-title,.edu-header-meta,.hero-details,.condition-label,.header-clock){color:inherit!important}
-html[data-kiosk-app][data-kiosk-header="light"]:is(.kiosk-output,[data-kiosk-style-one="true"],[data-kiosk-style-one-preview="menu"])
- :is(.edu-output-header,.calendar-header) :is(.edu-app-icon,[data-edu-app-icon]){display:none!important}
 html[data-kiosk-app][data-kiosk-header="dark"]:is(.kiosk-output,[data-kiosk-style-one="true"],[data-kiosk-style-one-preview="tiles"])
  :is(.edu-output-header,.calendar-header){background:var(--ev-primary)!important;color:var(--ev-primary-text)!important}
 html[data-output-mode="web"] .edu-output-header--flow{height:auto;max-height:none;min-height:var(--edu-header-height,96px);overflow:visible}
@@ -58,8 +56,6 @@ html[data-kiosk-app][data-output-mode] .edu-output-header :is(.brand,.edu-header
  min-width:0;max-width:100%;
 }
 
-/* The visible kiosk menu tile already carries the application identity. */
-html[data-kiosk-app].kiosk-output.edu-menu-app-header .edu-output-header .edu-app-icon{display:none!important}
 
 /* Shared touch target follows the metric-icon scale (nameday, weather details). */
 html[data-kiosk-app][data-output-mode]{--edu-navigation-size:clamp(44px,calc(var(--edu-text-label,24px)*1.1),56px)}
@@ -108,6 +104,14 @@ html[data-kiosk-app][data-output-mode] :is(.edu-navigation-button,.edu-paginatio
  display:inline-flex;align-items:center;justify-content:center;gap:.4em;
  touch-action:manipulation;text-decoration:none;
 }
+html[data-kiosk-app][data-output-mode] button.edu-button-has-arrow{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:.4em!important;
+}
+html[data-kiosk-app][data-output-mode] button.edu-button-has-arrow:is([hidden],.hidden){display:none!important}
+html[data-kiosk-app][data-output-mode] button.edu-button-has-arrow>.edu-button-arrow{
+ display:block!important;width:1em!important;height:1em!important;flex:0 0 1em!important;
+ align-self:center!important;font-size:var(--edu-footer-control-font,20px)!important;
+}
 html[data-kiosk-app][data-output-mode] :is(.edu-navigation-button,.edu-pagination-button,.edu-kiosk-pagination:not(.edu-auto-pagination) button,.news-page-controls button,#navigation button):disabled{
  opacity:.4!important;cursor:default!important;
 }
@@ -128,11 +132,12 @@ html[data-kiosk-app][data-output-mode] [data-sis-automatic="true"] .edu-paginati
 html[data-kiosk-app][data-output-mode]{
  --edu-footer-text-size:20px;
  --edu-footer-control-size:44px;
+ --edu-footer-pager-size:44px;
  --edu-footer-control-font:20px;
 }
 html[data-kiosk-app][data-output-mode] :is(
  footer,.footer,.sis-footer,#menu-source,#news-footer,footer[data-edu-source-details]
-){font-size:var(--edu-footer-text-size)!important;line-height:1.3!important;color:var(--ev-muted,var(--ev-text))!important}
+){font-family:var(--edu-admin-font,system-ui)!important;font-size:var(--edu-footer-text-size)!important;line-height:1.3!important;color:var(--ev-muted,var(--ev-text))!important}
 html[data-kiosk-app][data-output-mode] :is(
  footer,.footer,.sis-footer,#news-footer
 ) :is(.footer-caption,#news-source,.updated,[data-edu-source-details]){font-size:inherit!important;line-height:inherit!important}
@@ -140,11 +145,16 @@ html[data-kiosk-app][data-output-mode] :is(
  .edu-pagination,.edu-kiosk-pagination,.news-page-controls,#news-pages,
  .sis-ov-pager,.gallery-controls,#stage .footer nav[aria-label="Stránkování"]
 ){align-items:center!important;justify-content:center;gap:12px!important;flex-wrap:wrap;min-width:0}
+/* A nav has block display by default, where gap does not separate its children. */
+html[data-kiosk-app="gallery"][data-output-mode] .gallery-controls{
+ display:flex!important;
+ flex-wrap:nowrap!important;
+}
 html[data-kiosk-app][data-output-mode] :is(
  .edu-pagination-button,.edu-kiosk-pagination:not(.edu-auto-pagination) button,
  .news-page-controls button,#news-pages button,#stage .footer nav[aria-label="Stránkování"] button,
  .gallery-controls button,.sis-ov-pager button
-){box-sizing:border-box!important;min-height:var(--edu-footer-control-size)!important;
+){box-sizing:border-box!important;min-height:var(--edu-footer-pager-size)!important;
  padding:8px 18px!important;border:1px solid var(--ev-border)!important;
  border-radius:var(--ev-control-radius,10px)!important;background:var(--ev-secondary)!important;
  color:var(--ev-secondary-text)!important;font:550 var(--edu-footer-control-font)/1.2 var(--edu-admin-font,system-ui)!important;
@@ -155,27 +165,41 @@ html[data-kiosk-app][data-output-mode] :is(
 ){display:inline-block!important;min-width:3ch;font:500 var(--edu-footer-control-font)/1.2 var(--edu-admin-font,system-ui)!important;
  color:var(--ev-muted,var(--ev-text))!important;font-variant-numeric:tabular-nums!important;
  white-space:nowrap!important;text-align:center!important}
+/* A captioned pager button and its arrow-only form occupy the same box. */
+html[data-kiosk-app][data-output-mode] :is(#menu-source,#news-footer,#stage,body) :is(
+ .edu-pagination,.edu-kiosk-pagination:not(.edu-auto-pagination),#news-pages,
+ .sis-ov-pager,.gallery-controls,nav[aria-label="Stránkování"]
+)>button{
+ box-sizing:border-box!important;height:var(--edu-footer-pager-size)!important;
+ min-height:var(--edu-footer-pager-size)!important;max-height:var(--edu-footer-pager-size)!important;
+ padding-block:0!important;
+}
 html[data-kiosk-app][data-output-mode] #stage .footer nav[aria-label="Stránkování"] #page{display:inline-block!important}
 html[data-kiosk-app][data-output-mode] :is(.edu-pagination-status,.edu-kiosk-pagination>span,#news-page,#page-info,#pageLabel,#page-info-static)[hidden],
 html[data-kiosk-app][data-output-mode] :is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.sis-ov-pager)[hidden]{display:none!important}
+html[data-kiosk-app][data-output-mode] [data-edu-single-page]{display:none!important}
 html[data-kiosk-app][data-output-mode] :is(#news-footer,.gallery-display footer,#stage .footer){gap:12px!important}
 html[data-kiosk-app="news"][data-output-mode] #news-footer{flex-wrap:wrap}
 html[data-kiosk-app="news"][data-output-mode] #news-source{flex:1 1 12em;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* The transparent footer is the shared default: source at left, actions centered, secondary data at right. */
 html[data-kiosk-app][data-output-mode]{
- --edu-content-footer-gap:clamp(8px,calc(var(--edu-output-physical-vmin,1vmin)*1.4),28px);
+ /* Adjacent segments share a baseline even when their widths differ. */
+--edu-content-footer-gap:12px;
  --edu-footer-row-height:80px;
  --edu-footer-padding-block:2px;
  --edu-footer-padding-inline:0px;
  --edu-footer-background:transparent;
+ /* Keep the same three tracks with or without interactive buttons. */
+ --edu-footer-center-reserve:min(40%,340px);
 }
+html[data-kiosk-app="gallery"][data-output-mode]{--edu-footer-center-reserve:min(55%,780px)}
 html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.gallery-display footer,.edu-document-navigation,#stage .footer,.edu-output-footer),
 html[data-kiosk-app][data-output-mode] .shell>footer.footer{
  box-sizing:border-box!important;height:var(--edu-footer-row-height)!important;min-height:var(--edu-footer-row-height)!important;
  padding:var(--edu-footer-padding-block) var(--edu-footer-padding-inline)!important;
  background:var(--edu-footer-background)!important;
- display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,var(--edu-footer-center-reserve)) minmax(0,1fr)!important;
  align-items:end!important;align-content:end!important;gap:12px!important;
 }
 /* A footer inside a card uses the same dimensions, surface and typography as
@@ -202,7 +226,7 @@ html[data-kiosk-app][data-output-mode] .shell>footer.footer > :is(.edu-paginatio
 }
 html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source)>.edu-footer-meta,
 html[data-kiosk-app][data-output-mode] .shell>footer.footer>.edu-footer-meta{
- grid-column:3;justify-self:end;display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:0;
+ grid-column:3;justify-self:end;display:flex;align-items:flex-end;justify-content:flex-end;gap:12px;min-width:0;
 }
 /* Weather provenance and update details are equally legible. The pager keeps
    its own control size while the other footer text inherits one size. */
@@ -211,6 +235,12 @@ html[data-kiosk-app="weather"][data-output-mode] .shell>footer.footer > :is(span
  font-size:inherit!important;line-height:inherit!important;
 }
 html[data-kiosk-app="weather"][data-output-mode] .shell>footer.footer>.edu-footer-meta>span{white-space:nowrap}
+/* A portrait weather cell has one pager row and one text row. Keep the
+   calculation note beside the source so it cannot create a third line. */
+html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-portrait]
+ .shell>footer.footer[data-edu-footer-two-rows]>:first-child #feels-like-note:not([hidden]){
+ display:inline!important;white-space:nowrap!important;margin-left:.2em!important;
+}
 /* Low panoramic and header-only weather cells have no footer row. In these
    cells the shared grid must not restore a hidden footer as an implicit row. */
 html[data-kiosk-app="weather"][data-output-mode="nsp"]:is([data-weather-strip],[data-weather-header-only]) .shell>footer.footer{
@@ -225,6 +255,19 @@ html[data-kiosk-app="documents"][data-output-mode] .edu-document-navigation-acti
 html[data-kiosk-app="documents"][data-output-mode] .edu-document-navigation-actions[hidden]{display:none!important}
 html[data-kiosk-app="documents"][data-output-mode] .edu-document-navigation .controls{justify-content:center!important;padding:0!important;margin:0!important}
 html[data-kiosk-app="gallery"][data-output-mode] .gallery-display footer>.gallery-controls{grid-column:2;justify-self:center}
+/* Gallery album navigation occupies the footer action slot and uses the shared button treatment. */
+html[data-kiosk-app="gallery"][data-output-mode] .gallery-display footer>#gallery-browser-return{
+ grid-column:1!important;grid-row:1!important;justify-self:start!important;align-self:center!important;
+ width:max-content!important;max-width:100%;margin:0!important;gap:.45em!important;
+}
+html[data-kiosk-app="gallery"][data-output-mode] .gallery-display footer>#gallery-browser-return[hidden]{display:none!important}
+html[data-kiosk-app="gallery"][data-output-mode] .edu-gallery-albums-button svg{width:1.15em;height:1.15em;flex:none}
+/* NSP compactness follows the selected physical segment, not the browser viewport. */
+html[data-kiosk-app="gallery"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) .edu-gallery-albums-button .edu-gallery-albums-label{display:none!important}
+html[data-kiosk-app="gallery"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) .edu-gallery-albums-button{
+ width:var(--edu-footer-pager-size)!important;min-width:var(--edu-footer-pager-size)!important;
+ padding:0!important;justify-content:center!important;
+}
 html[data-kiosk-app][data-output-mode] .edu-output-footer>.footer-caption{grid-column:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 html[data-kiosk-app][data-output-mode] .edu-output-footer>.edu-footer-meta{grid-column:3;justify-self:end;min-width:0;overflow:hidden;text-overflow:ellipsis}
 /* A source-only footer uses its full width and never occupies a third row. */
@@ -280,52 +323,11 @@ html[data-output-mode="nsp"][data-edu-footer-compact]:is([data-edu-interaction="
 }
 /* NSP responds to its verified segment width, independent of browser size. */
 
- html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(.page,#stage) .panel>[data-edu-output-footer]{
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
- }
- html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(.page,#stage) .panel>[data-edu-output-footer]>.state{grid-column:2;grid-row:1}
- html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(.page,#stage) .panel>[data-edu-output-footer]>nav{grid-column:1/-1;grid-row:2}
- html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]):not(.web-output) :is(.page,#stage) .panel>[data-edu-output-footer]>.updated{grid-column:2;grid-row:2}
 
-@media (max-width:760px){
- html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source,#stage .footer){
-  grid-template-columns:minmax(0,1fr)!important;
- }
- html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source)>:first-child,
- html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) :is(.page,#stage) .panel>[data-edu-output-footer]>.footer-caption{
-  grid-column:1;grid-row:1;justify-self:start;
- }
- html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source)>:is(.edu-pagination,.edu-kiosk-pagination,#news-pages),
- html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) :is(.page,#stage) .panel>[data-edu-output-footer]>nav{
-  grid-column:1;grid-row:2;justify-self:center;
- }
- html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) :is(.page,#stage) .panel>[data-edu-output-footer]>.state{
-  grid-column:1;grid-row:3;justify-self:start;justify-content:flex-start;
- }
- html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source)>.edu-footer-meta{grid-column:1;grid-row:3;justify-self:end}
-}
-/* NSP responds to its verified segment width, independent of browser size. */
-
- html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) :is(#news-footer,#menu-source,#stage .footer){
-  grid-template-columns:minmax(0,1fr)!important;
- }
- html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) :is(#news-footer,#menu-source)>:first-child,
- html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) :is(.page,#stage) .panel>[data-edu-output-footer]>.footer-caption{
-  grid-column:1;grid-row:1;justify-self:start;
- }
- html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) :is(#news-footer,#menu-source)>:is(.edu-pagination,.edu-kiosk-pagination,#news-pages),
- html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) :is(.page,#stage) .panel>[data-edu-output-footer]>nav{
-  grid-column:1;grid-row:2;justify-self:center;
- }
- html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) :is(.page,#stage) .panel>[data-edu-output-footer]>.state{
-  grid-column:1;grid-row:3;justify-self:start;justify-content:flex-start;
- }
- html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"]) :is(#news-footer,#menu-source)>.edu-footer-meta{grid-column:1;grid-row:3;justify-self:end}
-
-
+/* Narrow footers use the measured shared two-row layout below. */
 /* Keep the compact menu footer on one row, including narrow NSP segments. */
 html[data-kiosk-app="menu"][data-output-mode] #menu-source{
- grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+ grid-template-columns:minmax(0,1fr) minmax(0,var(--edu-footer-center-reserve)) minmax(0,1fr)!important;
  grid-template-rows:auto!important;
 }
 html[data-kiosk-app="menu"][data-output-mode] #menu-source>.menu-source-details{
@@ -370,7 +372,7 @@ html[data-output-mode="nsp"],html[data-output-mode="nsp"] body{
 }
 html[data-output-mode="web"]{--edu-web-output-max-width:1550px}
 html[data-output-mode="nsp"],html[data-output-mode="kiosk"],html[data-kiosk-app="wisdom"][data-output-mode="web"],html[data-kiosk-app="day-progress"][data-output-mode="web"],html[data-kiosk-app="weather"][data-output-mode="web"]{--edu-output-frame:24px}
-html[data-output-mode="kiosk"][data-kiosk-embedded="true"]{--edu-output-frame:0px}
+html[data-kiosk-embedded="true"]:is([data-output-mode="kiosk"],[data-kiosk-style-one="true"]){--edu-output-frame:0px}
 html:is([data-output-mode="nsp"],[data-output-mode="kiosk"]) :is(
  main:has(> .edu-output-header):not(.wrap),
  .page:has(.edu-output-header),
@@ -406,10 +408,6 @@ html.nsp-output[data-kiosk-app] body{
  overflow:hidden!important;
 }
 html.nsp-output[data-kiosk-app] .edu-shared-frame{position:fixed!important}
-/* Some apps place the physical frame inside a full-size page wrapper. The
-   wrapper must leave document flow too, or NSP still receives a scrollable
-   document as tall as the unscaled physical segment. */
-html.nsp-output[data-kiosk-app] body>:has(.edu-shared-frame){position:fixed!important}
 html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) .edu-shared-frame{
  box-sizing:border-box!important;
  display:flex!important;flex:0 0 var(--edu-frame-physical-height)!important;flex-direction:column!important;
@@ -490,17 +488,17 @@ html[data-output-mode="nsp"][data-kiosk-app] .edu-output-header .edu-header-titl
 
 /* Transport uses one bottom-aligned row while the segment can fit all details. */
 html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]{
- display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto minmax(0,1fr)!important;
- grid-template-rows:max-content!important;grid-template-areas:none!important;align-items:end!important;align-content:end!important;gap:2px 12px!important;
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+ grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;grid-template-areas:none!important;align-items:center!important;align-content:center!important;gap:0 12px!important;
  height:var(--edu-footer-row-height)!important;min-height:var(--edu-footer-row-height)!important;padding:var(--edu-footer-padding-block) var(--edu-footer-padding-inline)!important;
  background:var(--edu-footer-background)!important;font-size:var(--edu-footer-text-size)!important;line-height:1.3!important;
 }
-html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>.state{grid-column:1!important;grid-row:1!important;justify-self:start!important;align-self:end!important;min-width:0}
-html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>.footer-caption{grid-column:2!important;grid-row:1!important;justify-self:start!important;align-self:end!important;min-width:0}
-html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>#pagination{grid-column:3!important;grid-row:1!important;justify-self:center!important;align-self:end!important;min-width:0;visibility:visible!important}
+html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>.state{grid-column:1!important;grid-row:1!important;justify-self:start!important;align-self:end!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>.footer-caption{grid-column:1!important;grid-row:2!important;justify-self:start!important;align-self:start!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>#pagination{grid-column:2!important;grid-row:1/span 2!important;justify-self:center!important;align-self:center!important;min-width:0;visibility:visible!important}
 html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>#pagination:empty{display:none!important}
-html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>.edu-kiosk-pagination{grid-column:3!important;grid-row:1!important;justify-self:center!important;align-self:end!important;min-width:0}
-html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>.updated{grid-column:4!important;grid-row:1!important;justify-self:end!important;align-self:end!important;min-width:0}
+html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>.edu-kiosk-pagination{grid-column:2!important;grid-row:1/span 2!important;justify-self:center!important;align-self:center!important;min-width:0}
+html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>.updated{grid-column:3!important;grid-row:1/span 2!important;justify-self:end!important;align-self:center!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* The small transport layout moves controls above the detail row. */
 @media (max-width:1100px){
  html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) :is(.page,#stage) .panel>[data-edu-output-footer]:has(>#pagination:not(:empty),>.edu-kiosk-pagination:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;grid-template-rows:max-content max-content!important}
@@ -509,11 +507,6 @@ html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[dat
  html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) :is(.page,#stage) .panel>[data-edu-output-footer]:has(>#pagination:not(:empty),>.edu-kiosk-pagination:not([hidden]))>:is(#pagination,.edu-kiosk-pagination){grid-column:1/-1!important;grid-row:1!important}
  html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) :is(.page,#stage) .panel>[data-edu-output-footer]:has(>#pagination:not(:empty),>.edu-kiosk-pagination:not([hidden]))>.updated{grid-column:3!important;grid-row:2!important}
 }
-html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(.page,#stage) .panel>[data-edu-output-footer]:has(>#pagination:not(:empty),>.edu-kiosk-pagination:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;grid-template-rows:max-content max-content!important}
-html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(.page,#stage) .panel>[data-edu-output-footer]:has(>#pagination:not(:empty),>.edu-kiosk-pagination:not([hidden]))>.state{grid-column:1!important;grid-row:2!important}
-html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(.page,#stage) .panel>[data-edu-output-footer]:has(>#pagination:not(:empty),>.edu-kiosk-pagination:not([hidden]))>.footer-caption{grid-column:2!important;grid-row:2!important}
-html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(.page,#stage) .panel>[data-edu-output-footer]:has(>#pagination:not(:empty),>.edu-kiosk-pagination:not([hidden]))>:is(#pagination,.edu-kiosk-pagination){grid-column:1/-1!important;grid-row:1!important}
-html[data-kiosk-app="transport"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(.page,#stage) .panel>[data-edu-output-footer]:has(>#pagination:not(:empty),>.edu-kiosk-pagination:not([hidden]))>.updated{grid-column:3!important;grid-row:2!important}
 html[data-kiosk-app="transport"][data-output-mode] .page{container:transport-frame / inline-size}
 html[data-kiosk-app="transport"][data-output-mode="nsp"][data-edu-footer-compact]:is([data-edu-interaction="display"],[data-output-interaction="display"])
  :is(.page,#stage) .panel>[data-edu-output-footer]:not([data-edu-footer-always]){display:none!important}
@@ -536,6 +529,7 @@ html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) :is(#browse
  width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;min-width:0!important;flex:none!important;
  padding:var(--edu-catalog-pad,20px)!important;gap:var(--edu-catalog-gap,16px)!important;
  background:var(--ev-surface)!important;color:var(--ev-text)!important;
+ border:2px solid var(--ev-border)!important;
  border-radius:var(--ev-card-radius)!important;
  overflow:hidden!important;text-align:left!important;transform:none!important;transition:none!important;
 }
@@ -546,6 +540,7 @@ html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) :is(#browse
  border-radius:var(--ev-icon-radius,10px)!important;background:var(--ev-secondary)!important;color:var(--ev-secondary-text)!important;
 }
 html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) :is(#browse,#stage,#tiles) .edu-catalog-icon svg{width:60%!important;height:60%!important}
+html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) :is(#browse,#stage,#tiles) .edu-catalog-icon .gallery-album-cover{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) :is(#browse,#stage,#tiles) .edu-catalog-title{
  font:600 var(--edu-catalog-title,28px)/1.2 var(--edu-admin-font,system-ui)!important;
  white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
@@ -568,21 +563,21 @@ html[data-kiosk-app][data-output-mode]:not([data-output-mode="web"]) :is(#browse
 /* Shared two-row footer: paging above, descriptive text below. The same
    renderer is used by private preview and published output. */
 @media (max-width:1100px){
- html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)){
+ html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls))[data-edu-footer-two-rows="true"]{
   grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:max-content max-content!important;align-content:end!important;gap:4px 12px!important;
  }
 }
-html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)){
+html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls))[data-edu-footer-two-rows="true"]{
  grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:max-content max-content!important;align-content:end!important;gap:4px 12px!important;
 }
 @media (max-width:1100px){
- html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)) > :is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls){grid-column:1/-1!important;grid-row:1!important;justify-self:center!important}
- html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)) > :first-child:not(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)){grid-column:1!important;grid-row:2!important;justify-self:start!important}
- html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)) > .edu-footer-meta{grid-column:2!important;grid-row:2!important;justify-self:end!important}
+ html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls))[data-edu-footer-two-rows="true"] > :is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls){grid-column:1/-1!important;grid-row:1!important;justify-self:center!important}
+ html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls))[data-edu-footer-two-rows="true"] > :first-child:not(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)){grid-column:1!important;grid-row:2!important;justify-self:start!important}
+ html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls))[data-edu-footer-two-rows="true"] > .edu-footer-meta{grid-column:2!important;grid-row:2!important;justify-self:end!important}
 }
-html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)) > :is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls){grid-column:1/-1!important;grid-row:1!important;justify-self:center!important}
-html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)) > :first-child:not(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)){grid-column:1!important;grid-row:2!important;justify-self:start!important}
-html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)) > .edu-footer-meta{grid-column:2!important;grid-row:2!important;justify-self:end!important}
+html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls))[data-edu-footer-two-rows="true"] > :is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls){grid-column:1/-1!important;grid-row:1!important;justify-self:center!important}
+html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls))[data-edu-footer-two-rows="true"] > :first-child:not(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls)){grid-column:1!important;grid-row:2!important;justify-self:start!important}
+html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(#news-footer,#menu-source,.gallery-display footer,.edu-output-footer,.shell>footer.footer):has(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages,.gallery-controls))[data-edu-footer-two-rows="true"] > .edu-footer-meta{grid-column:2!important;grid-row:2!important;justify-self:end!important}
 /* Transport's pager is a sibling of the footer, so it gets the upper row. */
 @media (max-width:1100px){
  html[data-kiosk-app="transport"][data-output-mode]:not([data-output-mode="nsp"]) .panel:has(>.edu-kiosk-pagination){grid-template-rows:auto minmax(0,1fr) auto auto}
@@ -665,4 +660,93 @@ html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] .edu-
 }
 html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] .edu-shared-frame>[data-edu-frame-middle]>.weather-summary{
  grid-area:summary;margin:0!important;
+}
+
+/* Footer source links have the same treatment across published outputs. */
+html[data-kiosk-app][data-output-mode] :is(footer,#menu-source,#news-footer,.edu-segment-footer,[data-edu-output-footer]) a{
+ text-decoration:none!important;text-decoration-line:none!important;
+}
+
+/* Paging has priority over optional footer copy in narrow physical cells.
+   Keep the original button text in the DOM as its accessible name. */
+@media (max-width:1100px){
+ html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(.edu-pagination,.edu-kiosk-pagination:not(.edu-auto-pagination),#news-pages,.sis-ov-pager,.gallery-controls,nav[aria-label="Stránkování"]){flex-wrap:nowrap!important}
+ html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#menu-source,#news-footer,#stage,body) :is(.edu-pagination,.edu-kiosk-pagination:not(.edu-auto-pagination),#news-pages,.sis-ov-pager,.gallery-controls,nav[aria-label="Stránkování"])>button{width:var(--edu-footer-pager-size)!important;min-width:var(--edu-footer-pager-size)!important;padding:0!important;font-size:0!important}
+ html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#menu-source,#news-footer,#stage,body) :is(.edu-pagination,.edu-kiosk-pagination:not(.edu-auto-pagination),#news-pages,.sis-ov-pager,.gallery-controls,nav[aria-label="Stránkování"])>button:first-of-type::after{content:"←";font:550 var(--edu-footer-control-font)/1 var(--edu-admin-font,system-ui)}
+ html[data-kiosk-app][data-output-mode]:not([data-output-mode="nsp"]) :is(#menu-source,#news-footer,#stage,body) :is(.edu-pagination,.edu-kiosk-pagination:not(.edu-auto-pagination),#news-pages,.sis-ov-pager,.gallery-controls,nav[aria-label="Stránkování"])>button:nth-of-type(2)::after{content:"→";font:550 var(--edu-footer-control-font)/1 var(--edu-admin-font,system-ui)}
+}
+html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(.edu-pagination,.edu-kiosk-pagination:not(.edu-auto-pagination),#news-pages,.sis-ov-pager,.gallery-controls,nav[aria-label="Stránkování"]){flex-wrap:nowrap!important}
+html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(#menu-source,#news-footer,#stage,body) :is(.edu-pagination,.edu-kiosk-pagination:not(.edu-auto-pagination),#news-pages,.sis-ov-pager,.gallery-controls,nav[aria-label="Stránkování"])>button{width:var(--edu-footer-pager-size)!important;min-width:var(--edu-footer-pager-size)!important;padding:0!important;font-size:0!important}
+html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(#menu-source,#news-footer,#stage,body) :is(.edu-pagination,.edu-kiosk-pagination:not(.edu-auto-pagination),#news-pages,.sis-ov-pager,.gallery-controls,nav[aria-label="Stránkování"])>button:first-of-type::after{content:"←";font:550 var(--edu-footer-control-font)/1 var(--edu-admin-font,system-ui)}
+html[data-kiosk-app][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) :is(#menu-source,#news-footer,#stage,body) :is(.edu-pagination,.edu-kiosk-pagination:not(.edu-auto-pagination),#news-pages,.sis-ov-pager,.gallery-controls,nav[aria-label="Stránkování"])>button:nth-of-type(2)::after{content:"→";font:550 var(--edu-footer-control-font)/1 var(--edu-admin-font,system-ui)}
+/* A geometric SVG replaces the font arrow, including in icon-only controls. */
+html[data-kiosk-app][data-output-mode] :is(#menu-source,#news-footer,#stage,body) :is(.edu-pagination,.edu-kiosk-pagination:not(.edu-auto-pagination),#news-pages,.sis-ov-pager,.gallery-controls,nav[aria-label="Stránkování"])>button.edu-button-has-arrow::after{content:none!important}
+
+/* Keep source and update details when they fit; the shared renderer measures the
+   actual footer width before choosing a second row or hiding optional details. */
+html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.shell>footer.footer)[data-edu-footer-hide-meta]>.edu-footer-meta{display:none!important}
+html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.shell>footer.footer)[data-edu-footer-hide-source]>:first-child:not(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages)){display:none!important}
+html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.shell>footer.footer)[data-edu-footer-two-rows]:has(>:is(.edu-pagination,.edu-kiosk-pagination,#news-pages)){
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ grid-template-rows:var(--edu-footer-pager-size) minmax(0,1fr)!important;
+ align-items:center!important;align-content:center!important;gap:2px 12px!important;
+}
+html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.shell>footer.footer)[data-edu-footer-two-rows]>:is(.edu-pagination,.edu-kiosk-pagination,#news-pages){
+ grid-column:1/-1!important;grid-row:1!important;justify-self:center!important;align-self:center!important;
+}
+html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.shell>footer.footer)[data-edu-footer-two-rows]>:first-child:not(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages)){
+ grid-column:1!important;grid-row:2!important;justify-self:start!important;align-self:center!important;min-width:0;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.shell>footer.footer)[data-edu-footer-two-rows]>.edu-footer-meta{
+ grid-column:2!important;grid-row:2!important;justify-self:end!important;align-self:center!important;min-width:0;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+html[data-kiosk-app][data-output-mode] :is(#news-footer,#menu-source,.shell>footer.footer)[data-edu-footer-two-rows][data-edu-footer-hide-meta]>:first-child:not(:is(.edu-pagination,.edu-kiosk-pagination,#news-pages)){
+ grid-column:1/-1!important;
+}
+
+/* The display-only counter and interactive counter use one physical font size. */
+html[data-kiosk-app][data-output-mode] :is(#menu-source,#news-footer,#stage,body) :is(.edu-pagination,.edu-kiosk-pagination,.sis-ov-pager,.gallery-controls,nav[aria-label="Stránkování"])>:is(.edu-pagination-status,span[role="status"],#news-page,#page-info,#pageLabel,#page){
+ font:500 var(--edu-footer-control-font)/1.2 var(--edu-admin-font,system-ui)!important;
+}
+/* Gallery has two additional controls after the paging arrows. */
+@media (max-width:1100px){
+ html[data-kiosk-app="gallery"][data-output-mode]:not([data-output-mode="nsp"]) .gallery-controls>#pause::after{content:"Ⅱ";font:550 var(--edu-footer-control-font)/1 var(--edu-admin-font,system-ui)}
+ html[data-kiosk-app="gallery"][data-output-mode]:not([data-output-mode="nsp"]) .gallery-controls>#fullscreen::after{content:"⛶";font:550 var(--edu-footer-control-font)/1 var(--edu-admin-font,system-ui)}
+}
+html[data-kiosk-app="gallery"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) .gallery-controls>#pause::after{content:"Ⅱ";font:550 var(--edu-footer-control-font)/1 var(--edu-admin-font,system-ui)}
+html[data-kiosk-app="gallery"][data-output-mode="nsp"]:is([data-edu-canvas-width="xs"],[data-edu-canvas-width="sm"]) .gallery-controls>#fullscreen::after{content:"⛶";font:550 var(--edu-footer-control-font)/1 var(--edu-admin-font,system-ui)}
+
+html[data-kiosk-app="gallery"][data-output-mode] .gallery-controls>#pause[aria-label^="Pokračovat"]::after{content:"▶"}
+/* A display-only output hides buttons even when the shared control rule sets display. */
+html[data-kiosk-app][data-output-mode] :is(#stage,body) :is(#news-footer,.gallery-controls,.edu-pagination,.edu-kiosk-pagination,#news-pages,.sis-ov-pager,nav[aria-label="Stránkování"])>button[hidden]{display:none!important}
+/* A gallery in display mode has a page counter, never playback controls. */
+html[data-kiosk-app="gallery"][data-output-mode]:is([data-output-interaction="display"],[data-edu-interaction="display"]) :is(#stage,body) .gallery-controls>#pause{display:none!important}
+
+/* Two measured lines with one shared baseline in both transport segment widths. */
+html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]{
+ grid-template-columns:minmax(0,1fr) minmax(0,var(--edu-footer-center-reserve)) minmax(0,1fr)!important;
+ grid-template-rows:1.3em 1.3em!important;
+ row-gap:4px!important;
+ align-content:end!important;
+ align-items:end!important;
+}
+html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>.state{
+ grid-column:1!important;grid-row:1!important;align-self:end!important;
+}
+html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>.footer-caption{
+ grid-column:1!important;grid-row:2!important;align-self:end!important;
+}
+html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer][data-compact="true"]>.state{
+ grid-row:2!important;
+}
+html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>#pagination{
+ grid-column:2!important;grid-row:2!important;align-self:end!important;
+}
+html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>.edu-kiosk-pagination{
+ grid-column:2!important;grid-row:1/span 2!important;align-self:end!important;
+}
+html[data-kiosk-app="transport"][data-output-mode] :is(.page,#stage) .panel>[data-edu-output-footer]>.updated{
+ grid-column:3!important;grid-row:2!important;align-self:end!important;
 }
