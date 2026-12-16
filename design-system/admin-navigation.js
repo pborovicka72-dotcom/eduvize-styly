@@ -103,10 +103,8 @@
   const serviceAllowed=!!(state?.connected&&state.scopes?.includes('styles')&&(!state.schoolId||state.support))||!authResolved&&cachedOperator();
   for(const item of document.querySelectorAll('[data-operator-nav],[data-operator-entry]'))item.hidden=!operator;
   for(const item of document.querySelectorAll('[data-operator-service-nav]'))item.hidden=!serviceAllowed;
-  for(const item of document.querySelectorAll('[data-school-nav]'))item.hidden=operator;
-  for(const item of document.querySelectorAll('[data-account-nav-label]'))item.textContent=operator?'Můj účet':'Účet a licence';
-  for(const nav of document.querySelectorAll('.workflow-nav,.workflow-style-nav')){
-   const links=[...nav.querySelectorAll('a[href]')],order=operator?['prehled','skoly','obrazovky','licence','servis','style-editor=operator','my-account','aplikace','odkazy','school']:['prehled','aplikace','odkazy','school','servis','my-account','skoly','obrazovky','licence','style-editor=operator'];
+  for(const nav of document.querySelectorAll('.workflow-nav')){
+   const links=[...nav.querySelectorAll('a[href]')],order=operator?['prehled','skoly','obrazovky','licence','servis','style-editor=operator','aplikace','odkazy','school','my-account']:['prehled','aplikace','odkazy','school','my-account','servis','skoly','obrazovky','licence','style-editor=operator'];
    links.sort((a,b)=>{const key=link=>{const url=new URL(link.href,location.href);return url.hash.slice(1)};return order.indexOf(key(a))-order.indexOf(key(b))});
    nav.append(...links);
   }
