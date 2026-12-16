@@ -19,6 +19,34 @@
   script.src='/eduvize-styly/design-system/output-loading.js?v=20261208-shared-loading-r1';
   root.document.head.append(script);
  }
+ // Data checks use one operator policy across all schools. If the policy service
+ // is temporarily unavailable, each application keeps its existing safe default.
+ const refreshPolicy=root.EduvizeRefreshPolicy||(root.EduvizeRefreshPolicy=(()=>{
+  let values={},lastLoad=0,inflight=null;
+  const listeners=new Set();
+  const ms=(key,fallback)=>{const seconds=values[key];return Number.isInteger(seconds)&&seconds>=15&&seconds<=7200?seconds*1000:fallback;};
+  const load=()=>{
+   if(inflight)return inflight;
+   if(Date.now()-lastLoad<60000)return Promise.resolve(values);
+   lastLoad=Date.now();
+   inflight=root.fetch('/api/design-system/refresh-intervals',{cache:'no-store',credentials:'same-origin'}).then(response=>response.ok?response.json():null).then(data=>{
+    if(!data||typeof data.intervals!=='object')return values;
+    values=data.intervals;
+    for(const listener of listeners)listener();
+    return values;
+   }).catch(()=>values).finally(()=>{inflight=null;});
+   return inflight;
+  };
+  function every(key,callback,fallback){
+   let timer=0,stopped=false,delay=0;
+   const arm=()=>{if(stopped)return;const next=ms(key,fallback);if(next===delay)return;root.clearInterval(timer);delay=next;timer=root.setInterval(callback,next);};
+   listeners.add(arm);arm();void load();
+   return()=>{stopped=true;listeners.delete(arm);root.clearInterval(timer);};
+  }
+  root.setInterval(()=>{if(!root.document.hidden)void load();},60000);
+  return Object.freeze({ms,load,every});
+ })());
+ void refreshPolicy.load();
  const pageTiming=root.EduvizePageTiming||(root.EduvizePageTiming=(()=>{let extra=5,configured=false,loading=null;const used=new Set(),usedHosts=new WeakSet();const set=value=>{if(Number.isInteger(value)&&value>=0&&value<=120){extra=value;configured=true;}};const load=()=>configured?Promise.resolve():loading||(loading=root.fetch('/api/public/v1/outputs/00000000000000000000000000000000/theme',{cache:'no-store',credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(v=>set(v?.firstPageExtraSeconds)).catch(()=>{}));function firstInterval(callback,ms,key){let timeout=0,interval=0,stopped=false;load().then(()=>{if(stopped)return;let first=true;if(key){const hosts=typeof key==='object'?usedHosts:used;if(hosts.has(key))first=false;else hosts.add(key);}timeout=root.setTimeout(()=>{if(stopped)return;callback();if(!stopped)interval=root.setInterval(callback,ms);},ms+(first?extra:0)*1000);});return()=>{stopped=true;root.clearTimeout(timeout);root.clearInterval(interval);};}return Object.freeze({load,set,extra:()=>extra,firstInterval});})());
  const roles={background:'--ev-bg',text:'--ev-text',muted:'--ev-muted',surface:'--ev-surface',primary:'--ev-primary',primaryText:'--ev-primary-text',secondary:'--ev-secondary',secondaryText:'--ev-secondary-text',accent:'--ev-accent',border:'--ev-border'},activePagers=new WeakMap();
  function applyOuterFrame(){
@@ -263,8 +291,10 @@
   }
   const visibility=()=>{if(!root.document.hidden)refresh();};
   const resize=()=>{if(stopped||root.parent===root)return;if(running){viewportPending=true;return;}void refresh();};
-  const timer=root.setInterval(()=>{if(!root.document.hidden)refresh();},60000);
-  function stop(){if(stopped)return;stopped=true;root.clearInterval(timer);root.cancelAnimationFrame(headerFrame);headerObserver.disconnect();root.document.removeEventListener('visibilitychange',visibility);root.removeEventListener('resize',resize);controller.abort();renderAbort?.abort();}
+  const publicationKey=['documents','wisdom','kiosk'].includes(options.appId)?options.appId:null;
+  const poll=()=>{if(!root.document.hidden)refresh();};
+  const cancelPoll=publicationKey?refreshPolicy.every(publicationKey,poll,60000):(()=>{const timer=root.setInterval(poll,60000);return()=>root.clearInterval(timer);})();
+  function stop(){if(stopped)return;stopped=true;cancelPoll();root.cancelAnimationFrame(headerFrame);headerObserver.disconnect();root.document.removeEventListener('visibilitychange',visibility);root.removeEventListener('resize',resize);controller.abort();renderAbort?.abort();}
   function updatePreviewPresentation(snapshot){
    if(stopped||root.location.search.indexOf('preview=1')<0||outputId!=='00000000000000000000000000000000'||snapshot?.id!==outputId||snapshot.appId!==options.appId||!options.onPreviewPresentation)throw Error('Preview presentation unavailable');
    const displayed=kioskStyleOne(snapshot);
