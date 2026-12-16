@@ -100,7 +100,7 @@
  function update(){
   const state=auth()?.status();
   const operator=state?.connected?!!(!state.schoolId&&state.scopes?.includes('styles')):!authResolved&&cachedOperator();
-  const serviceAllowed=!!(state?.connected&&state.scopes?.includes('styles')&&(!state.schoolId||state.support))||!authResolved&&cachedOperator();
+  const serviceAllowed=operator;
   for(const item of document.querySelectorAll('[data-operator-nav],[data-operator-entry]'))item.hidden=!operator;
   for(const item of document.querySelectorAll('[data-operator-service-nav]'))item.hidden=!serviceAllowed;
   for(const nav of document.querySelectorAll('.workflow-nav')){
