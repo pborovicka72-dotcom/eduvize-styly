@@ -30,8 +30,8 @@ test('operator menu preserves all existing school tasks and labels',async()=>{
   assert.deepEqual(value.visible,['prehled','skoly','obrazovky','licence','servis','style-editor=operator','aplikace','odkazy','school','my-account']);
   assert.equal(value.accountLabel,'Účet a licence');
 });
-test('school support menu keeps service information beside school tasks',async()=>{
+test('school support menu hides operator service information',async()=>{
   const value=await navigation({connected:true,schoolId:'a'.repeat(32),support:true,scopes:['styles','configurations']});
-  assert.deepEqual(value.visible,['prehled','aplikace','odkazy','school','my-account','servis']);
+  assert.deepEqual(value.visible,['prehled','aplikace','odkazy','school','my-account']);
   assert.equal(value.accountLabel,'Účet a licence');
 });
