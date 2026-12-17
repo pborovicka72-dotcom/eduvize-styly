@@ -27,7 +27,7 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync('design-system/output-clie
  ctx.fetch=async(url)=>revoked?{ok:false,status:410,json:async()=>({error:{code:'REVOKED',message:'Revoked'}})}:{ok:true,json:async()=>url.endsWith('/theme')?{colors}:{schemaVersion:1,id,appId:'news',publishedRevision:1,presentation:{mode:'web',geometry:null,interaction:'display'},theme:{mode:'profile-active',url:'/api/public/v1/outputs/'+id+'/theme',refreshSeconds:60}}};
  vm.runInContext(fs.readFileSync('design-system/output-runtime.js','utf8'),ctx);now+=4001;
  const runtime=ctx.EduvizeOutputRuntime.start({appId:'news',render:()=>rendered++,clear:()=>cleared++});
- await new Promise(r=>setImmediate(r));assert.equal(rendered,1);timer();await new Promise(r=>setImmediate(r));assert.equal(rendered,1);
+ await new Promise(r=>setImmediate(r));assert.equal(rendered,1);assert.equal(ctx.document.documentElement.dataset.eduInteraction,'display');timer();await new Promise(r=>setImmediate(r));assert.equal(rendered,1);
  revoked=true;now+=4001;await runtime.refresh();assert.equal(cleared,1);runtime.stop();
  // A hanging application renderer must not prevent a subsequent revoke poll.
  revoked=false;let deadline=0;ctx.setTimeout=(f,delay)=>delay===10000?(queueMicrotask(f),1):setTimeout(f,delay);ctx.clearTimeout=clearTimeout;
