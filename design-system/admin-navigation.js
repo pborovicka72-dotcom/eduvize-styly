@@ -16,6 +16,11 @@
   root.location.assign(url.href);return null;
  }
  function normalizeElement(element){
+  if(element.matches('a[href]:not([download])[data-edu-open-new-window]')){
+   if(element.target!=='_blank')element.target='_blank';
+   if(element.rel!=='noopener noreferrer')element.rel='noopener noreferrer';
+   return;
+  }
   if(element.matches('a[href]:not([download])[data-edu-open-output]')){
    if(element.target!=='_self')element.target='_self';
    return;
@@ -75,7 +80,7 @@
   if(link)normalizeElement(link);
  },true);
  document.addEventListener('submit',event=>normalizeElement(event.target),true);
- new MutationObserver(records=>{for(const record of records){if(record.type==='attributes')normalizeElement(record.target);else for(const node of record.addedNodes)if(node.nodeType===1)normalize(node);}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['target','formtarget','href','data-edu-open-output']});
+ new MutationObserver(records=>{for(const record of records){if(record.type==='attributes')normalizeElement(record.target);else for(const node of record.addedNodes)if(node.nodeType===1)normalize(node);}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['target','formtarget','href','data-edu-open-output','data-edu-open-new-window']});
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>normalize(),{once:true});else normalize();
  root.EduvizeAdminNavigation=Object.freeze({internal,normalize,openOutput,departureChoice});
 })(window);
