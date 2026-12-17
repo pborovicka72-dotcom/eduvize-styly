@@ -189,6 +189,7 @@
   html.classList.toggle('edu-menu-app-header',html.dataset.kioskHeader==='light'&&(styleOne||p.mode==='kiosk'));
   root.document.documentElement.dataset.outputMode=p.mode;
   root.document.documentElement.dataset.outputInteraction=p.interaction;
+  root.document.documentElement.dataset.eduInteraction=p.interaction;
   root.EduvizePublishedOutput=Object.freeze({id:snapshot.id,presentation:p,metrics});
   root.EduvizeOutputFrame?.apply?.({geometry,header,mode:p.mode,interaction:p.interaction});
   if(p.mode==='nsp')applyOutputHeader(metrics);
