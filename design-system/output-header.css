@@ -666,3 +666,10 @@ html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] .edu-
 html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] .edu-shared-frame>[data-edu-frame-middle]>.weather-summary{
  grid-area:summary;margin:0!important;
 }
+
+/* Display outputs advance pages automatically. Keep pager buttons in the DOM
+   for that timer, but never render footer controls to the audience. This rule
+   follows the shared footer sizing rules, which also use !important. */
+html[data-kiosk-app][data-output-mode][data-output-interaction="display"]
+ :is(footer,.footer,.sis-footer,#menu-source,#news-footer,[data-edu-output-footer])
+ :is(button,[role="button"]){display:none!important}
