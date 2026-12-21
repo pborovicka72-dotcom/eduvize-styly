@@ -85,6 +85,6 @@
   host.hidden=false;
   // Day previews render at the selected segment's physical resolution, as in
   // the editor and public output. Scale the complete iframe in this host.
-  viewport=root.EduvizePreviewViewport.mount(frame,{host,width,height,aspect:false,preservePhysicalResolution:isHolidays,scaleInsideFrame:isGallery||isWeather||isDay});frame.src=url.href;
+  viewport=root.EduvizePreviewViewport.mount(frame,{host,width,height,aspect:false,preservePhysicalResolution:isHolidays,scaleInsideFrame:isGallery||isWeather});frame.src=url.href;
  }catch{fail();}
 })(window);
