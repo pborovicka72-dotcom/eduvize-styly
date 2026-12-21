@@ -54,6 +54,12 @@ new ResizeObserver(sizeCanvas).observe(q('#ev-preview'));
 for(const field of ['orientation','style','block']){const value=initialParams.get('segment_'+field)||initialParams.get(field);if(value!==null)state[field]=field==='orientation'?value:Number(value);}
 
 function allowed(w,h,o,st,b){return !options.allowed||options.allowed(w,h,o,st,b)}
+function displayOnly(w,h){
+ const policy=window.EduvizeNSPLayouts?.interactionAllowed;
+ if(typeof policy!=='function')return false;
+ const app=document.documentElement.dataset.kioskApp||window.EduvizeLinkContract?.identify?.(new URL(location.href));
+ return !policy(w,h,app,'nsp');
+}
 function kioskGeometry(){if(outputMode!=='kiosk')return null;const {width,height,orientation}=kioskViewport;return {width,height,orientation};}
 function kioskStyleOnePreview(value){
  const url=new URL(value,location.href);
@@ -80,7 +86,7 @@ function choose(next){
  wrap.style.minHeight=height+'px';state={...state,...next};draw();options.onChange?.({...state});window.EduvizeProfileAdapter?.outputActions?.contextChanged?.();
  requestAnimationFrame(()=>{wrap.style.minHeight='';window.scrollTo(x,y)});
 }
-function boxes(node,style){L[state.orientation][style].forEach(([w,h],i)=>{const [x,y]=P[state.orientation][style][i],W=state.orientation==='portrait'?2160:3840,H=state.orientation==='portrait'?3840:2160;const ok=allowed(w,h,state.orientation,style,i+1);const box=document.createElement('span');box.className='ev-box'+(state.style===style&&state.block===i+1?' active':'')+(!ok?' disabled':'');box.textContent=String(i+1);box.style.cssText='left:'+(x/W*100)+'%;top:'+(y/H*100)+'%;width:'+(w/W*100)+'%;height:'+(h/H*100)+'%';box.title=ok?'Segment '+(i+1)+' · '+w+' × '+h:'Segment není dostupný';box.tabIndex=ok?0:-1;box.onclick=e=>{e.stopPropagation();if(ok)choose({style,block:i+1})};box.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();box.click()}};node.append(box)})}
+function boxes(node,style){L[state.orientation][style].forEach(([w,h],i)=>{const [x,y]=P[state.orientation][style][i],W=state.orientation==='portrait'?2160:3840,H=state.orientation==='portrait'?3840:2160;const ok=allowed(w,h,state.orientation,style,i+1),limited=ok&&displayOnly(w,h);const box=document.createElement('span');box.className='ev-box'+(state.style===style&&state.block===i+1?' active':'')+(!ok?' disabled':limited?' display-only':'');box.textContent=String(i+1);box.style.cssText='left:'+(x/W*100)+'%;top:'+(y/H*100)+'%;width:'+(w/W*100)+'%;height:'+(h/H*100)+'%';box.title=ok?'Segment '+(i+1)+' · '+w+' × '+h+(limited?' · pouze automatické zobrazování':''):'Segment není dostupný';box.tabIndex=ok?0:-1;box.onclick=e=>{e.stopPropagation();if(ok)choose({style,block:i+1})};box.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();box.click()}};node.append(box)})}
 function draw(){
 const kiosk=outputMode==='kiosk',web=outputMode!=='nsp',previewNode=q('#ev-preview');
 const previewAllowed=options.previewReady?.()!==false;
