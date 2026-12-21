@@ -151,7 +151,7 @@
      print.onclick=()=>{
       const dialog=$('device-label-dialog');
       if(dialog.parentElement!==document.body)document.body.append(dialog);
-      $('device-label-frame').src='/eduvize-kiosek/player-label.html?screen='+encodeURIComponent(playerOutputId);
+      $('device-label-frame').src='/eduvize-kiosek/player-label.html?screen='+encodeURIComponent(playerOutputId)+'&v=20261221-a4-r1';
       dialog.showModal();
      };
      actions.append(print);
