@@ -35,6 +35,6 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync('design-system/output-clie
  await new Promise(r=>setImmediate(r));assert.equal(deadline,1);revoked=true;now+=4001;await hanging.refresh();assert.equal(cleared,2);hanging.stop();
  ctx.setTimeout=(f)=>{queueMicrotask(f);return 1};ctx.clearTimeout=()=>{};
  const timeoutClient=ctx.EduvizeOutputClient.create({fetch:(_url,{signal})=>new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(Error('Timeout')),{once:true}))});
- await assert.rejects(()=>timeoutClient.getPublicOutput(id),/Timeout/);
+ await assert.rejects(()=>timeoutClient.getPublicOutput(id),e=>e.code==='REQUEST_TIMEOUT');
  console.log('Output client/runtime: copy/open read-only, retry keys, auth isolation, invalid origin, errors, polling/revoke passed');
 })().catch(e=>{console.error(e);process.exitCode=1});
