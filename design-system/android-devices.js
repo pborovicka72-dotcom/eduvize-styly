@@ -142,14 +142,23 @@
   event.preventDefault();if(!ready||busy)return;
   const version=generation;busy=true;buttons();say('device-status','Zpracovávám…');
   try{
-   await request('/api/account/device-pairings/approve',{method:'POST',body:JSON.stringify({code:$('device-code').value.trim().toUpperCase(),fingerprint:$('device-fingerprint').value.trim(),screenId:$('device-screen').value,outputId:$('device-output').value.trim()})},true);
+   const payload=JSON.stringify({code:$('device-code').value.trim().toUpperCase(),fingerprint:$('device-fingerprint').value.trim(),screenId:$('device-screen').value,outputId:$('device-output').value.trim()});
+   for(let attempt=0;attempt<3;attempt++){
+    try{await request('/api/account/device-pairings/approve',{method:'POST',body:payload},true);break;}
+    catch(error){
+     if(![502,503,504].includes(error.status)||attempt===2)throw error;
+     say('device-status','Spojení se přerušilo. Ověřuji párování znovu…');
+     await new Promise(resolve=>setTimeout(resolve,1500*(attempt+1)));
+     if(version!==generation||!own())return;
+    }
+   }
    if(version!==generation||!own())return;
    const screenId=$('device-screen').value,screenName=$('device-screen').selectedOptions[0]?.textContent||'obrazovce';
    $('device-code').value='';$('device-fingerprint').value='';await load();
    if(ready){$('device-screen').value=screenId;$('device-screen').dispatchEvent(new Event('change'));say('device-status','Výstup je přiřazen k místu „'+screenName+'“. Panel si jej při spojení obvykle načte do 30 sekund.');}
   }catch(e){if(version===generation&&own()){
    if(e.status===409||e.status===404){$('device-code').value='';$('device-fingerprint').value='';}
-   say('device-status',e.status===409?'Párovací kód vypršel. Na Android obrazovce spusťte nové párování a načtěte nový QR kód.':e.status===404?'Párovací kód, místo nebo publikovaný výstup nebyl nalezen. Zkontrolujte výběr a případně spusťte nové párování.':e.message||failure(e,'devices'));
+   say('device-status',e.status===409?'Párovací kód vypršel. Na Android obrazovce načtěte nový QR kód.':e.status===404?'Párovací kód, místo nebo publikovaný výstup nebyl nalezen. Zkontrolujte výběr a případně spusťte nové párování.':[502,503,504].includes(e.status)?'Služba je dočasně nedostupná. Párovací údaje zůstaly vyplněné; zkuste potvrzení znovu.':e.message||failure(e,'devices'));
   }}
   finally{busy=false;buttons();}
  });
