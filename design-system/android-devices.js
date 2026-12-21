@@ -174,7 +174,8 @@
    for(let attempt=0;attempt<3;attempt++){
     try{await request('/api/account/device-pairings/approve',{method:'POST',body:payload},true);break;}
     catch(error){
-     if(![502,503,504].includes(error.status)||attempt===2)throw error;
+     const interrupted=error.name==='AbortError'||error.name==='TimeoutError'||/fetch is aborted/i.test(error.message||'');
+     if((![502,503,504].includes(error.status)&&!interrupted)||attempt===2)throw error;
      say('device-status','Spojení se přerušilo. Ověřuji párování znovu…');
      await new Promise(resolve=>setTimeout(resolve,1500*(attempt+1)));
      if(version!==generation||!own())return;
@@ -186,7 +187,8 @@
    if(ready){$('device-screen').value=screenId;$('device-screen').dispatchEvent(new Event('change'));say('device-status','Výstup je přiřazen k místu „'+screenName+'“. Panel si jej při spojení obvykle načte do 30 sekund.');}
   }catch(e){if(version===generation&&own()){
    if(e.status===409||e.status===404){$('device-code').value='';$('device-fingerprint').value='';}
-   say('device-status',e.status===409?'Párovací kód vypršel. Na Android obrazovce načtěte nový QR kód.':e.status===404?'Párovací kód, místo nebo publikovaný výstup nebyl nalezen. Zkontrolujte výběr a případně spusťte nové párování.':[502,503,504].includes(e.status)?'Služba je dočasně nedostupná. Párovací údaje zůstaly vyplněné; zkuste potvrzení znovu.':e.message||failure(e,'devices'));
+   const interrupted=e.name==='AbortError'||e.name==='TimeoutError'||/fetch is aborted/i.test(e.message||'');
+   say('device-status',e.status===409?'Párovací kód vypršel. Na Android obrazovce načtěte nový QR kód.':e.status===404?'Párovací kód, místo nebo publikovaný výstup nebyl nalezen. Zkontrolujte výběr a případně spusťte nové párování.':[502,503,504].includes(e.status)||interrupted?'Spojení se během párování přerušilo. Párovací údaje zůstaly vyplněné; zkuste potvrzení znovu.':e.message||failure(e,'devices'));
   }}
   finally{busy=false;buttons();}
  });
