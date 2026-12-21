@@ -134,7 +134,8 @@
     const hasUpdate=release&&typeof d.appVersionCode==='number'&&d.appVersionCode<release.versionCode;
     const diagnostic=d.diagnostics||{};
     const stateTag=text('span',d.online?'Online':'Offline');stateTag.className='screen-connection';stateTag.dataset.state=d.online?'online':'offline';
-    details.append(stateTag,text('strong',names.get(d.screenId)),text('small',(d.appVersionName?'APK '+d.appVersionName+' · ':'')+'Naposledy '+seen),
+    const statusHead=document.createElement('span');statusHead.className='device-status-head';statusHead.append(text('strong',names.get(d.screenId)),stateTag);
+    details.append(statusHead,text('small',(d.appVersionName?'APK '+d.appVersionName+' · ':'')+'Naposledy '+seen),
       text('small','Režim: '+(d.currentMode==='player'?'Přehrávač':d.currentMode==='kiosk'?'Kiosek':'nezjištěn')+' · Kiosek '+(d.modeOutputs?.kiosk?'přiřazen':'nepřiřazen')+' · Přehrávač '+(d.modeOutputs?.player?'přiřazen':'nepřiřazen')),
       text('small','PIN správy: '+(d.managementPinSet?'nastaven':'nenastaven')+(diagnostic.androidVersion?' · Android '+diagnostic.androidVersion:'')+
         (diagnostic.lastFailureKind?' · Poslední výpadek: '+diagnostic.lastFailureKind+(diagnostic.lastFailureAt?' ('+diagnostic.lastFailureAt+')':''):'')));
@@ -148,8 +149,10 @@
      const print=text('button','Tisk štítku');print.type='button';print.className='edu-admin__button edu-admin__button--secondary';
      print.title='Vytisknout štítek ovladače Přehrávače';
      print.onclick=()=>{
+      const dialog=$('device-label-dialog');
+      if(dialog.parentElement!==document.body)document.body.append(dialog);
       $('device-label-frame').src='/eduvize-kiosek/player-label.html?screen='+encodeURIComponent(playerOutputId);
-      $('device-label-dialog').showModal();
+      dialog.showModal();
      };
      actions.append(print);
     }
