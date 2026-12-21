@@ -9,7 +9,7 @@
  }
  const published=new URLSearchParams(root.location.search).has('edu-output'),publishedMenu=published&&document.documentElement.dataset.menuPublished==='true',publishedWeather=published&&document.documentElement.dataset.kioskApp==='weather',publishedWisdom=published&&document.documentElement.dataset.kioskApp==='wisdom',publishedGallery=published&&document.documentElement.dataset.kioskApp==='gallery',publishedDocuments=published&&document.documentElement.dataset.kioskApp==='documents',publishedNews=published&&document.documentElement.dataset.kioskApp==='news',transport=document.documentElement.dataset.kioskApp==='transport',publishedTransport=published&&transport;
  if(['school-calendar','holidays'].includes(document.documentElement.dataset.kioskApp)||published&&!publishedMenu&&!publishedWeather&&!publishedWisdom&&!publishedTransport&&!publishedGallery&&!publishedDocuments&&!publishedNews)return; // These calendars bind the same physical header tokens in their shared presentation path.
- let parentHeight=null,queued=false,lastParentLayout='';const headerStates=new WeakMap();
+ let parentHeight=null,queued=false,lastParentLayout='',lastDayUpdateKey='';const headerStates=new WeakMap();
  function writeStyle(node,name,value,priority=''){
   value=String(value);if(node.style.getPropertyValue(name)!==value||node.style.getPropertyPriority(name)!==priority)node.style.setProperty(name,value,priority);
  }
@@ -79,6 +79,12 @@
   const inset=(metrics.height-metrics.icon)/2;
   metrics={...metrics,gap:inset};
   const html=document.documentElement;
+  // Day Progress changes its clock every second. Its renderer owns that text;
+  // repeating the shared frame calculation makes all fitted content jump.
+  const dayPreview=html.dataset.kioskApp==='day-progress'&&!published;
+  const dayHeader=dayPreview?document.querySelector('.edu-output-header'):null;
+  const dayUpdateKey=dayPreview?JSON.stringify([geometry,metrics,mode,root.innerWidth,root.innerHeight,parentHeight,dayHeader?.clientWidth,dayHeader?.querySelector('.edu-header-title')?.textContent,html.dataset.kioskHeader]):'';
+  if(dayPreview&&lastDayUpdateKey===dayUpdateKey)return;
   root.EduvizeOutputFrame?.apply?.({geometry,header:metrics,mode,interaction:root.EduvizePublishedOutput?.presentation.interaction||html.dataset.eduInteraction||root.EduvizeOutputModes?.interaction?.()});
   // Live output measures the actual segment iframe, not its scaled wrapper.
   writeStyle(html,'--edu-footer-physical-short',geometry.short+'px');
@@ -135,6 +141,7 @@
    if(!dayOwnsText&&(mode!=='nsp'||html.dataset.kioskApp==='gallery'||html.dataset.kioskApp==='documents'||html.dataset.kioskApp==='news'))fitTitles(header);
    header.dataset.eduHeader='shared';headerStates.set(header,state);
   });
+  if(dayPreview)lastDayUpdateKey=dayUpdateKey;
  }
  function schedule(){if(publishedMenu&&!root.EduvizePublishedOutput)return;if(queued)return;queued=true;requestAnimationFrame(update);}
  root.addEventListener('resize',schedule);
