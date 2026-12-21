@@ -70,6 +70,14 @@
 }
 #ev-segments .ev-box.disabled.active{outline:none!important}
 
+/* A display-only segment remains selectable, but its interaction limit is visible. */
+#ev-segments .ev-mini .ev-box.display-only,
+#ev-segments #ev-cards .ev-mini .ev-box.display-only,
+#ev-segments #ev-preview .ev-box.display-only:not(:has(iframe)){
+ background:#aeb8c2!important;
+ color:#44515d!important;
+}
+
 /* Hidden selector controls must stay hidden even when their layout uses flex/grid. */
 #ev-segments [hidden]{display:none!important}
 
