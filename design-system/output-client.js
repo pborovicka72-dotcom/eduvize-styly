@@ -16,21 +16,33 @@
    for(const signal of signals){if(signal.aborted)abort.abort();else signal.addEventListener('abort',parentAbort,{once:true});}
    const timeout=contentOptions.timeoutMs===undefined?12000:contentOptions.timeoutMs;
    if(!Number.isSafeInteger(timeout)||timeout<1000||timeout>45000)throw new TypeError('Invalid output request timeout');
-   const timer=root.setTimeout(()=>abort.abort(),timeout);
+   let timedOut=false;
+   const timer=root.setTimeout(()=>{timedOut=true;abort.abort();},timeout);
+   const abortError=()=>timedOut?new OutputError(504,'REQUEST_TIMEOUT','Načítání trvá příliš dlouho. Zkuste to znovu.'):new OutputError(408,'REQUEST_ABORTED','Požadavek byl zrušen.');
+   const cleanup=()=>{root.clearTimeout(timer);for(const signal of signals)signal.removeEventListener('abort',parentAbort);};
+   // A parent kiosk may still be fetching the same publication. Waiting for its
+   // promise must not consume the entire request deadline or leave a fetch
+   // running with a signal that has already been aborted.
+   async function cachedWithin(candidate){
+    let wait;
+    try{return await Promise.race([Promise.resolve(candidate).catch(()=>null),new Promise(resolve=>{wait=root.setTimeout(()=>resolve(null),Math.min(500,Math.floor(timeout/4)));})]);}
+    finally{root.clearTimeout(wait);}
+   }
    let response,value;
    // The verified kiosk menu can supply a recently fetched public reply for
    // the first paint. Cold start and later refreshes keep the network path.
-   if(!abort.signal.aborted&&!privateRequest&&method==='GET'&&body===undefined){
+   if(!contentOptions.fresh&&!abort.signal.aborted&&!privateRequest&&method==='GET'&&body===undefined){
     try{let host=root.parent;for(let depth=0;depth<4&&host!==root;depth++){
      if(host.location.origin!==origin)break;
      const candidate=host.EduvizeKioskCanonicalRuntime?.warmValue?.(path)??host.EduvizeOutputClient?.sharedValue?.(path);
-     const cached=candidate===null||candidate===undefined?null:await candidate;
-     if(cached!==null&&cached!==undefined&&!abort.signal.aborted){root.clearTimeout(timer);for(const signal of signals)signal.removeEventListener('abort',parentAbort);return cached;}
+     const cached=candidate===null||candidate===undefined?null:await cachedWithin(candidate);
+     if(cached!==null&&cached!==undefined&&!abort.signal.aborted){cleanup();return cached;}
      if(host.parent===host)break;host=host.parent;
     }}catch{}
    }
-   const share=!abort.signal.aborted&&!privateRequest&&method==='GET'&&shareable(path);
-   if(share){const candidate=sharedValue(path);if(candidate!==null){const cached=await candidate;if(cached!==null&&!abort.signal.aborted){root.clearTimeout(timer);for(const signal of signals)signal.removeEventListener('abort',parentAbort);return cached;}}}
+   const share=!contentOptions.fresh&&!abort.signal.aborted&&!privateRequest&&method==='GET'&&shareable(path);
+   if(share){const candidate=sharedValue(path);if(candidate!==null){const cached=await cachedWithin(candidate);if(cached!==null&&!abort.signal.aborted){cleanup();return cached;}}}
+   if(abort.signal.aborted){cleanup();throw abortError();}
    const task=(async()=>{try{response=await fetcher(origin+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),credentials:privateRequest?'omit':'same-origin',cache:'no-store',redirect:'error',signal:abort.signal});
     if(contentOptions.bitmap&&response.ok){
      const mime=response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase(),length=Number(response.headers.get('Content-Length'));
@@ -41,9 +53,10 @@
      try{value=await response.json();}
      catch(error){if(response.ok)throw error;value={};}
     }
-    if(abort.signal.aborted)throw new OutputError(408,'REQUEST_ABORTED','Požadavek byl zrušen.');
+    if(abort.signal.aborted)throw abortError();
    }
-   finally{root.clearTimeout(timer);for(const signal of signals)signal.removeEventListener('abort',parentAbort);}
+   catch(error){if(abort.signal.aborted)throw abortError();throw error;}
+   finally{cleanup();}
 
    if(!response.ok)throw new OutputError(response.status,value?.error?.code||'HTTP_ERROR',value?.error?.message||'Požadavek se nezdařil.',value?.error?.requestId);
    if(value.url){const u=new URL(value.url);if(u.origin!==origin||!/^\/o\/[a-f0-9]{32}$/.test(u.pathname)||u.search||u.hash)throw new OutputError(502,'INVALID_RESPONSE','Server vrátil neplatný odkaz.');}
@@ -64,12 +77,12 @@
     throw new TypeError('Invalid child renderer policy path');
    const value=await request('/api/public/v1/outputs/'+parentOutputId+'/children/'+refId,'GET',undefined,undefined,false,contentOptions);
    const invalid=()=>{throw new OutputError(502,'INVALID_RESPONSE','Server vrátil neplatné přiřazení vloženého výstupu.');};
-   if(!value||Array.isArray(value)||value.schemaVersion!==2||value.parentOutputId!==parentOutputId||value.refId!==refId||value.outputId!==refId||value.appId!==appId||
+   if(!value||Array.isArray(value)||value.schemaVersion!==2||value.parentOutputId!==parentOutputId||value.refId!==refId||typeof value.outputId!=='string'||!/^[a-f0-9]{32}$/.test(value.outputId)||value.appId!==appId||
       value.parentPublishedRevision!==parentPublishedRevision||!Number.isSafeInteger(value.publishedRevision)||value.publishedRevision<0||
-      !value.renderer||value.renderer.policyId!==rendererPolicy||value.renderer.url!==rendererPath+'?edu-output='+refId)invalid();
+      !value.renderer||value.renderer.policyId!==rendererPolicy||value.renderer.url!==rendererPath+'?edu-output='+value.outputId)invalid();
    let renderer;try{renderer=new URL(value.renderer.url,origin);}catch{invalid();}
    if(renderer.origin!==origin||renderer.username||renderer.password||renderer.pathname!==rendererPath||renderer.hash||
-      [...renderer.searchParams.keys()].length!==1||renderer.searchParams.get('edu-output')!==refId)invalid();
+      [...renderer.searchParams.keys()].length!==1||renderer.searchParams.get('edu-output')!==value.outputId)invalid();
    return value;
   }
   return Object.freeze({
@@ -93,7 +106,7 @@
    getPublicChildDescriptor,
    getPublicTheme:outputId=>request('/api/public/v1/outputs/'+checkId(outputId)+'/theme','GET',undefined,undefined,false),
    getPublicData:(outputId,contentOptions={})=>request('/api/public/v1/outputs/'+checkId(outputId)+'/data','GET',undefined,undefined,false,contentOptions),
-   getPublicOutput:outputId=>request('/api/public/v1/outputs/'+checkId(outputId),'GET',undefined,undefined,false)
+   getPublicOutput:(outputId,contentOptions={})=>request('/api/public/v1/outputs/'+checkId(outputId),'GET',undefined,undefined,false,contentOptions)
   });
  }
  root.EduvizeOutputClient=Object.freeze({create,OutputError,sharedValue,schemaVersion:1,libraryVersion:1});
