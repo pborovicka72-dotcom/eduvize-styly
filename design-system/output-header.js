@@ -101,7 +101,10 @@
    // Hidden source headers must not mutate values observed by alternate views.
    if(!header.getBoundingClientRect().width)return;
    const textInset=mode==='kiosk'?contentInset(header,html.dataset.kioskApp,inset):inset;
-   const state=JSON.stringify([metrics,textInset,mode,header.clientWidth,header.textContent]);if(headerStates.get(header)===state)return;
+   // Day Progress updates its digital clock every second and fits its own title, time and date.
+   // The shared header still applies geometry, but must not reset those fitted fonts on each tick.
+   const dayOwnsText=html.dataset.kioskApp==='day-progress';
+   const state=JSON.stringify([metrics,textInset,mode,header.clientWidth,dayOwnsText?'':header.textContent]);if(headerStates.get(header)===state)return;
    const physicalHeight=metrics.height;
    for(const name of ['height','min-height','max-height'])writeStyle(header,name,physicalHeight+'px','important');
    if(mode==='kiosk'){
@@ -119,15 +122,17 @@
    writeStyle(header,'padding',metrics.padding+'px '+textInset+'px','important');
    writeStyle(header,'gap',metrics.gap+'px','important');
    writeStyle(header,'flex-shrink','0','important');
-   for(const node of header.querySelectorAll('.edu-header-title'))writeStyle(node,'font-size',metrics.title+'px','important');
-   for(const node of header.querySelectorAll('.edu-header-meta'))writeStyle(node,'font-size',metrics.meta+'px','important');
+   if(!dayOwnsText){
+    for(const node of header.querySelectorAll('.edu-header-title'))writeStyle(node,'font-size',metrics.title+'px','important');
+    for(const node of header.querySelectorAll('.edu-header-meta'))writeStyle(node,'font-size',metrics.meta+'px','important');
+   }
    for(const group of header.querySelectorAll('.hero-details')){
     group.hidden=false;
     const nodes=group.querySelectorAll('.feels-like,.hero-meta');
     for(const node of nodes)node.style.fontSize=metrics.meta+'px';
 
    }
-   if(mode!=='nsp'||html.dataset.kioskApp==='gallery'||html.dataset.kioskApp==='documents'||html.dataset.kioskApp==='news')fitTitles(header);
+   if(!dayOwnsText&&(mode!=='nsp'||html.dataset.kioskApp==='gallery'||html.dataset.kioskApp==='documents'||html.dataset.kioskApp==='news'))fitTitles(header);
    header.dataset.eduHeader='shared';headerStates.set(header,state);
   });
  }
