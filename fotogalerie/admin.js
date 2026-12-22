@@ -58,7 +58,7 @@
   if(target.websiteItemsSource!==signature||!Array.isArray(target.websiteItems)){
    if(current){status('Načítám vybraná alba…');$('website-source-status').textContent='Načítám alba…';}
    const results=await Promise.all(selected.map(url=>G.request('/website?url='+encodeURIComponent(url))));
-   target.websiteItems=results.flatMap((result,groupIndex)=>result.albums.flatMap(group=>group.items.map((item,index)=>({...item,name:item.name||group.name,websiteAlbumName:entries.find(e=>e.url===selected[groupIndex])?.title||group.name,websiteAlbumIndex:index,websiteAlbumUrl:selected[groupIndex],websiteAdminUrl:G.API+'/api/admin/gallery/website/photo?'+new URLSearchParams({source:selected[groupIndex],id:item.id})}))));
+   target.websiteItems=results.flatMap((result,groupIndex)=>G.websiteOutputItems(result.albums,{sourceUrl:selected[groupIndex],admin:true}));
    target.websiteItemsSource=signature;
   }
   if(current){const summary=websiteSummary(selected.length,target.websiteItems.length);status(summary);$('website-source-status').textContent=summary;}
@@ -100,12 +100,34 @@
   };
   void Promise.all(Array.from({length:4},worker));
  }
- function previewUrl(){const url=new URL('index.html',location.href);url.searchParams.set('preview','1');url.searchParams.set('ev_inner','1');url.searchParams.set('viewMode',$('viewMode').value);url.searchParams.set('interaction',window.EduvizeOutputModes?.selection?.()||($('viewMode').value==='nsp'?'display':'interactive'));if(album?.profile===EduvizeAdminAuth.status().profileId)url.searchParams.set('edu-profile',album.profile);return url.href;}
- async function sendPreview(frame){if(!previewMediaVisible||!frame||!album)return;const revision=++previewRevision,selected=album,data=structuredClone(selected),website=$('sourceType').value==='website';data.settings=values({allowPending:true});data.preview=true;data.previewSourceType=website?'website':'album';if(!website){const selected=new Set(data.settings.uploadedAlbumIds);data.items=albums.filter(a=>selected.has(a.id)).flatMap(a=>a.items.filter(i=>a.id===album.id||!i.mime.startsWith('audio/')).map((item,index)=>({...item,caption:a.settings.captions?.[item.id]||item.caption||'',uploadedAlbumName:a.name,uploadedAlbumId:a.id,uploadedAlbumIndex:index})));}if(website){data.items=[];data.previewNotice=data.settings.websiteUrl?'Načítám webovou galerii školy…':'Zadejte adresu stránky s galerií.';frame.contentWindow.postMessage({type:'eduvize-gallery-preview',album:data,presentation:pendingPresentation()},location.origin);if(!data.settings.websiteUrl){$('website-source-status').textContent=data.previewNotice;return;}try{data.items=await websiteItems(data.settings.websiteUrl,selected);}catch(error){if(revision===previewRevision&&selected===album){status(error.message);$('website-source-status').textContent=error.message;data.previewNotice=error.message;frame.contentWindow.postMessage({type:'eduvize-gallery-preview',album:data,presentation:pendingPresentation()},location.origin);}return;}if(revision!==previewRevision||selected!==album||frame!==previewHost.querySelector('iframe'))return;delete data.previewNotice;}const currentPresentation=pendingPresentation(),fingerprint=JSON.stringify({album:data,presentation:currentPresentation});if(frame===previewFrame&&fingerprint===previewFingerprint)return;previewFrame=frame;previewFingerprint=fingerprint;frame.contentWindow.postMessage({type:'eduvize-gallery-preview',album:data,presentation:currentPresentation},location.origin);}
+ function previewUrl(){const url=new URL('index.html',location.href);url.searchParams.set('preview','1');url.searchParams.set('ev_inner','1');url.searchParams.set('viewMode',$('viewMode').value);url.searchParams.set('interaction',window.EduvizeOutputModes?.selection?.()||($('viewMode').value==='nsp'?'display':'interactive'));if($('viewMode').value==='kiosk')url.searchParams.set('kiosk_style_one','1');if(album?.profile===EduvizeAdminAuth.status().profileId)url.searchParams.set('edu-profile',album.profile);return url.href;}
+ async function sendPreview(frame){
+  if(!previewMediaVisible||!frame||!album)return;
+  const revision=++previewRevision,selected=album,data=structuredClone(selected),website=$('sourceType').value==='website';
+  data.settings=values({allowPending:true});data.preview=true;data.previewSourceType=website?'website':'album';
+  if(website){
+   data.items=[];
+   if(!data.settings.websiteUrl)data.previewNotice='Zadejte adresu stránky s galerií.';
+   else try{
+    data.items=await websiteItems(data.settings.websiteUrl,selected);
+    // The source resolver may select the first valid album. Use its final settings.
+    data.settings=values({allowPending:true});
+   }catch(error){status(error.message);$('website-source-status').textContent=error.message;data.previewNotice=error.message;}
+  }else{
+   const chosen=new Set(data.settings.uploadedAlbumIds);
+   data.items=albums.filter(a=>chosen.has(a.id)).flatMap(a=>a.items.filter(i=>a.id===album.id||!i.mime.startsWith('audio/')).map((item,index)=>({...item,caption:a.settings.captions?.[item.id]||item.caption||'',uploadedAlbumName:a.name,uploadedAlbumId:a.id,uploadedAlbumIndex:index})));
+  }
+  if(revision!==previewRevision||selected!==album||frame!==previewHost.querySelector('iframe'))return;
+  const currentPresentation=pendingPresentation(),fingerprint=JSON.stringify({album:data,presentation:currentPresentation});
+  if(frame===previewFrame&&fingerprint===previewFingerprint)return;
+  previewFrame=frame;previewFingerprint=fingerprint;
+  frame.contentWindow.postMessage({type:'eduvize-gallery-preview',album:data,presentation:currentPresentation},location.origin);
+ }
  function preview(){if(album)sendPreview(previewHost.querySelector('iframe'));}
  function setPreviewMediaVisible(visible){const changed=previewMediaVisible!==visible;previewMediaVisible=visible;if(visible&&changed){previewFrame=null;previewFingerprint='';preview();}}
  const previewHost=$('preview-picker');
- function mountPreviewPicker(){if(picker)return picker;picker=EduvizeNSPPicker.mount(previewHost,{preservePreview:true,interactivePreview:true,allowed:G.segmentAllowed,previewReady:()=>!!album&&album.profile===EduvizeAdminAuth.status().profileId,previewUrl,onPreviewLoad:frame=>{previewFrame=null;sendPreview(frame);},onChange:()=>preview()});if(album){picker.setMode($('viewMode').value);picker.set(album.settings.segment||G.defaults.segment);}return picker;}
+ const previewSizeObserver=new ResizeObserver(()=>{if($('viewMode').value==='kiosk')preview();});
+ function mountPreviewPicker(){if(picker)return picker;picker=EduvizeNSPPicker.mount(previewHost,{preservePreview:true,interactivePreview:true,allowed:G.segmentAllowed,previewReady:()=>!!album&&album.profile===EduvizeAdminAuth.status().profileId,previewUrl,onPreviewLoad:frame=>{previewSizeObserver.disconnect();previewSizeObserver.observe(frame);previewFrame=null;sendPreview(frame);},onChange:()=>preview()});if(album){picker.setMode($('viewMode').value);picker.set(album.settings.segment||G.defaults.segment);}return picker;}
  // Keep the iframe shell and real geometry eager; defer only album media transfer.
  if(typeof IntersectionObserver==='function'){const previewMediaObserver=new IntersectionObserver(entries=>{const entry=entries[entries.length-1];if(!entry)return;if(entry.isIntersecting)mountPreviewPicker();setPreviewMediaVisible(entry.isIntersecting);},{rootMargin:'200px'});previewMediaObserver.observe(previewHost);}else{mountPreviewPicker();setPreviewMediaVisible(true);}
  $('viewMode').onchange=()=>work(async()=>{mountPreviewPicker().setMode($('viewMode').value);if(album)await captureForm();preview();});
@@ -113,7 +135,7 @@
  function presentation(){
   const mode=$('viewMode').value,interaction=window.EduvizeOutputModes?.selection?.()||(mode==='nsp'?'display':'interactive');let geometry=null;
   if(mode==='nsp'){const g=picker?.get()||album?.settings.segment||G.defaults.segment;geometry={registryId:'nsp-4k',registryVersion:1,orientation:g.orientation,layoutId:Number(g.style),segmentId:Number(g.block),width:null,height:null};}
-  if(mode==='kiosk'){const frame=previewHost.querySelector('iframe'),width=frame?.contentWindow.innerWidth,height=frame?.contentWindow.innerHeight;if(!width||!height)throw Error('Nejprve načtěte náhled kiosku.');geometry={registryId:'kiosk-viewport',registryVersion:1,orientation:height>width?'portrait':'landscape',layoutId:null,segmentId:null,width,height};}
+  if(mode==='kiosk'){const frame=previewHost.querySelector('iframe'),selected=picker?.kioskGeometry(),width=selected?.width||frame?.contentWindow.innerWidth,height=selected?.height||frame?.contentWindow.innerHeight;if(!width||!height)throw Error('Nejprve načtěte náhled kiosku.');geometry={registryId:'kiosk-viewport',registryVersion:1,orientation:height>width?'portrait':'landscape',layoutId:null,segmentId:null,width,height};}
   return {mode,geometry,interaction,kioskLayout:mode==='kiosk'?window.EduvizeOutputModes.layoutSelection():null};
  }
  function nativePreviewUrl(){
@@ -129,7 +151,16 @@
    const selected=album,visible=window.EduvizeProfiles.fingerprint(departureRead()),changed=departureDirty();
    return Object.freeze({async ensure(){
     if(album!==selected||window.EduvizeProfiles.fingerprint(departureRead())!==visible)throw Error('Viditelné nastavení alba se změnilo. Zkuste kopírování znovu.');
-    const saved=changed?await nativeDeparture.save():null;
+    let needsSave=changed;
+    if(!needsSave){
+     const authoritative=await G.request('/'+selected.id+'/saved-settings');
+     if(album!==selected||window.EduvizeProfiles.fingerprint(departureRead())!==visible)throw Error('Viditelné nastavení alba se změnilo. Zkuste kopírování znovu.');
+     if(!authoritative?.settings||!Number.isSafeInteger(authoritative.revision))throw Error('Uložené nastavení alba nelze ověřit. Odkaz nebyl zkopírován.');
+     if(authoritative.revision!==selected.revision)throw Error('Album bylo mezitím změněno. Obnovte seznam alb a zkuste kopírování znovu.');
+     const current=departureRead(),stored=departureContent({...G.defaults,...authoritative.settings});
+     needsSave=Object.keys(current).some(key=>window.EduvizeProfiles.fingerprint(current[key])!==window.EduvizeProfiles.fingerprint(stored[key]));
+    }
+    const saved=needsSave?await nativeDeparture.save():null;
     if(album!==selected||window.EduvizeProfiles.fingerprint(departureRead())!==visible||departureDirty())throw Error('Viditelné nastavení alba nebylo potvrzené. Odkaz nebyl zkopírován.');
     if(saved?.outputUrl)return {url:saved.outputUrl};
    }});
