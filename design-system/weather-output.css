@@ -598,3 +598,20 @@ html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] #weat
 html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] .weather-summary .condition-label{font-size:clamp(16px,3.5vmin,30px)}
 html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] .weather-summary :is(.feels-like,.temperature-fahrenheit){font-size:clamp(12px,2.8vmin,24px)}
 html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] .weather-summary .hero-art{width:clamp(48px,calc(25vmin - 73px),130px);height:clamp(48px,calc(25vmin - 73px),130px)}
+
+/* Keep the current reading equally legible across adjacent NSP weather cells. */
+html[data-kiosk-app="weather"][data-output-mode="nsp"] .weather-summary{
+ container-type:inline-size;
+}
+html[data-kiosk-app="weather"][data-output-mode="nsp"] .weather-summary .temperature{
+ font-size:clamp(52px,18cqw,92px)!important;
+}
+html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] .weather-summary{
+ padding-inline:clamp(16px,2.2vmin,36px)!important;
+}
+@container (max-width:520px){
+ html[data-kiosk-app="weather"][data-output-mode="nsp"] .weather-summary .temperature,
+ html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] .weather-summary .temperature{
+  font-size:clamp(36px,10cqw,52px)!important;
+ }
+}
