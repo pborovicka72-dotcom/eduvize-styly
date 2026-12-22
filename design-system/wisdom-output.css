@@ -1,7 +1,7 @@
 /* One Wisdom presentation stylesheet for web, NSP, kiosk, preview and publication. */
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:var(--ev-font,system-ui);background:var(--ev-bg);color:var(--ev-text)}
-.edu-wisdom-output .web-shell{width:100%;min-height:100dvh;margin:0}
-.edu-wisdom-output #display{min-height:0;min-width:0;flex:1;display:flex}.edu-wisdom-output .web-shell{height:100dvh;display:flex}
+.edu-wisdom-output .web-shell{width:100%;min-height:100vh;min-height:100dvh;margin:0}
+.edu-wisdom-output #display{min-height:0;min-width:0;flex:1;display:flex}.edu-wisdom-output .web-shell{height:100vh;height:100dvh;display:flex}
 .edu-wisdom-output .panel{width:100%;min-width:0;display:flex;flex-direction:column;gap:0;min-height:0}
 .edu-wisdom-output .panel>.footer{margin-block-start:var(--edu-content-footer-gap)}
 .edu-wisdom-output .content{background:var(--ev-surface);border-radius:var(--ev-card-radius);display:flex;flex:1;min-height:0;min-width:0;flex-direction:column;justify-content:center;overflow:hidden}
@@ -104,4 +104,10 @@ html[data-kiosk-app="wisdom"][data-output-mode="nsp"][data-wisdom-compact] .edu-
 }
 html[data-kiosk-app="wisdom"][data-output-mode="nsp"][data-wisdom-compact] .edu-wisdom-output .attribution .author{
  font-size:clamp(18px,calc(var(--wisdom-segment-vmin)*2.8),22px)!important;
+}
+
+/* Older Android WebView omits dynamic viewport units and :is selectors. */
+@supports not (height:100dvh){
+ html.nsp-output[data-wisdom-compact] .edu-wisdom-output #display .content>.quote{font-size:44px!important}
+ html.nsp-output[data-wisdom-compact] .edu-wisdom-output #display .content>.quote[data-length="long"]{font-size:32px!important}
 }

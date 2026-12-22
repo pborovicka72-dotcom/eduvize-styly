@@ -1,6 +1,6 @@
 /* Station composition uses shared Eduvize tokens and the geometry policy in weather-layout.js. */
 html.weather-station{--station-ink:var(--ev-primary,#142d50);--station-accent:var(--ev-accent,#f8d344);--station-track:var(--ev-border,#dce6f0)}
-html.weather-station body main.shell{display:flex!important;flex-direction:column!important;max-width:none!important;width:100%!important;min-height:100dvh!important;height:auto!important;overflow:visible!important;gap:clamp(8px,.6vmin,20px)!important;padding:clamp(8px,.8vmin,24px)!important;box-sizing:border-box}
+html.weather-station body main.shell{display:flex!important;flex-direction:column!important;max-width:none!important;width:100%!important;min-height:100vh!important;min-height:100dvh!important;height:auto!important;overflow:visible!important;gap:clamp(8px,.6vmin,20px)!important;padding:clamp(8px,.8vmin,24px)!important;box-sizing:border-box}
 html.weather-station .shell>:is(.weather-pages,.page-indicator),html.weather-station [data-edu-frame-middle]>:is(.weather-pages,.page-indicator),html.weather-station .edu-kiosk-pagination{display:none!important}
 html.weather-station .shell>.footer{order:10}
 /* The station has no pager, but keeps the same visible footer row as weather. */
