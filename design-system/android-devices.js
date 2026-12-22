@@ -8,10 +8,10 @@
  const own=()=>auth.status().connected&&!!auth.status().schoolId;
  function buttons(){
   const paired=pairedScreenIds.has(selectedScreenId);
-  for(const control of form.querySelectorAll('input,select,button'))control.disabled=!ready||busy||paired;
-  $('device-scan-screen').title=paired?'K místu je již připojen panel. Pro nové párování nejprve odvolejte instalaci.':'';
+  for(const control of form.querySelectorAll('input,select,button'))control.disabled=!ready||busy;
+  $('device-scan-screen').title=paired?'Nové párování nahradí dosavadní instalaci panelu.':'';
   const hint=$('device-pair-hint');if(hint)hint.textContent=paired?
-   'K tomuto místu je panel připojen. Nové párování bude dostupné po odvolání instalace.':
+   'K tomuto místu je přiřazen panel. Spárováním nového se předchozí instalace automaticky odvolá.':
    'Na panelu otevřete Eduvize. Vyberte místo a výstup, potom načtěte jeho párovací QR kód.';
  }
  function failure(error,kind){
@@ -189,7 +189,7 @@
   renderDevices();
  }
  form.addEventListener('submit',async event=>{
-  event.preventDefault();if(!ready||busy||pairedScreenIds.has(selectedScreenId))return;
+  event.preventDefault();if(!ready||busy)return;
   const version=generation;busy=true;buttons();say('device-status','Zpracovávám…');
   try{
    const payload=JSON.stringify({code:$('device-code').value.trim().toUpperCase(),fingerprint:$('device-fingerprint').value.trim(),screenId:$('device-screen').value,outputId:$('device-output').value.trim()});
