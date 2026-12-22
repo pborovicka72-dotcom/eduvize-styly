@@ -3,10 +3,17 @@
  'use strict';
  const c=root.EduvizeLicensing,host=document.getElementById('android-devices');
  if(!c||!host||location.origin!=='https://test.skola.eduvize.cz')return;
- const {auth,$,request,text,say}=c,form=$('device-pair-form'),placeHost=$('screen-places'),placeForm=$('screen-place-form');let generation=0,ready=false,busy=false,placeBusy=false,selectedScreenId='',lastLoadKey='',loadPending=false,renderDevices=()=>{};
+ const {auth,$,request,text,say}=c,form=$('device-pair-form'),placeHost=$('screen-places'),placeForm=$('screen-place-form');let generation=0,ready=false,busy=false,placeBusy=false,selectedScreenId='',lastLoadKey='',loadPending=false,renderDevices=()=>{},pairedScreenIds=new Set();
  const screenSelect=$('device-screen');screenSelect.closest('label').style.display='none';
  const own=()=>auth.status().connected&&!!auth.status().schoolId;
- function buttons(){for(const control of form.querySelectorAll('input,select,button'))control.disabled=!ready||busy;}
+ function buttons(){
+  const paired=pairedScreenIds.has(selectedScreenId);
+  for(const control of form.querySelectorAll('input,select,button'))control.disabled=!ready||busy;
+  $('device-scan-screen').title=paired?'Nové párování nahradí dosavadní instalaci panelu.':'';
+  const hint=$('device-pair-hint');if(hint)hint.textContent=paired?
+   'K tomuto místu je přiřazen panel. Spárováním nového se předchozí instalace automaticky odvolá.':
+   'Na panelu otevřete Eduvize. Vyberte místo a výstup, potom načtěte jeho párovací QR kód.';
+ }
  function failure(error,kind){
   if(error.status===401)return 'Přihlášení vypršelo. Přihlaste se znovu.';
   if(error.status===403)return kind==='screens'?'Nemáte oprávnění zobrazit evidenci obrazovek.':'Nemáte oprávnění spravovat Android obrazovky.';
@@ -77,7 +84,7 @@
   if(loadKey!==lastLoadKey){$('device-list').replaceChildren();$('screen-place-list').replaceChildren();selectedScreenId='';}
   lastLoadKey=loadKey;loadPending=true;
   const version=++generation;ready=false;buttons();host.hidden=!own();if(placeHost)placeHost.hidden=!own();
-  if(!own()){loadPending=false;$('device-list').replaceChildren();$('screen-place-list').replaceChildren();screenSelect.replaceChildren();const badge=$('screen-updates-badge');if(badge)badge.hidden=true;say('device-status','');return;}
+  if(!own()){loadPending=false;pairedScreenIds=new Set();$('device-list').replaceChildren();$('screen-place-list').replaceChildren();screenSelect.replaceChildren();const badge=$('screen-updates-badge');if(badge)badge.hidden=true;say('device-status','');return;}
   say('device-status','Načítám místa a panely…');
   const [screens,devices]=await Promise.allSettled([request('/api/account/screens',{},true),request('/api/account/devices',{},true)]);
   if(version!==generation||!own())return;
@@ -91,6 +98,7 @@
   const profileId=auth.status().profileId;
   const places=screensOk?screens.value.items.filter(s=>s.state==='declared'&&s.profileId===profileId):[];
   const active=devicesOk?devices.value.items.filter(d=>d.state==='active'):[];
+  pairedScreenIds=new Set(active.map(device=>device.screenId));
   const badge=$('screen-updates-badge');if(badge)badge.hidden=true;
   if($('screen-place-count'))$('screen-place-count').textContent=String(places.length);
   if($('screen-online-count'))$('screen-online-count').textContent=String(active.filter(d=>d.online&&places.some(s=>s.id===d.screenId)).length);
@@ -126,7 +134,8 @@
     const hasUpdate=release&&typeof d.appVersionCode==='number'&&d.appVersionCode<release.versionCode;
     const diagnostic=d.diagnostics||{};
     const stateTag=text('span',d.online?'Online':'Offline');stateTag.className='screen-connection';stateTag.dataset.state=d.online?'online':'offline';
-    details.append(stateTag,text('strong',names.get(d.screenId)),text('small',(d.appVersionName?'APK '+d.appVersionName+' · ':'')+'Naposledy '+seen),
+    const statusHead=document.createElement('span');statusHead.className='device-status-head';statusHead.append(text('strong',names.get(d.screenId)),stateTag);
+    details.append(statusHead,text('small',(d.appVersionName?'APK '+d.appVersionName+' · ':'')+'Naposledy '+seen),
       text('small','Režim: '+(d.currentMode==='player'?'Přehrávač':d.currentMode==='kiosk'?'Kiosek':'nezjištěn')+' · Kiosek '+(d.modeOutputs?.kiosk?'přiřazen':'nepřiřazen')+' · Přehrávač '+(d.modeOutputs?.player?'přiřazen':'nepřiřazen')),
       text('small','PIN správy: '+(d.managementPinSet?'nastaven':'nenastaven')+(diagnostic.androidVersion?' · Android '+diagnostic.androidVersion:'')+
         (diagnostic.lastFailureKind?' · Poslední výpadek: '+diagnostic.lastFailureKind+(diagnostic.lastFailureAt?' ('+diagnostic.lastFailureAt+')':''):'')));
@@ -135,6 +144,18 @@
     pin.onclick=()=>configurePin(d,names.get(d.screenId));actions.append(pin);
     const modes=text('button','Nastavit režimy');modes.type='button';modes.className='edu-admin__button edu-admin__button--secondary';
     modes.onclick=()=>configureDevice(d,screensById.get(d.screenId)).catch(error=>say('device-status',error.message||failure(error,'devices')));actions.append(modes);
+    const playerOutputId=d.modeOutputs?.player;
+    if(/^[a-f0-9]{32}$/.test(playerOutputId||'')){
+     const print=text('button','Tisk štítku');print.type='button';print.className='edu-admin__button edu-admin__button--secondary';
+     print.title='Vytisknout štítek ovladače Přehrávače';
+     print.onclick=()=>{
+      const dialog=$('device-label-dialog');
+      if(dialog.parentElement!==document.body)document.body.append(dialog);
+      $('device-label-frame').src='/eduvize-kiosek/player-label.html?screen='+encodeURIComponent(playerOutputId)+'&v=20261221-a4-r1';
+      dialog.showModal();
+     };
+     actions.append(print);
+    }
     if(hasUpdate){
      const decision=approved.get(d.id),state=text('small',decision?'Aktualizace '+release.versionName+' schválena; panel ji nainstaluje při připojení.':'K dispozici aktualizace '+release.versionName+' · čeká na schválení');
      details.append(state);
@@ -164,6 +185,7 @@
   const name=screenSelect.selectedOptions[0]?.textContent||'místo';
   $('android-devices').querySelector('.screen-section-head h3').textContent='Připojení panelu · '+name;
   screenSelect.dispatchEvent(new Event('change'));
+  buttons();
   renderDevices();
  }
  form.addEventListener('submit',async event=>{
@@ -209,5 +231,6 @@
   finally{placeBusy=false;submit.disabled=false;}
  });
  $('screen-refresh')?.addEventListener('click',()=>load());
+ $('device-label-close')?.addEventListener('click',()=>$('device-label-dialog').close());
  buttons();root.addEventListener('eduvize-admin-auth-change',()=>load(false));root.addEventListener('eduvize-profile-selected',()=>load(false));auth.ready.then(()=>load(false));
 })(window);
