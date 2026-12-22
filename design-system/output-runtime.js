@@ -211,6 +211,10 @@
   const origin=root.location.origin;
   if(!['https://test.skola.eduvize.cz',(location.origin+"")].includes(origin))throw new TypeError('Eduvize origin required');
   const controller=new AbortController(),client=root.EduvizeOutputClient.create({origin,signal:controller.signal});
+  // The enclosing Player may load this page offscreen. A frame load only means
+  // the document arrived; its publication, theme and app data may still be pending.
+  const readiness=root.document.documentElement;
+  readiness.dataset.eduOutputContentReady='0';
   let stopped=false,running=false,viewportPending=false,revision=null,lastLayout='',lastSuccess=Date.now(),renderAbort=null,headerFrame=0,bootstrapUsed=false;
   const headerObserver=new MutationObserver(()=>{
    const mode=root.EduvizePublishedOutput?.presentation.mode;
@@ -252,6 +256,7 @@
     else if(displayed.presentation.mode==='nsp')applyOutputHeader(root.EduvizePublishedOutput.metrics);
     else if(displayed.presentation.mode==='kiosk')applyOuterFrame();
     lastSuccess=Date.now();options.onReady?.(displayed);
+    readiness.dataset.eduOutputContentReady='1';
     if(themeResult.error)options.onError?.(themeResult.error);
    }catch(error){
     if(stopped)return;
