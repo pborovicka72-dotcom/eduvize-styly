@@ -197,3 +197,10 @@ html[data-kiosk-header="dark"]:is(.kiosk-output,[data-kiosk-app="kiosk"]:not(.we
 html[data-kiosk-header="dark"]:is(.kiosk-output,[data-kiosk-app="kiosk"]:not(.web-output)) .edu-output-header :is(.edu-header-title,.edu-header-meta,.hero-details,.condition-label){color:inherit!important}
 html[data-kiosk-header="dark"]:is(.kiosk-output,[data-kiosk-app="kiosk"]:not(.web-output)) .edu-output-header .edu-navigation-heading{background:transparent!important;color:inherit!important}
 html[data-kiosk-header="dark"]:is(.kiosk-output,[data-kiosk-app="kiosk"]:not(.web-output)) .edu-output-header .edu-app-icon{background:var(--ev-secondary)!important;color:var(--ev-secondary-text)!important}
+
+/* WebView 83 fallback for selectors used by the compact NSP source policy. */
+html.nsp-output[data-edu-canvas-strip="true"] [data-edu-source-details],
+html.nsp-output[data-edu-canvas-strip="true"] .work,
+html.nsp-output[data-edu-canvas-strip="true"] .source-link,
+html.nsp-output[data-edu-canvas-strip="true"] #source{display:none!important}
+html.nsp-output[data-edu-canvas-strip="true"][data-kiosk-app="wisdom"] .footer{display:none!important}
