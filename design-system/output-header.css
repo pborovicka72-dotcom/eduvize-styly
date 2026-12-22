@@ -666,3 +666,13 @@ html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] .edu-
 html[data-kiosk-app="weather"][data-output-mode="nsp"][data-weather-strip] .edu-shared-frame>[data-edu-frame-middle]>.weather-summary{
  grid-area:summary;margin:0!important;
 }
+
+/* V1 publications receive their interaction from output-runtime, rather than
+   the legacy URL policy in output-modes. Timers may still click hidden controls. */
+html[data-kiosk-app][data-output-mode][data-output-interaction="display"]
+ :is(#stage,body)
+ :is(button,input,select,textarea,summary,[role="button"],[data-edu-interactive-only]){display:none!important}
+html[data-kiosk-app][data-output-mode][data-output-interaction="display"]
+ :is(#stage,body) a{pointer-events:none!important;cursor:default!important}
+/* The school-system chooser has a structural wrapper around its controls. */
+html[data-kiosk-app="school-systems"][data-output-interaction="display"] .sis-navigation-bar{display:none!important}

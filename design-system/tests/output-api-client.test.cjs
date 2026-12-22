@@ -20,14 +20,14 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync('design-system/output-clie
  await assert.rejects(()=>client.getOutputLink(id),/neplatný odkaz/);
  // Runtime fetches public snapshot and theme, never session/profile storage.
  let timer,listener,rendered=0,cleared=0,revoked=false;
- ctx.document={hidden:false,body:{},documentElement:{style:{setProperty(){}},hasAttribute(){return false},classList:{add(){},remove(){},toggle(){}}},addEventListener:(e,f)=>listener=f,removeEventListener(){}};
+ ctx.document={hidden:false,body:{},head:{append(){}},documentElement:{style:{setProperty(){}},hasAttribute(){return false},classList:{add(){},remove(){},toggle(){}}},querySelectorAll:()=>[],querySelector:()=>null,createElement:()=>({}),addEventListener:(e,f)=>listener=f,removeEventListener(){}};
  ctx.setInterval=f=>{timer=f;return 1};ctx.clearInterval=()=>{};
  ctx.EduvizeSegmentProfile={resolve:(w,h)=>({width:w,height:h}),header:()=>({}),text:()=>({})};ctx.innerWidth=1920;ctx.innerHeight=1080;ctx.document.documentElement.dataset={};
  const colors=Object.fromEntries(['background','text','muted','surface','primary','primaryText','secondary','secondaryText','accent','border'].map(k=>[k,'#112233']));
  ctx.fetch=async(url)=>revoked?{ok:false,status:410,json:async()=>({error:{code:'REVOKED',message:'Revoked'}})}:{ok:true,json:async()=>url.endsWith('/theme')?{colors}:{schemaVersion:1,id,appId:'news',publishedRevision:1,presentation:{mode:'web',geometry:null,interaction:'display'},theme:{mode:'profile-active',url:'/api/public/v1/outputs/'+id+'/theme',refreshSeconds:60}}};
  vm.runInContext(fs.readFileSync('design-system/output-runtime.js','utf8'),ctx);now+=4001;
  const runtime=ctx.EduvizeOutputRuntime.start({appId:'news',render:()=>rendered++,clear:()=>cleared++});
- await new Promise(r=>setImmediate(r));assert.equal(rendered,1);timer();await new Promise(r=>setImmediate(r));assert.equal(rendered,1);
+ await new Promise(r=>setImmediate(r));assert.equal(rendered,1);assert.equal(ctx.document.documentElement.dataset.eduInteraction,'display');timer();await new Promise(r=>setImmediate(r));assert.equal(rendered,1);
  revoked=true;now+=4001;await runtime.refresh();assert.equal(cleared,1);runtime.stop();
  // A hanging application renderer must not prevent a subsequent revoke poll.
  revoked=false;let deadline=0;ctx.setTimeout=(f,delay)=>delay===10000?(queueMicrotask(f),1):setTimeout(f,delay);ctx.clearTimeout=clearTimeout;
