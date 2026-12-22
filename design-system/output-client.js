@@ -2,7 +2,8 @@
 (function(root){'use strict';
  const id=/^[a-f0-9]{32}$/,origins=['https://test.skola.eduvize.cz',(location.origin+"")];
  const sharedPublic=new Map(),shareable=path=>/^\/api\/public\/v1\/outputs\/[a-f0-9]{32}(?:\/theme)?$/.test(path);
- function sharedValue(path){const entry=sharedPublic.get(path);if(!entry)return null;if(Date.now()-entry.at>4000){sharedPublic.delete(path);return null;}return entry.promise?entry.promise.then(value=>value===null?null:structuredClone(value)):structuredClone(entry.value);}
+ const clonePublic=value=>root.structuredClone?root.structuredClone(value):JSON.parse(JSON.stringify(value));
+ function sharedValue(path){const entry=sharedPublic.get(path);if(!entry)return null;if(Date.now()-entry.at>4000){sharedPublic.delete(path);return null;}return entry.promise?entry.promise.then(value=>value===null?null:clonePublic(value)):clonePublic(entry.value);}
  class OutputError extends Error{constructor(status,code,message,requestId){super(message);this.name='OutputError';Object.assign(this,{status,code,requestId});}}
  function create(options={}){
   const origin=options.origin||root.location.origin,fetcher=options.fetch||root.fetch.bind(root);
@@ -62,7 +63,7 @@
    if(value.url){const u=new URL(value.url);if(u.origin!==origin||!/^\/o\/[a-f0-9]{32}$/.test(u.pathname)||u.search||u.hash)throw new OutputError(502,'INVALID_RESPONSE','Server vrátil neplatný odkaz.');}
    return value;
    })();
-   if(share){const promise=task.then(value=>structuredClone(value),()=>null);sharedPublic.set(path,{promise,at:Date.now()});void task.then(value=>{if(sharedPublic.get(path)?.promise===promise)sharedPublic.set(path,{value:structuredClone(value),at:Date.now()});},()=>{if(sharedPublic.get(path)?.promise===promise)sharedPublic.delete(path);});}
+   if(share){const promise=task.then(value=>clonePublic(value),()=>null);sharedPublic.set(path,{promise,at:Date.now()});void task.then(value=>{if(sharedPublic.get(path)?.promise===promise)sharedPublic.set(path,{value:clonePublic(value),at:Date.now()});},()=>{if(sharedPublic.get(path)?.promise===promise)sharedPublic.delete(path);});}
    return task;
   }
   async function getPublicChildDescriptor({parentOutputId,refId,appId,parentPublishedRevision,policy},contentOptions={}){
