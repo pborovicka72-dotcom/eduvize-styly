@@ -6,7 +6,7 @@ const root = {EduvizePreviewViewport: {}, addEventListener() {}};
 const document = {readyState: 'loading', addEventListener() {}};
 const context = {window: root, document};
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../design-system/nsp-geometry.js'), 'utf8'), context);
-assert.equal(root.EduvizeNSPLayouts.contentAllowed, undefined, 'the picker must not require a geometry feature added after cached copies');
+assert.equal(typeof root.EduvizeNSPLayouts.contentAllowed, 'function');
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../design-system/nsp-segments.js'), 'utf8'), context);
 const layouts = root.EduvizeNSPLayouts;
 const allowed = (orientation, style, block) => {
