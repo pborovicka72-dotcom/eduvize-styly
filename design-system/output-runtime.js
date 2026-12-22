@@ -109,7 +109,7 @@
  }
  function kioskStyleOne(snapshot){
   const p=snapshot.presentation,g=p?.geometry;
-  if(p?.mode!=='kiosk'||snapshot.appId==='kiosk'||snapshot.appId==='player'||root.document.documentElement.dataset.kioskEmbedded==='true'){
+  if(p?.mode!=='kiosk'||snapshot.appId==='kiosk'||snapshot.appId==='player'){
    delete root.document.documentElement.dataset.kioskStyleOne;
    return snapshot;
   }
