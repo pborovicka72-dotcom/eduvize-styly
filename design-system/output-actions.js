@@ -489,24 +489,17 @@
  }
  function mountSavedCopyPreview(options){
   const actions=create(options),{copyButton,openButton,status}=options.elements;
-  // Opening an app from the school hub uses the application's own web preview URL.
+  // Opening an app from the school hub uses the application's own preview URL.
   if(new URLSearchParams(root.location.search).get('edu-open-preview')==='1'&&!root.__eduvizeNativePreviewOpening){
     root.__eduvizeNativePreviewOpening=true;
     const requested=new URLSearchParams(root.location.search).get('edu-profile');
     void (async()=>{
-      let error=null,modeSelected=false;
+      let error=null;
       for(let attempt=0;attempt<120;attempt++){
         try{
           const c=options.context();
           if(!/^[a-f0-9]{32}$/.test(requested||'')||c.profileId!==requested||!root.EduvizeProfiles?.assertOutputContext)throw Error('Čekám na nastavení vybraného profilu.');
           root.EduvizeProfiles.assertOutputContext(c);
-          if(!modeSelected){
-            const control=[...root.document.querySelectorAll('select')].find(el=>['viewMode','outputType'].includes(el.id)&&el.querySelector('option[value="web"]'));
-            const weather=root.document.getElementById('setting-output');
-            if(control&&control.value!=='web'){control.value='web';control.dispatchEvent(new Event('change',{bubbles:true}));modeSelected=true;await new Promise(done=>setTimeout(done,300));continue;}
-            if(c.appId==='weather'&&weather?.querySelector('option[value="off"]')&&weather.value!=='off'){weather.value='off';weather.dispatchEvent(new Event('change',{bubbles:true}));modeSelected=true;await new Promise(done=>setTimeout(done,300));continue;}
-            modeSelected=true;
-          }
           const raw=await options.previewDraftUrl(),url=new URL(String(raw),root.location.href);
           root.EduvizeProfiles.assertOutputContext(c);
           if(url.origin!==root.location.origin||url.searchParams.get('preview')!=='1'||url.searchParams.has('edu-output'))throw Error('Náhled aplikace má neplatnou adresu.');

@@ -50,7 +50,7 @@
  if(new URLSearchParams(root.location.search).has('edu-output'))return; // v1 publication owns context and lifecycle.
  'use strict';
  const pageTiming=root.EduvizePageTiming;
- const modes=Object.freeze([{id:'web',label:'Běžná stránka'},{id:'nsp',label:'Newline Signage Pro'},{id:'kiosk',label:'Kiosek'}]);
+ const modes=Object.freeze([{id:'nsp',label:'Newline Signage Pro'},{id:'kiosk',label:'Kiosek'}]);
  const previewParams=new URLSearchParams(root.location.search);
  if(previewParams.get('preview')==='1'&&previewParams.get('kiosk_style_one')==='1'&&document.documentElement.dataset.kioskApp!=='kiosk'&&document.documentElement.dataset.kioskApp!=='player'){
   document.documentElement.dataset.kioskStyleOnePreview=previewParams.get('kiosk_layout')==='menu'?'menu':'tiles';
@@ -90,7 +90,7 @@
  const playbacks=new WeakMap();
  function autoplay(host,advance,seconds=12){playbacks.get(host)?.();if(!host||isInteractive())return()=>{};const cancel=pageTiming.firstInterval(()=>{if(!host.isConnected){stop();return;}if(!document.hidden)advance();},Math.max(3,Math.min(120,Number(seconds)||12))*1000,host);function stop(){cancel();if(playbacks.get(host)===stop)playbacks.delete(host);}playbacks.set(host,stop);return stop;}
  function pager(nav,seconds=12){if(mode()==='web'||!nav)return()=>{};return autoplay(nav,()=>{const b=nav.querySelectorAll('button');if(b.length<2||nav.hidden)return;if(!b[b.length-1].disabled)b[b.length-1].click();else{let limit=500;while(!b[0].disabled&&limit--)b[0].click();}},seconds);}
- function initialMode(value=root.location.href){const u=value instanceof URL?value:new URL(value,root.location.href);return ['viewMode','output','layout','segment_style','segment_block'].some(key=>u.searchParams.has(key))?mode(u):defaultMode;}
+ function initialMode(value=root.location.href){const u=value instanceof URL?value:new URL(value,root.location.href);const selected=['viewMode','output','layout','segment_style','segment_block'].some(key=>u.searchParams.has(key))?mode(u):defaultMode;return selected==='web'?'nsp':selected;}
  const segmentKeys=['segment_orientation','segment_style','segment_block','orientation','style','block','ev_inner'];
  function isKiosk(value=root.location.search){const p=value instanceof URL?value.searchParams:new URLSearchParams(value);return p.get('viewMode')==='kiosk'||p.get('output')==='kiosk';}
  function mode(value=root.location.href){
@@ -102,20 +102,21 @@
   if(document.documentElement.dataset?.kioskApp==='kiosk')return 'kiosk';
   return 'web';
  }
- function url(value,mode){const u=new URL(value,root.location.href);const pid=root.EduvizeAdminAuth?.status().profileId||new URL(root.location.href).searchParams.get('edu-profile');if(/^[a-f0-9]{32}$/.test(pid||'')&&root.EduvizeLinkContract.identify(u))u.searchParams.set('edu-profile',pid);if(mode==='kiosk'){
+ function url(value,mode){if(mode==='web')mode='nsp';const u=new URL(value,root.location.href);const pid=root.EduvizeAdminAuth?.status().profileId||new URL(root.location.href).searchParams.get('edu-profile');if(/^[a-f0-9]{32}$/.test(pid||'')&&root.EduvizeLinkContract.identify(u))u.searchParams.set('edu-profile',pid);if(mode==='kiosk'){
   for(const key of segmentKeys)u.searchParams.delete(key);
   // layout can also be a numeric legacy NSP template.
   u.searchParams.delete('layout');u.searchParams.set('viewMode','kiosk');u.searchParams.set('output','kiosk');if(!['0','1'].includes(u.searchParams.get('paging')))u.searchParams.set('paging','auto');
   if(outputSelect||u.searchParams.has('kiosk_layout')||u.searchParams.has('kiosk_header')){const layout=outputSelect?layoutSelection():kioskLayout(u);u.searchParams.set('kiosk_layout',layout);u.searchParams.set('kiosk_header',layout==='menu'?'light':'dark');}
- }else if(mode==='web'){
-  for(const key of segmentKeys)u.searchParams.delete(key);
-  u.searchParams.delete('layout');u.searchParams.delete('output');u.searchParams.set('viewMode','web');u.searchParams.set('paging','off');
+ }else if(mode==='nsp'){
+  u.searchParams.set('viewMode','nsp');
+  if(u.searchParams.get('output')==='web')u.searchParams.delete('output');
+  if(u.searchParams.get('layout')==='normal')u.searchParams.delete('layout');
  }
  if(mode!=='kiosk'){u.searchParams.delete('kiosk_layout');u.searchParams.delete('kiosk_header');}
  const policy=displayOnly()?'display':kioskApp()||mode==='kiosk'?'interactive':interactionPicker?(interactionPicker.disabled?'interactive':interactionPicker.value):interaction(u);u.searchParams.set('interaction',policy);u.searchParams.set('paging',policy==='display'?'auto':'off');
  return root.EduvizeLinkContract.stamp(u);
  }
- function install(select){if(!select||select.dataset.eduOutputMode!==undefined)return;select.dataset.eduOutputMode='';if(!Array.from(select.options).some(o=>o.value==='kiosk'))select.add(new Option('Kiosek','kiosk'));const explicit=['viewMode','output','layout','segment_style','segment_block','orientation','style','block'].some(key=>new URL(root.location.href).searchParams.has(key));const initial=select.id==='kiosk-output-type'&&!explicit?select.value:initialMode();const option=Array.from(select.options).find(o=>o.value===initial||(initial==='nsp'&&/Newline Signage Pro/.test(o.text)));if(option&&select.value!==option.value){select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));}installInteraction(select);}
+ function install(select){if(!select||select.dataset.eduOutputMode!==undefined)return;select.dataset.eduOutputMode='';if(!Array.from(select.options).some(o=>o.value==='kiosk'))select.add(new Option('Kiosek','kiosk'));const explicit=['viewMode','output','layout','segment_style','segment_block','orientation','style','block'].some(key=>new URL(root.location.href).searchParams.has(key));const requested=select.id==='kiosk-output-type'&&!explicit?select.value:initialMode();const initial=requested==='web'?'nsp':requested;const option=Array.from(select.options).find(o=>o.value===initial||(initial==='nsp'&&/Newline Signage Pro/.test(o.text)));if(option&&select.value!==option.value){select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));}installInteraction(select);}
  root.EduvizeOutputModes=Object.freeze({modes,mode,isKiosk,url,install,segmentKeys,defaultMode,initialMode,interaction,isInteractive,selection,setInteraction,kioskLayout,layoutSelection,setKioskLayout,autoplay,pager});
  if(isKiosk())document.documentElement.classList.add('kiosk-output');
  const policy=interaction();document.documentElement.dataset.eduInteraction=policy;
