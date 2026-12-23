@@ -6,7 +6,7 @@
   link.target='_self';
   link.href=(location.origin+"/eduvize-styly/aplikace.html");
   link.setAttribute('aria-label','Správa aplikací');link.title='Správa aplikací';
-  const logo=document.createElement('img');logo.src=(location.origin+"/eduvize-styly/design-system/assets/eduvize-symbol-white.svg");logo.alt='';logo.width=32;logo.height=32;
+  const logo=document.createElement('img');logo.src=(location.origin+"/eduvize-styly/design-system/assets/eduvize-symbol-white.svg?v=20261223-rounded-bold-1");logo.alt='';logo.width=32;logo.height=32;
   const label=document.createElement('span');label.append(document.createTextNode('Správa'),document.createElement('br'),document.createTextNode('aplikací'));link.append(logo,label);header.append(link);
  }}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
