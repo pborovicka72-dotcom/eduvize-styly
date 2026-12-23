@@ -7,7 +7,7 @@ async function run(source=fs.readFileSync('design-system/output-runtime.js','utf
   const snapshot={schemaVersion:1,id,appId:'day-progress',publishedRevision:1,presentation:{mode:'web',geometry:null,interaction:'display'},theme:{mode:'profile-active',url:'/api/public/v1/outputs/'+id+'/theme',refreshSeconds:60}};
   const env={location:{origin,href:origin+'/published.html?edu-output='+id},URL,URLSearchParams,AbortController,Date:{now:()=>now},innerWidth:1920,innerHeight:1080,setTimeout,clearTimeout,MutationObserver:class{observe(){}disconnect(){}},addEventListener(){},removeEventListener(){},requestAnimationFrame:f=>{f();return 1},cancelAnimationFrame(){},
    setInterval:fn=>(intervals.add(fn),fn),clearInterval:fn=>intervals.delete(fn),
-   document:{hidden:false,body:{},documentElement:{dataset:{},style:{setProperty(){}},hasAttribute(){return false},classList:{add(){},remove(){},toggle(){}}},addEventListener(){},removeEventListener(){}},
+   document:{hidden:false,body:{},head:{append(){}},querySelectorAll:()=>[],querySelector:()=>null,createElement:()=>({}),documentElement:{dataset:{},style:{setProperty(){}},hasAttribute(){return false},classList:{add(){},remove(){},toggle(){}}},addEventListener(){},removeEventListener(){}},
    EduvizeSegmentProfile:{resolve:()=>({}),header:()=>({}),text:()=>({})},
    EduvizeOutputClient:{create:({signal})=>(clientSignal=signal,{
     getPublicOutput:async()=>{calls.push('snapshot');if(failure?.phase==='snapshot')throw failure.error;return snapshot;},
