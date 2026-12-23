@@ -1,7 +1,7 @@
 (function(){
  'use strict';
  const api=new URL('/api/design-system/branding',location.origin).href;
- const fallback=new URL('assets/eduvize-logo-compact-animated.svg',document.currentScript.src).href;
+ const fallback=new URL('assets/eduvize-logo-compact-animated.svg?v=20261223-rounded-bold-1',document.currentScript.src).href;
  const main=document.querySelector('main.edu-admin-page');if(!main)return;
  const slot=new URLSearchParams(location.search).get('from')==='operator-style'?main.querySelector('[data-edu-branding-slot]'):null;
  const host=slot||document.createElement('section');if(!slot){host.className='edu-admin__card edu-admin__flow';host.id='edu-branding-settings';}
