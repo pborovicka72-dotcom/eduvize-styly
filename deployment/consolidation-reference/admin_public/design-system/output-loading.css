@@ -1,0 +1,71 @@
+/* Shared loading state for application previews and published outputs. */
+.edu-output-loading:not([hidden]) {
+  box-sizing: border-box;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: .7em;
+  color: var(--ev-text, #203748) !important;
+  font: 500 clamp(16px, var(--edu-text-body, 2vmin), 34px)/1.35 var(--edu-admin-font, system-ui, sans-serif) !important;
+  text-align: center;
+}
+.edu-output-loading:not([hidden])::before {
+  content: "";
+  box-sizing: border-box;
+  display: block;
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  border: .12em solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: edu-output-loading-spin .9s linear infinite;
+}
+.edu-output-loading--screen:not([hidden]) {
+  position: fixed !important;
+  inset: var(--edu-loading-top, 0px) 0 0 !important;
+  z-index: 50 !important;
+  margin: 0 !important;
+  padding: 24px !important;
+  background: var(--ev-bg, #f3f7fa) !important;
+}
+.edu-output-loading--stage:not([hidden]) {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 4 !important;
+  margin: 0 !important;
+  padding: 24px !important;
+  background: var(--ev-bg, #f3f7fa) !important;
+}
+.edu-output-loading--inline:not([hidden]) {
+  padding: .5em !important;
+  background: transparent !important;
+}
+
+html[data-edu-loading-ready][data-sis-output-pending] body::before { content: none !important; }
+html[data-sis-output-pending] body > .edu-output-loading { visibility: visible !important; }
+html:not([data-gallery-pending]) body:has(> .edu-output-loading--screen:not([hidden])) .edu-output-header { visibility: visible !important; position: relative; z-index: 51; }
+html[data-gallery-pending] body > .edu-output-loading--screen:not([hidden]) { inset: 0 !important; }
+@keyframes edu-output-loading-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .edu-output-loading:not([hidden])::before { animation-duration: 2.4s; }
+}
+
+/* One state presentation for non-loading messages in every output. */
+.edu-output-message:not([hidden]){box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--ev-text,#203748);font:500 clamp(16px,var(--edu-text-body,2vmin),34px)/1.35 var(--edu-admin-font,system-ui,sans-serif)}
+.edu-output-message--screen:not([hidden]){position:fixed;inset:var(--edu-loading-top,0px) 0 0;z-index:50;margin:0;padding:24px;background:var(--ev-bg,#f3f7fa)}
+.edu-output-message--stage:not([hidden]){position:absolute;inset:0;z-index:4;margin:0;padding:24px;background:var(--ev-bg,#f3f7fa)}
+.edu-output-message--inline:not([hidden]){width:100%;height:100%;margin:0;padding:12px;background:var(--ev-secondary,#dce8ea);font-size:var(--edu-text-body,2vmin)}
+html[data-kiosk-app][data-output-mode] .edu-pagination-button[hidden]{display:none!important}
+
+/* A gallery status occupies its physical output canvas and scales with it. */
+.edu-output-loading--canvas:not([hidden]),.edu-output-message--canvas:not([hidden]){
+  position:absolute!important;inset:0!important;z-index:50!important;
+  margin:0!important;padding:24px!important;
+  background:var(--edu-loading-background,#f3f7fa)!important;
+  color:var(--edu-loading-text,#203748)!important;
+  font-size:clamp(16px,2vmin,34px)!important;
+}
+html[data-gallery-presentation-ready] :is(.edu-output-loading--canvas,.edu-output-message--canvas):not([hidden]){
+  font-size:clamp(16px,calc(var(--gallery-vmin,1vmin)*2),34px)!important;
+}

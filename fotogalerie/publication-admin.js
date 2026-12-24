@@ -3,7 +3,7 @@
  const clone=value=>structuredClone(value),fail=message=>{throw Error(message);};
  function mount(options){
   const $=id=>document.getElementById(id),elements={copyButton:$('copy'),openButton:$('open'),status:$('output-status')};
-  let album=null,generation=0;
+  let album=null,generation=0,copyEvidence=null;
   function sourceId(settings){
    if(!settings?.websiteUrl)return album.id;
    const urls=settings.websiteAlbumUrls?.length?settings.websiteAlbumUrls:[settings.websiteAlbumUrl].filter(Boolean);
@@ -43,16 +43,32 @@
   const actions=root.EduvizeOutputActions.mount({workflow:'saved-copy-preview',previewHost:'gallery-protected-physical-v1',client,context,
    draft:async({savedCommit=null}={})=>{
     const who=identity(),selected=album.id;
-    if(savedCommit){if(savedCommit.appId!=='gallery'||savedCommit.profileId!==who.profileId)fail('Uložené nastavení patří jinému profilu.');return dto(savedCommit.config);}
-    // Copy reads the authoritative saved album, never the current form or IndexedDB.
-    const data=await root.EduvizeGallery.request(''),current=identity();
+    if(savedCommit){copyEvidence=null;if(savedCommit.appId!=='gallery'||savedCommit.profileId!==who.profileId)fail('Uložené nastavení patří jinému profilu.');return dto(savedCommit.config);}
+    const evidence=copyEvidence;copyEvidence=null;
+    if(evidence&&evidence.albumId===selected&&evidence.schoolId===who.schoolId&&evidence.profileId===who.profileId&&evidence.revision===album.revision)
+     return dto({albumId:selected,albumRevision:evidence.revision,settings:evidence.settings});
+    // Copy reads only the selected album's authoritative saved settings.
+    const saved=await root.EduvizeGallery.request('/'+selected+'/saved-settings'),current=identity();
     if(current.schoolId!==who.schoolId||current.profileId!==who.profileId||album.id!==selected)fail('Vybrané album nebo školní profil se změnil.');
-    const saved=data.albums.find(a=>a.id===selected);if(!saved)fail('Uložené album nebylo nalezeno.');
+    if(saved?.id!==selected||!Number.isSafeInteger(saved.revision)||saved.revision<0)fail('Uložené album nebylo nalezeno.');
     return dto({albumId:saved.id,albumRevision:saved.revision,settings:saved.settings});
    },
-   previewDraftUrl:()=>options.previewDraftUrl(),captureVisibleCopy:()=>options.captureVisibleCopy(),elements});
+   previewDraftUrl:()=>options.previewDraftUrl(),captureVisibleCopy:()=>{
+    copyEvidence=null;
+    const visible=options.captureVisibleCopy();
+    return Object.freeze({async ensure(args){
+     copyEvidence=null;
+     const confirmed=await visible.ensure(args);
+     if(confirmed?.savedAlbum){
+      const who=identity(),saved=confirmed.savedAlbum;
+      if(saved.id!==album.id||!Number.isSafeInteger(saved.revision)||saved.revision!==album.revision||!saved.settings)fail('Uložené album se během kopírování změnilo.');
+      copyEvidence={albumId:saved.id,schoolId:who.schoolId,profileId:who.profileId,revision:saved.revision,settings:clone(saved.settings)};
+     }
+     return confirmed;
+    }});
+   },elements});
   if(actions.workflow!=='saved-copy-preview'||typeof actions.withSavedCommit!=='function')fail('Nové společné ovládání výstupů zatím není dostupné.');
-  async function selectAlbum(value){const previous=album&&album.profile+':'+album.id;album=value;const ticket=++generation;unavailable();if(previous!==(album&&album.profile+':'+album.id))actions.contextChanged();try{identity();elements.copyButton.disabled=elements.openButton.disabled=false;if(statusSink){updateProfileStatus();statusSink.settings(album.outputUpdatePending?'Nastavení alba je načtené. Výstup čeká na aktualizaci; použijte Uložit nastavení.':'Nastavení alba načteno z Eduvize. Případné změny uložte tlačítkem Uložit nastavení.',album.outputUpdatePending?'dirty':'saved');}}catch(e){if(ticket===generation){if(statusSink)statusSink.result(e.message,'error');else elements.status.textContent=e.message;}}}
+  async function selectAlbum(value){const previous=album&&album.profile+':'+album.id;album=value;copyEvidence=null;const ticket=++generation;unavailable();if(previous!==(album&&album.profile+':'+album.id))actions.contextChanged();try{identity();elements.copyButton.disabled=elements.openButton.disabled=false;if(statusSink){updateProfileStatus();statusSink.settings(album.outputUpdatePending?'Nastavení alba je načtené. Výstup čeká na aktualizaci; použijte Uložit nastavení.':'Nastavení alba načteno z Eduvize. Případné změny uložte tlačítkem Uložit nastavení.',album.outputUpdatePending?'dirty':'saved');}}catch(e){if(ticket===generation){if(statusSink)statusSink.result(e.message,'error');else elements.status.textContent=e.message;}}}
   return {selectAlbum,outputActions:actions,saveSettings:fn=>actions.withSavedCommit(fn)};
  }
  root.EduvizeGalleryPublication=Object.freeze({mount});

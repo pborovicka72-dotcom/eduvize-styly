@@ -306,9 +306,19 @@
    return lock(scope(c),async()=>{
     current(c);
     if(savedCommit&&(c.appId!=='day-progress'||savedCommit.profileId!==c.profileId||savedCommit.appId!==c.appId||!Number.isSafeInteger(savedCommit.revision)||savedCommit.revision<1))fail('INVALID_SAVED_COMMIT','Uložené nastavení se změnilo. Zkuste akci znovu.');
-    let draft=await call(c,()=>options.draft({savedCommit,purpose:c.appId==='day-progress'?'lookup':'copy'}));
+    // The saved settings and output slot are independent reads for Gallery
+    // and Day Progress. Start both before waiting for OneDrive.
+    let draft,binding;
+    if(c.appId==='gallery'||c.appId==='day-progress'){
+     [draft,binding]=await Promise.all([
+      call(c,()=>options.draft({savedCommit,purpose:c.appId==='day-progress'?'lookup':'copy'})),lookup(c)
+     ]);
+    }else{
+     draft=await call(c,()=>options.draft({savedCommit,purpose:'copy'}));
+     binding=await lookup(c);
+    }
     if(!variantMatches(c,draft))fail('SAVED_VARIANT_MISMATCH','Uložený formát nebo varianta výstupu se změnily. Uložte nastavení a zkuste kopírování znovu.');
-    const binding=await lookup(c),existing=binding.output;
+    const existing=binding.output;
     if(existing?.state==='revoked')fail('OUTPUT_REVOKED','Tento odkaz byl odvolán. Ověřte používaný výstup.');
     if(existing?.state==='published'){
      const published=binding.verifiedPublic||await call(c,()=>client.getPublicOutput(existing.id));
@@ -322,8 +332,8 @@
     }
     if(existing&&existing.state!=='published'&&!read(scope(c)).pending)fail('PUBLISH_UNCONFIRMED','Existující výstup není zveřejněný. Uložte nastavení znovu.');
     // Day's clock proof is short-lived. Only renew it if the saved output must be published.
-    if(c.appId==='day-progress'){
-     draft=await call(c,()=>options.draft({savedCommit,purpose:'copy'}));
+    if(c.appId==='day-progress'&&!savedCommit){
+     draft=await call(c,()=>options.draft({savedCommit:null,purpose:'copy'}));
      if(!variantMatches(c,draft))fail('SAVED_VARIANT_MISMATCH','Uložený formát nebo varianta výstupu se změnily. Uložte nastavení a zkuste kopírování znovu.');
     }
     let result=await generateHeld(c,draft,binding);
@@ -350,7 +360,6 @@
        const binding=await lookup(c),existing=binding.output;
        if(!existing)return {settingsSaved:true,outputUpdated:false,savedCommit};
        if(existing.state==='revoked')fail('OUTPUT_REVOKED','Tento odkaz byl odvolán. Ověřte používaný výstup.');
-       if(typeof options.beforePublishSaved==='function')await call(c,()=>options.beforePublishSaved(savedCommit));
        const output=await publishSaved(c,savedCommit,binding);
        return {settingsSaved:true,outputUpdated:true,savedCommit,output};
       }catch(error){
@@ -418,7 +427,7 @@
      const host=new URL('/eduvize-styly/design-system/news-preview.html',origin);host.searchParams.set('native',kioskStyleOnePreview(url,previewPresentation,c.appId).href);host.searchParams.set('width',String(size[0]));host.searchParams.set('height',String(size[1]));host.searchParams.set('profile',c.profileId);host.searchParams.set('app','gallery');return host.href;
     }
     if(weatherNativeHost){
-     if(url.pathname!=='/pocasi/display'||url.searchParams.has('edu-output')||url.hash||url.searchParams.getAll('preview').length!==1||url.searchParams.getAll('edu-profile').length!==1||url.searchParams.get('edu-profile')!==c.profileId||url.searchParams.getAll('ev_inner').length!==1||url.searchParams.get('ev_inner')!=='1'||url.searchParams.getAll('viewMode').length!==1||url.searchParams.get('viewMode')!==previewPresentation.mode)fail('INVALID_PREVIEW','Náhled Počasí musí použít aktuální školní profil a rozpracované nastavení.');
+     if(url.pathname!=='/pocasi/static/draft-preview.html'||url.searchParams.has('edu-output')||url.hash||url.searchParams.getAll('preview').length!==1||url.searchParams.getAll('edu-profile').length!==1||url.searchParams.get('edu-profile')!==c.profileId||url.searchParams.getAll('ev_inner').length!==1||url.searchParams.get('ev_inner')!=='1'||url.searchParams.getAll('viewMode').length!==1||url.searchParams.get('viewMode')!==previewPresentation.mode)fail('INVALID_PREVIEW','Náhled Počasí musí použít aktuální školní profil a rozpracované nastavení.');
      canonicalSlot(previewPresentation);const g=previewPresentation.geometry,size=previewPresentation.mode==='nsp'?root.EduvizeNSPLayouts.layouts[g.orientation][g.layoutId][g.segmentId-1]:[g.width,g.height];
      if(!Array.isArray(size)||size.length!==2||!size.every(n=>Number.isInteger(n)&&n>0&&n<=8192))fail('PREVIEW_VIEWPORT_REQUIRED','Fyzické rozměry náhledu nyní nejsou dostupné.');
      const host=new URL('/eduvize-styly/design-system/news-preview.html',origin);host.searchParams.set('native',kioskStyleOnePreview(url,previewPresentation,c.appId).href);host.searchParams.set('width',String(size[0]));host.searchParams.set('height',String(size[1]));host.searchParams.set('profile',c.profileId);host.searchParams.set('app','weather');return host.href;
@@ -489,24 +498,17 @@
  }
  function mountSavedCopyPreview(options){
   const actions=create(options),{copyButton,openButton,status}=options.elements;
-  // Opening an app from the school hub uses the application's own web preview URL.
+  // Opening an app from the school hub uses the application's own preview URL.
   if(new URLSearchParams(root.location.search).get('edu-open-preview')==='1'&&!root.__eduvizeNativePreviewOpening){
     root.__eduvizeNativePreviewOpening=true;
     const requested=new URLSearchParams(root.location.search).get('edu-profile');
     void (async()=>{
-      let error=null,modeSelected=false;
+      let error=null;
       for(let attempt=0;attempt<120;attempt++){
         try{
           const c=options.context();
           if(!/^[a-f0-9]{32}$/.test(requested||'')||c.profileId!==requested||!root.EduvizeProfiles?.assertOutputContext)throw Error('Čekám na nastavení vybraného profilu.');
           root.EduvizeProfiles.assertOutputContext(c);
-          if(!modeSelected){
-            const control=[...root.document.querySelectorAll('select')].find(el=>['viewMode','outputType'].includes(el.id)&&el.querySelector('option[value="web"]'));
-            const weather=root.document.getElementById('setting-output');
-            if(control&&control.value!=='web'){control.value='web';control.dispatchEvent(new Event('change',{bubbles:true}));modeSelected=true;await new Promise(done=>setTimeout(done,300));continue;}
-            if(c.appId==='weather'&&weather?.querySelector('option[value="off"]')&&weather.value!=='off'){weather.value='off';weather.dispatchEvent(new Event('change',{bubbles:true}));modeSelected=true;await new Promise(done=>setTimeout(done,300));continue;}
-            modeSelected=true;
-          }
           const raw=await options.previewDraftUrl(),url=new URL(String(raw),root.location.href);
           root.EduvizeProfiles.assertOutputContext(c);
           if(url.origin!==root.location.origin||url.searchParams.get('preview')!=='1'||url.searchParams.has('edu-output'))throw Error('Náhled aplikace má neplatnou adresu.');
@@ -520,21 +522,8 @@
   function result(message,state='success'){const target=sink();if(target){target.useResult(status);target.result(message,state);}else{status.textContent=message;if(status.dataset)status.dataset.state=state;}}
   let busy=false,fallback=null,clipboard=null,statusEpoch=0,copySaveDepth=0;
   function clearFallback(){if(fallback){fallback.active=false;fallback.url='';fallback.input.value='';fallback.host.remove();fallback=null;}}
-  function invalidate(){
-   statusEpoch++;clearFallback();clipboard?.cancel();
-   if(busy)result('Kopírování bylo přerušeno změnou účtu nebo nastavení. Zkuste akci znovu.','error');
-  }
-  const actionIdentity=()=>{try{return JSON.stringify([authIdentity(),options.context()]);}catch{return '';}};
-  let observedActionIdentity=actionIdentity();
-  for(const event of ['eduvize-admin-auth-change','eduvize-profile-selected'])root.addEventListener?.(event,()=>{
-   const next=actionIdentity();
-   if(next!==observedActionIdentity){observedActionIdentity=next;invalidate();}
-  });
-  // The editor is inert during Copy. A trusted blur/change can still arrive
-  // in Safari after the click; visible.ensure() verifies the captured form.
-  for(const event of ['input','change'])root.addEventListener?.(event,()=>{
-   if(!busy)invalidate();
-  });
+  function invalidate(){statusEpoch++;clearFallback();clipboard?.cancel();}
+  for(const event of ['eduvize-admin-auth-change','eduvize-profile-selected','input','change'])root.addEventListener?.(event,invalidate);
   root.addEventListener?.('click',event=>{if(event.target?.closest?.('[data-edu-save],[data-edu-profile-save]'))invalidate();},true);
   function canonicalUrl(url){
    const value=new URL(url),origin=options.origin||root.location?.origin;

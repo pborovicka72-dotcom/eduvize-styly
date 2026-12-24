@@ -75,8 +75,8 @@
   if(s.schoolId)say('account-license-status','Načítám licenci školy…');
   else say('account-license-status','');
   if(s.schoolId){try{const data=await request('/api/account/license',{},true);if(version!==generation)return;const license=data.license;
-    say('account-license-status',license?(names[license.status]+' · '+(license.expiresAt?'platnost do '+date(license.expiresAt):'bez konce platnosti')):data.legacyAccount?'Tento původní vývojový účet zatím nemá přiřazenou licenci. Doplnění licence řeší správce Eduvize ke stávajícímu účtu školy.':'K tomuto účtu zatím není přiřazená licence. Požádejte správce Eduvize o její přiřazení.');
-    if(license&&['expiring','expired'].includes(license.status))$('account-license').dataset.warning='true';else delete $('account-license').dataset.warning;
+    say('account-license-status',license?(names[license.status]+' · '+(license.expiresAt?'platnost do '+date(license.expiresAt):'bez konce platnosti')+(license.status==='grace'?' · vysílání pokračuje do '+date(license.graceEndsAt)+'. Prodloužení vyřídíte odpovědí na upozornění e-mailem nebo na podpora@eduvize.cz.':license.status==='expired'?' · vysílání je pozastavené. Pro obnovení napište na podpora@eduvize.cz.':'')):data.legacyAccount?'Tento původní vývojový účet zatím nemá přiřazenou licenci. Doplnění licence řeší správce Eduvize ke stávajícímu účtu školy.':'K tomuto účtu zatím není přiřazená licence. Požádejte správce Eduvize o její přiřazení.');
+    if(license&&['expiring','grace','expired'].includes(license.status))$('account-license').dataset.warning='true';else delete $('account-license').dataset.warning;
     if(license&&!$('name')?.value&&root.EduvizeProfileAdapter?.app==='school-identity')root.EduvizeProfileAdapter.apply({schemaVersion:1,data:license.school});
    }catch(e){say('account-license-status',e.message);}}
  }

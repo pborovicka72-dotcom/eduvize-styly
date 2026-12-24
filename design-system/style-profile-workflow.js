@@ -3,7 +3,6 @@
  * Explicit server Save, revision checks and no local draft persistence. */
 (function(root){
   'use strict';
-  if(new URLSearchParams(location.search).get('from')==='operator-style')return;
   if(!document.documentElement.classList.contains('edu-style-editor')||root.EduvizeProfiles)return;
   const ORIGIN=location.origin;
   const ACCOUNT=ORIGIN+'/eduvize-styly/ucet.html';
@@ -508,14 +507,10 @@
     if(schoolConfigurationPromise)return schoolConfigurationPromise;
     schoolConfigurationPromise=(async()=>{
       const data=await request('');
-      const active=root.EduvizeAdminAuth.status().profileId;
-      // A tab with an older edu-profile URL must not change the shared session.
-      let item=data.items.find(p=>p.id===active);
-      if(!item&&data.items.length===0){
-        item=await request('',{method:'POST',body:JSON.stringify({name:'Nastavení školy'})});
-        await root.EduvizeAdminAuth.selectProfile(item.id);
-      }
-      if(!item){select('');return '';}
+      const active=root.EduvizeAdminAuth.status().profileId,query=new URL(location.href).searchParams.get('edu-profile');
+      let item=data.items.find(p=>p.id===query)||data.items.find(p=>p.id===active)||data.items[0];
+      if(!item)item=await request('',{method:'POST',body:JSON.stringify({name:'Nastavení školy'})});
+      if(root.EduvizeAdminAuth.status().profileId!==item.id)await root.EduvizeAdminAuth.selectProfile(item.id);
       select(item.id);return item.id;
     })();
     try{return await schoolConfigurationPromise;}finally{schoolConfigurationPromise=null;}

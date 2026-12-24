@@ -23,7 +23,7 @@ html[data-kiosk-app="wisdom"][data-output-mode] .quote{min-width:0}
 html[data-kiosk-app="wisdom"][data-output-mode] .edu-wisdom-output #display .wisdom-quotation{
  position:relative;isolation:isolate;overflow:hidden!important;justify-content:center;
  padding:clamp(20px,calc(var(--edu-output-physical-vmin,1vmin)*5),96px)!important;gap:clamp(16px,calc(var(--edu-output-physical-vmin,1vmin)*3),48px)!important;
- box-shadow:0 12px 36px color-mix(in srgb,var(--ev-text) 4%,transparent);
+
 }
 html[data-kiosk-app="wisdom"][data-output-mode] .wisdom-quotation::before{
  content:"“";position:absolute;z-index:-1;pointer-events:none;right:4%;top:-.2em;

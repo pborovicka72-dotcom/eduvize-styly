@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const html=fs.readFileSync(new URL('../../../eduvize-pocasi/weather_service/static/published.html',import.meta.url),'utf8');
+const start=html.indexOf(' root.EduvizeWeatherDraftApplyContext=value=>{');
+const end=html.indexOf('\n };',start)+4;
+assert.ok(start>0&&end>start);
+const base='https://test.skola.eduvize.cz/pocasi/display?preview=1&edu-profile=abc&lat=50&lon=15&weather_style=station&segment_orientation=landscape&segment_style=2&segment_block=2';
+let p=new URL(base).searchParams,parent=new URL(base),updates=0,fetches=0;
+const root={location:{href:base},EduvizeWeatherPreviewRuntime:{updatePreviewPresentation(){updates++}},fetch(){fetches++}};
+const context={root,p,parent,URL,URLSearchParams,snapshot:()=>({presentation:{mode:'nsp',geometry:{orientation:p.get('segment_orientation')}}})};
+vm.runInNewContext(html.slice(start,end),context);
+const next=new URL(base);next.searchParams.set('segment_orientation','portrait');next.searchParams.set('segment_style','3');next.searchParams.set('segment_block','2');
+assert.equal(root.EduvizeWeatherDraftApplyContext(next.href),true);
+assert.equal(updates,1);assert.equal(fetches,0);
+const different=new URL(next);different.searchParams.set('lat','49');
+assert.equal(root.EduvizeWeatherDraftApplyContext(different.href),false);
+console.log('PASS: Weather draft presentation updates the existing renderer without fetching or accepting changed data.');

@@ -68,11 +68,11 @@
   function select(id){try{if(id)localStorage.setItem(SELECTION,id);else localStorage.removeItem(SELECTION);}catch{}const u=new URL(location.href);if(id)u.searchParams.set('edu-profile',id);else u.searchParams.delete('edu-profile');history.replaceState(null,'',u.href);root.dispatchEvent(new Event('eduvize-profile-selected'));}
   function manageUrl(id){const u=new URL(ACCOUNT);if(id)u.searchParams.set('edu-profile',id);u.hash='configurations';return u.href;}
   // Read-only cache partitioned by validated principal, never by expiry alone.
-  const CACHE_KEY='eduvize-profile-reads-v2',CACHE_TTL=90000,SCHOOL_CARD_CACHE_TTL=600000;
+  const CACHE_KEY='eduvize-profile-reads-v2',CACHE_TTL=90000;
   let reads={identity:'',entries:{}},readEpoch=0,authObservation=0;
   const pendingReads=new Map();
   try{sessionStorage.removeItem('eduvize-profile-reads-v1');const value=JSON.parse(sessionStorage.getItem(CACHE_KEY)||'null');if(value&&typeof value.identity==='string'&&value.entries&&typeof value.entries==='object')reads=value;}catch{}
-  function readCache(identity,path,ttl=CACHE_TTL){if(reads.identity!==identity){reads={identity,entries:{}};return;}const entry=reads.entries[path];if(entry&&Date.now()-entry.time>=0&&Date.now()-entry.time<ttl)return structuredClone(entry.value);}
+  function readCache(identity,path){if(reads.identity!==identity){reads={identity,entries:{}};return;}const entry=reads.entries[path];if(entry&&Date.now()-entry.time>=0&&Date.now()-entry.time<CACHE_TTL)return structuredClone(entry.value);}
   function remember(identity,path,value){if(reads.identity!==identity)reads={identity,entries:{}};reads.entries[path]={time:Date.now(),value:structuredClone(value)};reads.entries=Object.fromEntries(Object.entries(reads.entries).sort((a,b)=>b[1].time-a[1].time).slice(0,9));try{sessionStorage.setItem(CACHE_KEY,JSON.stringify(reads));}catch{}}
   function forgetReads(){readEpoch++;reads={identity:'',entries:{}};pendingReads.clear();try{sessionStorage.removeItem(CACHE_KEY);}catch{}}
   const authSignature=s=>JSON.stringify([s?.connected,s?.schoolId||'',s?.profileId||'',s?.scopes||[]]);
@@ -125,13 +125,13 @@
     const auth=root.EduvizeAdminAuth;if(!auth)throw Error('Společné přihlášení se nepodařilo načíst.');await auth.ready;
     const scope=auth.getToken('configurations')?'configurations':'documents';
     if(!auth.getToken(scope)){forgetReads();throw Error('Přihlaste se na stránce Účet a konfigurace pro přístup k nastavení školy do Eduvize.');}
-    const {fresh=false,cacheTtl=CACHE_TTL,...fetchOptions}=options,method=(fetchOptions.method||'GET').toUpperCase();
+    const {fresh=false,...fetchOptions}=options,method=(fetchOptions.method||'GET').toUpperCase();
     const context=await readContext(auth,scope),cacheable=context.cacheable&&method==='GET'&&(path===''||/^\/[a-f0-9]{32}$/.test(path));
     if(method!=='GET')forgetReads();
     const epoch=readEpoch,key=context.identity+'\0'+path;
     const readChanged=()=>{const error=Error('Přihlášení, profil nebo uložené nastavení se během načítání změnilo. Načtěte je znovu.');if(context.sameIdentity()&&method==='GET'){error.code='PROFILE_READ_SUPERSEDED';error.retrySafe=context.sameIdentity;}return error;};
     const finalRead=value=>{if(!context.valid()||method==='GET'&&epoch!==readEpoch)throw readChanged();return structuredClone(value);};
-    if(cacheable&&!fresh){const value=readCache(context.identity,path,cacheTtl);if(value!==undefined)return finalRead(value);}
+    if(cacheable&&!fresh){const value=readCache(context.identity,path);if(value!==undefined)return finalRead(value);}
     if(cacheable&&pendingReads.has(key))return finalRead(await pendingReads.get(key));
     const operation=(async()=>{
       const guard=requestOperationGuards.get(options)||(method!=='GET'?()=>context.valid():null),authorizedOptions=guardedRequestOptions(fetchOptions,{...(fetchOptions.body?{'Content-Type':'application/json'}:{}),...fetchOptions.headers},guard);
@@ -146,7 +146,7 @@
     if(cacheable)pendingReads.set(key,operation);
     try{return finalRead(await operation);}finally{if(pendingReads.get(key)===operation)pendingReads.delete(key);}
   }
-  async function profileReadiness(cacheTtl=CACHE_TTL){
+  async function profileReadiness(){
     const auth=root.EduvizeAdminAuth;if(!auth)return null;await auth.ready;
     const scope=auth.getToken('configurations')?'configurations':'documents';
     if(!auth.getToken(scope)){const state=auth.status(),signature=authSignature(state);if(!state.connected&&state.expiresAt)return null;return {id:state.profileId||'',title:'',settingsWarm:false,valid:()=>!auth.getToken('configurations')&&!auth.getToken('documents')&&authSignature(auth.status())===signature};}
@@ -154,8 +154,8 @@
     const valid=()=>context.valid()&&epoch===readEpoch;
     if(!valid())return null;
     const id=auth.status().profileId||'',list=context.cacheable?readCache(context.identity,''):null;
-    const item=list?.items?.find(p=>p.id===id),profile=context.cacheable&&id?readCache(context.identity,'/'+id,cacheTtl):null;
-    return {id,title:item?.name||profile?.name||'',settingsWarm:profile?.id===id,valid,sameIdentity:context.sameIdentity};
+    const item=list?.items?.find(p=>p.id===id),profile=context.cacheable&&id?readCache(context.identity,'/'+id):null;
+    return {id,title:item?.name||'',settingsWarm:!!item&&profile?.id===id,valid,sameIdentity:context.sameIdentity};
   }
   function controls(host){
     const row=make('div',null,'edu-profile-panel__row'),label=make('label','Profil školy / obrazovky'),select=make('select');select.setAttribute('aria-label','Profil školy nebo obrazovky');label.append(select);
@@ -174,9 +174,11 @@
     loaded:'Nastavení načteno z Eduvize. Případné změny uložte do Eduvize.',
     dirty:'Máte neuložené změny. Uložte je do Eduvize.',
     saved(outputUpdated){
-      return 'Nastavení uloženo do Eduvize.'+(outputUpdated===true?' Veřejný výstup aktualizován.':'');
+      if(outputUpdated===true)return 'Nastavení uloženo do Eduvize a existující veřejný výstup aktualizován.';
+      if(outputUpdated===false)return 'Nastavení uloženo do Eduvize. Odkaz na veřejný výstup můžete vytvořit nebo zkopírovat tlačítkem Kopírovat odkaz.';
+      return 'Nastavení uloženo do Eduvize.';
     },
-    copied:'Veřejný výstup je připravený. Odkaz zkopírován.',
+    copied:'Odkaz na veřejný výstup zkopírován.',
     preview:'Náhled rozpracovaného nastavení otevřen v nové záložce.'
   });
   function publicationFailureMessage(error){
@@ -363,8 +365,8 @@
     function resetEditState(message='Bez neuložených změn.'){changeStatus.hidden=!!recoveryStatus;userChanged=false;editBaseline=fingerprint(adapter.read());changeStatus.textContent=message;changeStatus.dataset.state='saved';}
     function showEditState(){if(!editBaseline)return;if(recoveryStatus){changeStatus.hidden=true;if(!busy&&!errorText)recoveryStatus.settings((adapter.app==='documents'?recoveryDirty():dirty())?'Máte neuložené změny.':loaded?'Všechny změny jsou uložené.':'Načítání nastavení…',(adapter.app==='documents'?recoveryDirty():dirty())?'dirty':loaded?'saved':'loading');return;}changeStatus.hidden=false;const changed=fingerprint(adapter.read())!==editBaseline;changeStatus.textContent=userChanged&&changed?'Neuložené změny.':'Bez neuložených změn.';changeStatus.dataset.state=userChanged&&changed?'dirty':'saved';}
     const ui={status};
-    let verifiedIdentity=null,identityVerified=false,visualBusy=false,busy=false,profileId='',profileTitle='',revision=0,baseline='',backup=null,errorText='',loaded=false,ready=false,initialized=false,tracked='',needsLogin=false,restored=false,needsReload=false,profileApplyFailed=false,manualLoad=false,timer,kioskEdited=false,browserBaseline='',authRefreshQueued=false;
-    let outputProfileSchoolId='',outputReadGeneration=0,outputReadPending=false,outputApplyTail=Promise.resolve(),renderedProfileScope=null,initialConfiguration=null;
+    let verifiedIdentity=null,identityVerified=false,visualBusy=false,busy=false,profileId='',profileTitle='',revision=0,baseline='',backup=null,errorText='',loaded=false,ready=false,initialized=false,tracked='',needsLogin=false,restored=false,needsReload=false,profileApplyFailed=false,manualLoad=false,timer,kioskEdited=false,browserBaseline='';
+    let outputProfileSchoolId='',outputReadGeneration=0,outputReadPending=false,outputApplyTail=Promise.resolve(),renderedProfileScope=null;
     const auth=()=>root.EduvizeAdminAuth;
     const canSave=()=>!!(auth()?.getToken('configurations')||auth()?.getToken('documents'));
     const activeId=()=>auth()?.status().profileId||'';
@@ -373,9 +375,8 @@
     function say(text,state=''){text=contextualStatus(text);if(recoveryStatus){changeStatus.hidden=true;recoveryStatus.settings(text,state);return;}status.textContent=text;status.dataset.state=state;changeStatus.hidden=state==='saved'&&text.startsWith('Nastavení uloženo do Eduvize');}
     let segmentEdited=false,profilePicker=null;
     function dirty(){
-      if(!baseline||(!userChanged&&adapter.app==='documents'))return false;
+      if(!baseline||!userChanged)return false;
       const current=adapter.read(),saved=JSON.parse(baseline);
-      if(!userChanged&&fingerprint(current.segment)===fingerprint(saved.segment))return false;
       if(adapter.app==='documents'&&!segmentEdited){
         const {segment:currentSegment,...currentValues}=current;
         const {segment:savedSegment,...savedValues}=saved;
@@ -384,7 +385,7 @@
       return fingerprint(current)!==baseline;
     }
     if(adapter.app==='documents'){
-      document.addEventListener('click',event=>{if(event.isTrusted&&event.target.closest('.ev-segments button,#ev-segments button,#ev-segments .ev-box'))segmentEdited=true;},true);
+      document.addEventListener('click',event=>{if(event.isTrusted&&event.target.closest('.ev-segments button'))segmentEdited=true;},true);
       document.addEventListener('change',event=>{if(event.isTrusted&&event.target.closest('.ev-segments'))segmentEdited=true;},true);
     }
     // Choosing a preview segment is persisted, but is not a reason to block navigation.
@@ -392,7 +393,7 @@
     function departureDirty(){if(!baseline||(['kiosk','transport'].includes(adapter.app)&&!kioskEdited))return false;const current=departureFingerprint(adapter.read()),saved=departureFingerprint(JSON.parse(baseline));return current!==saved&&current!==browserBaseline;}
     function recoveryDepartureDirty(){return departureDirty()||!!nativeDeparture?.dirty()||!!legacyIncompleteCommit();}
     function state(){save.disabled=visualBusy||!ready||needsReload||!documentsNativeReady;load.disabled=visualBusy||!ready||!canSave();load.hidden=!needsReload;undo.disabled=visualBusy;actions.hidden=load.hidden&&undo.hidden;manage.hidden=true;profileText.hidden=false;profileText.textContent='Profil: '+(profileTitle||(identityVerified?(profileId?'vybraný profil':'není vybrán'):'ověřuji výběr…'));if(profilePicker){profilePicker.select.disabled=visualBusy||!ready||!canSave();profilePicker.select.value=profileId;}}
-    async function work(text,fn,{warm=false}={}){if(busy)return;clearTimeout(timer);busy=true;let loadingTimer;const loading=()=>{visualBusy=true;state();say(text);};if(warm)loadingTimer=setTimeout(loading,120);else loading();try{errorText='';return await fn();}catch(e){errorText=e.message;needsLogin=[401,403].includes(e.status);if(e.status===409)needsReload=true;say(e.message,e.settingsSaved===true?'partial':'error');if(adapter.app==='school-identity')root.dispatchEvent(new CustomEvent('eduvize-school-card-error',{detail:{schoolId:auth()?.status().schoolId||'',profileId:activeId(),message:e.message}}));}finally{clearTimeout(loadingTimer);busy=false;visualBusy=false;state();if(authRefreshQueued){authRefreshQueued=false;setTimeout(()=>{if(busy)authRefreshQueued=true;else if(ready&&initialized)void work('Ověřuji aktivní profil…',()=>list(false));},0);}}}
+    async function work(text,fn,{warm=false}={}){if(busy)return;clearTimeout(timer);busy=true;let loadingTimer;const loading=()=>{visualBusy=true;state();say(text);};if(warm)loadingTimer=setTimeout(loading,120);else loading();try{errorText='';return await fn();}catch(e){errorText=e.message;needsLogin=[401,403].includes(e.status);if(e.status===409)needsReload=true;say(e.message,e.settingsSaved===true?'partial':'error');if(adapter.app==='school-identity')root.dispatchEvent(new CustomEvent('eduvize-school-card-error',{detail:{schoolId:auth()?.status().schoolId||'',profileId:activeId(),message:e.message}}));}finally{clearTimeout(loadingTimer);busy=false;visualBusy=false;state();}}
     function login(){
       const auth=root.EduvizeAdminAuth;if(!auth)throw Error('Přihlášení se nepodařilo načíst. Obnovte stránku.');
       // No local draft or baseline reset: the existing unsaved-change guard remains active.
@@ -401,31 +402,38 @@
       location.assign(auth.loginUrl(url.href));
     }
     async function readProfile(apply=false,{fresh=false,replace=false}={}){
+      // Every app initializes its own empty form on page load. Rebuild that form
+      // when the school or profile changes so data from the previous one cannot
+      // remain visible when the new profile has no saved app configuration.
       const schoolId=String(auth()?.status().schoolId||'');
-      const switchingScope=!!(apply&&renderedProfileScope&&(renderedProfileScope.schoolId!==schoolId||renderedProfileScope.profileId!==profileId));
+      if(apply&&renderedProfileScope&&(renderedProfileScope.schoolId!==schoolId||renderedProfileScope.profileId!==profileId)){
+        const nextUrl=new URL(location.href);
+        if(profileId)nextUrl.searchParams.set('edu-profile',profileId);
+        else nextUrl.searchParams.delete('edu-profile');
+        history.replaceState(null,'',nextUrl.href);
+        location.reload();
+        return;
+      }
       if(profileApplyFailed&&(!manualLoad||!apply))throw Object.assign(Error('Načtení nastavení selhalo. Použijte Načíst uložené nastavení nebo obnovte stránku.'),{code:'PROFILE_APPLY_FAILED'});
       const outputTicket=++outputReadGeneration,outputAuth=auth(),outputTarget=profileId,outputScope=outputAuth?.getToken('configurations')?'configurations':'documents',outputSchool=String(outputAuth?.status().schoolId||''),outputSignature=authSignature(outputAuth?.status());
       const outputCurrent=()=>outputTicket===outputReadGeneration&&auth()===outputAuth&&!!outputAuth.getToken(outputScope)&&authSignature(outputAuth.status())===outputSignature&&profileId===outputTarget&&activeId()===outputTarget;
       const checkOutputLoad=()=>{if(!outputCurrent())throw Object.assign(Error('Profil se během načítání změnil. Načtěte aktuálně vybraný profil.'),{code:'OUTPUT_PROFILE_NOT_APPLIED'});};
-      const applyOutputConfig=(config,{reset=false}={})=>{
-        const execute=async()=>{checkOutputLoad();const before=structuredClone(adapter.read());try{if(reset){await adapter.apply(structuredClone(initialConfiguration));checkOutputLoad();}if(config){await adapter.apply(config);checkOutputLoad();}return before;}catch(error){if(!outputCurrent())throw error;profileApplyFailed=true;needsReload=true;identityVerified=false;if(adapter.app==='transport'&&error?.code==='PROFILE_APPLY_SUPERSEDED')throw error;try{checkOutputLoad();await adapter.apply(before);checkOutputLoad();}catch{}throw Object.assign(Error('Nastavení se nepodařilo načíst. Použijte Načíst uložené nastavení. '+(error?.message||'')),{code:'PROFILE_APPLY_FAILED',cause:error});}};
+      const applyOutputConfig=config=>{
+        const execute=async()=>{checkOutputLoad();const before=structuredClone(adapter.read());try{await adapter.apply(config);checkOutputLoad();return before;}catch(error){if(!outputCurrent())throw error;profileApplyFailed=true;needsReload=true;identityVerified=false;if(adapter.app==='transport'&&error?.code==='PROFILE_APPLY_SUPERSEDED')throw error;try{checkOutputLoad();await adapter.apply(before);checkOutputLoad();}catch{}throw Object.assign(Error('Nastavení se nepodařilo načíst. Použijte Načíst uložené nastavení. '+(error?.message||'')),{code:'PROFILE_APPLY_FAILED',cause:error});}};
         const queued=outputApplyTail.then(execute,execute);outputApplyTail=queued.then(()=>undefined,()=>undefined);return queued;
       };
       if(apply)outputReadPending=true;
       try{checkOutputLoad();
       const beforeRestore=replace&&apply?fingerprint(adapter.read()):'';
-      const p=await request('/'+outputTarget,{fresh:manualLoad||fresh,cacheTtl:adapter.app==='school-identity'?SCHOOL_CARD_CACHE_TTL:CACHE_TTL});checkOutputLoad();if(p.id!==undefined&&p.id!==outputTarget)throw Error('Server vrátil jiný profil.');const entry=p.apps[adapter.app],incoming=entry?.revision||0;identityVerified=true;profileTitle=p.name;
+      const p=await request('/'+outputTarget,{fresh:manualLoad||fresh||adapter.app==='school-identity'&&apply});checkOutputLoad();if(p.id!==undefined&&p.id!==outputTarget)throw Error('Server vrátil jiný profil.');const entry=p.apps[adapter.app],incoming=entry?.revision||0;identityVerified=true;profileTitle=p.name;
       if(profilePicker&&!pickerListLoaded)options(profilePicker.select,[{id:profileId,name:profileTitle||'Aktivní profil'}],profileId);
       // An explicit history restore replaces the confirmed draft, but not edits
       // made while its fresh read was in flight.
       const preserveEditing=apply&&(replace?fingerprint(adapter.read())!==beforeRestore:!manualLoad&&(userChanged||dirty()||adapter.app==='school-identity'&&adapter.isEditing?.()));
       if(!apply&&tracked!==outputTarget){needsReload=true;say('Nejprve načtěte nastavení vybraného profilu.','error');return;}
       if(!apply&&tracked===profileId){if(incoming!==revision){needsReload=true;say('Na Eduvize je novější nastavení. Před uložením je načtěte.','error');return;}say(dirty()?'Změny nejsou uložené do Eduvize.':loaded?'Uloženo do Eduvize.':'Dosud neuloženo do Eduvize.',dirty()?'dirty':'saved');return;}
-      if(apply&&!preserveEditing){
-        const saved=entry&&!entry.config.empty?structuredClone(entry.config):null;
-        const emptyCard=!saved&&adapter.app==='school-identity'?{schemaVersion:1,data:{}}:null;
-        if(saved||emptyCard||switchingScope){const before=await applyOutputConfig(saved||emptyCard,{reset:switchingScope});if(manualLoad&&!switchingScope){backup=before;undo.hidden=false;}}
-      }
+      if(entry&&!entry.config.empty&&apply&&!preserveEditing){const before=await applyOutputConfig(structuredClone(entry.config));if(manualLoad){backup=before;undo.hidden=false;}}
+      if(!entry&&apply&&!preserveEditing&&adapter.app==='school-identity')await applyOutputConfig({schemaVersion:1,data:{}});
       if(apply&&!preserveEditing){profileApplyFailed=false;userChanged=false;resetEditState();}
       checkOutputLoad();outputProfileSchoolId=outputSchool;revision=incoming;tracked=profileId;needsReload=false;loaded=!!entry&&!entry.config.empty;baseline=fingerprint(preserveEditing?(loaded?entry.config:{schemaVersion:1,data:{}}):(apply||!loaded?adapter.read():entry.config));
       if(apply)renderedProfileScope={schoolId:outputSchool,profileId:outputTarget};
@@ -433,7 +441,6 @@
       if(replace&&preserveEditing){needsReload=true;say('Verze byla obnovena v Eduvizi. Před načtením zkontrolujte nově rozepsané změny.','dirty');return;}
       say(loaded?(apply&&!preserveEditing?(adapter.loadedMessage||statusMessages.loaded):dirty()?statusMessages.dirty:statusMessages.saved()):'Tento profil zatím nemá uložené nastavení aplikace. Upravte je a uložte do Eduvize.',dirty()?'dirty':'saved');
       if(adapter.app==='school-identity'&&apply&&!preserveEditing)root.dispatchEvent(new CustomEvent('eduvize-school-card-ready',{detail:{schoolId:outputSchool,profileId:outputTarget,revision:incoming}}));
-      }catch(error){if(switchingScope){needsReload=true;identityVerified=false;}throw error;
       }finally{if(outputTicket===outputReadGeneration){outputReadPending=false;if(!outputCurrent()){needsReload=true;identityVerified=false;}}}
     }
     async function list(initial=false){
@@ -443,17 +450,9 @@
       // that profile's configuration; the full list belongs to the picker.
       const active=auth()?.status().profileId;
       if(!active){profileId='';profileTitle='';say('Přihlaste se k účtu školy.');return;}
-      if(tracked&&(active!==profileId||renderedProfileScope?.schoolId!==String(auth()?.status().schoolId||''))&&!restored){if(dirty()){needsReload=true;say('Změnil se vybraný profil. Uložte rozpracované změny před načtením jiného profilu.','error');return;}profileId=active;revision=0;tracked='';select(profileId);manualLoad=true;try{await readProfile(true);}finally{manualLoad=false;}backup=null;undo.hidden=true;return;}
+      if(tracked&&active!==profileId&&!restored){if(dirty()){needsReload=true;say('Změnil se vybraný profil. Uložte rozpracované změny před načtením jiného profilu.','error');return;}profileId=active;revision=0;tracked='';select(profileId);manualLoad=true;try{await readProfile(true);}finally{manualLoad=false;}backup=null;undo.hidden=true;return;}
       if(active!==profileId){profileId=active;revision=0;tracked='';}
-      needsLogin=false;select(profileId);
-      // A read-only refresh cannot certify a form that has never been hydrated,
-      // or clear a stale revision. Reapply the saved profile when there are no
-      // local edits; keep the explicit recovery action for real edit conflicts.
-      const rehydrate=!initial&&!profileApplyFailed&&(needsReload||tracked!==profileId||!identityVerified);
-      if(rehydrate&&!dirty()){
-        manualLoad=true;
-        try{await readProfile(true,{fresh:true});backup=null;undo.hidden=true;}finally{manualLoad=false;}
-      }else await readProfile(initial);
+      needsLogin=false;select(profileId);await readProfile(initial);
       if(restored){if(!needsReload)say('Rozpracované změny obnoveny. Uloží se do nastavení školy.','dirty');restored=false;requestAnimationFrame(()=>panel.scrollIntoView({block:'nearest'}));}
     }
     load.onclick=()=>work('Načítám uložené nastavení…',async()=>{if(dirty()&&!confirm('Nahradit rozpracované změny uloženým nastavením? Původní místní stav půjde vrátit.'))return;await auth().refresh();if(!activeId())throw Error('Nejprve připojte účet školy na stránce Účet a konfigurace.');profileId=activeId();tracked='';manualLoad=true;try{await readProfile(true);}finally{manualLoad=false;}});
@@ -552,23 +551,22 @@
       const readVisible=()=>adapter.app==='documents'&&nativeDeparture?nativeDeparture.read():adapter.read();
       const changed=!loaded||(adapter.app==='documents'&&nativeDeparture?nativeDeparture.dirty():dirty()||departureDirty());
       const visible=fingerprint(readVisible()),selected=profileId;
-      return Object.freeze({async ensure({force=false}={}){
+      return Object.freeze({async ensure(){
         if(profileId!==selected||fingerprint(readVisible())!==visible)throw Error('Viditelné nastavení se během kopírování změnilo. Zkuste akci znovu.');
-        let confirmedUrl=null,confirmedCommit=null;
-        if(changed||force){
+        let confirmedUrl=null;
+        if(changed){
           if(adapter.app==='documents'){
             if(!nativeDeparture)throw Error('Ukládání Dokumentů není připravené.');
-            await runNativeSave();
+            await nativeDeparture.save();
             if(nativeDeparture.dirty())throw Error('Viditelné nastavení Dokumentů se nepodařilo potvrdit.');
           }else{
             const published=await saveProfileWork();
             if(errorText||dirty()||departureDirty())throw Error(errorText||'Viditelné nastavení se nepodařilo uložit. Odkaz nebyl zkopírován.');
             confirmedUrl=published?.output?.url||null;
-            if(adapter.app==='day-progress'&&published?.settingsSaved===true)confirmedCommit=published.savedCommit||null;
           }
         }
         if(profileId!==selected||fingerprint(readVisible())!==visible)throw Error('Viditelné nastavení se během kopírování změnilo. Odkaz nebyl zkopírován.');
-        if(confirmedUrl||confirmedCommit)return {url:confirmedUrl,savedCommit:confirmedCommit};
+        if(confirmedUrl)return {url:confirmedUrl};
       }});
     });
     save.onclick=adapter.app==='documents'?null:()=>saveProfileWork();
@@ -640,8 +638,7 @@
       if(!panel.contains(event.target)&&event.target!==save&&event.target!==local){
         const field=['input','change'].includes(event.type)&&event.target.matches?.('input,select,textarea,[contenteditable]')&&!event.target.readOnly&&!event.target.disabled;
         const action=event.type==='click'&&event.target.closest?.('button')&&!event.target.closest('.edu-output-actions,.toolbar,.theme-action-buttons,.sis-admin-actions,.day-actions');
-        const segment=event.type==='click'&&!!event.target.closest?.('#ev-segments .ev-box');
-        if((event.isTrusted&&(field||action||segment))||event.type==='eduvize-profile-change'){userChanged=true;recoveryStatus?.edit();}
+        if((event.isTrusted&&(field||action))||event.type==='eduvize-profile-change'){userChanged=true;recoveryStatus?.edit();}
         if(!userChanged&&editBaseline&&!event.isTrusted&&event.type!=='click')editBaseline=fingerprint(adapter.read());
         showEditState();
       }
@@ -659,8 +656,8 @@
       if(!recoveryEnabled&&adapter.app==='kiosk'&&copy)copy.addEventListener('click',()=>queueMicrotask(()=>{browserBaseline=departureFingerprint(adapter.read());kioskEdited=false;}));
     }
     root.addEventListener('beforeunload',event=>{if(adapter.app==='school-identity'&&cardDeparture)return;if(recoveryEnabled&&consumeRecoveryApproval(event,'shared'))return;if(legacyIncompleteCommit()){event.preventDefault();event.returnValue='';return;}if(!profileId)return;if(departureDirty()){event.preventDefault();event.returnValue='';}});
-    root.addEventListener('eduvize-admin-auth-change',()=>{if(verifiedIdentity?.valid()||verifiedIdentity?.sameIdentity?.())return;identityVerified=false;profileTitle='';state();if(busy)authRefreshQueued=true;else if(ready&&initialized)void work('Ověřuji aktivní profil…',()=>list(false));});
-    watchAuth(()=>{state();if(busy)authRefreshQueued=true;else if(ready&&initialized)void work('Ověřuji aktivní profil…',()=>list(false));});
+    root.addEventListener('eduvize-admin-auth-change',()=>{if(verifiedIdentity?.valid()||verifiedIdentity?.sameIdentity?.())return;identityVerified=false;profileTitle='';state();if(ready&&initialized&&!busy)work('Ověřuji aktivní profil…',()=>list(false));});
+    watchAuth(()=>{state();if(ready&&initialized&&!busy)work('Ověřuji aktivní profil…',()=>list(false));});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&!busy)auth()?.refresh();});
     const picker=make('section',null,'edu-profile-panel edu-admin__card');picker.setAttribute('aria-label','Aktivní profil školy');const globalPicker=!!document.getElementById('workflow-profile-select');
     const header=main.querySelector('.edu-page-header');if(header)header.after(picker);else main.prepend(picker);
@@ -759,7 +756,7 @@
       if(!await root.EduvizeProfileBeforeSwitch()){profilePicker.select.value=profileId;return;}
       await work('Přepínám profil…',async()=>{await auth().selectProfile(next);select(next);profileId=next;revision=0;tracked='';baseline='';userChanged=false;manualLoad=true;try{await readProfile(true);}finally{manualLoad=false;}backup=null;undo.hidden=true;if(!loaded)say('Tento profil zatím nemá nastavení této aplikace. Upravte výchozí hodnoty a uložte je.');});
     };
-    state();try{const cacheTtl=adapter.app==='school-identity'?SCHOOL_CARD_CACHE_TTL:CACHE_TTL;const initialIdentity=await profileReadiness(cacheTtl);if(initialIdentity?.valid()){verifiedIdentity=initialIdentity;identityVerified=true;profileId=initialIdentity.id;profileTitle=initialIdentity.title;state();}await waitAdapter(adapter);initialConfiguration=structuredClone(adapter.read());ready=true;resetEditState();baseline=fingerprint(adapter.read());await auth()?.ready;const currentIdentity=await profileReadiness(cacheTtl);if(currentIdentity?.valid()){verifiedIdentity=currentIdentity;identityVerified=true;profileId=currentIdentity.id;profileTitle=currentIdentity.title;state();}await work('Načítám nastavení profilu…',()=>list(true),{warm:!!currentIdentity?.valid()&&currentIdentity.settingsWarm});initialized=true;root.EduvizeProfileHydration?.finish(errorText?Error(errorText):null);}catch(e){say(e.message,'error');state();root.EduvizeProfileHydration?.finish(e);}
+    state();try{const initialIdentity=await profileReadiness();if(initialIdentity?.valid()){verifiedIdentity=initialIdentity;identityVerified=true;profileId=initialIdentity.id;profileTitle=initialIdentity.title;state();}await waitAdapter(adapter);ready=true;resetEditState();baseline=fingerprint(adapter.read());await auth()?.ready;const currentIdentity=await profileReadiness();if(currentIdentity?.valid()){verifiedIdentity=currentIdentity;identityVerified=true;profileId=currentIdentity.id;profileTitle=currentIdentity.title;state();}await work('Načítám nastavení profilu…',()=>list(true),{warm:!!currentIdentity?.valid()&&currentIdentity.settingsWarm});initialized=true;root.EduvizeProfileHydration?.finish(errorText?Error(errorText):null);}catch(e){say(e.message,'error');state();root.EduvizeProfileHydration?.finish(e);}
     return {refresh:()=>work('Ověřuji aktivní profil…',()=>list(false))};
   }
   function fields(ids){

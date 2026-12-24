@@ -1,7 +1,7 @@
 /* One physical header and text scale for equal viewport dimensions. */
 (function(root){
  // One loading presentation for live previews and published pages, including
- // applications whose published header is managed by output-runtime.js?v=20261214-nsp-native-geometry-r1.
+ // applications whose published header is managed by output-runtime.js.
  if(document.documentElement.dataset.kioskApp&&!document.querySelector('script[src*="/output-loading.js"]')){
   const script=document.createElement('script');
   script.src='/eduvize-styly/design-system/output-loading.js?v=20261208-shared-loading-r1';
@@ -59,16 +59,15 @@
  }
  function htmlWeather(){return document.documentElement.dataset.kioskApp==='weather';}
  function update(){
-  queued=false;if((publishedDocuments||publishedNews||publishedMenu)&&!root.EduvizePublishedOutput)return;
-  if(published&&!publishedMenu&&!publishedWisdom&&!publishedTransport&&!publishedGallery&&!publishedDocuments&&!publishedNews&&root.EduvizePublishedOutput?.presentation.mode==='nsp')return;
+  queued=false;if(publishedDocuments&&!root.EduvizePublishedOutput)return;
+  if(published&&!publishedWisdom&&!publishedTransport&&!publishedGallery&&!publishedDocuments&&!publishedNews&&root.EduvizePublishedOutput?.presentation.mode==='nsp')return;
   const api=root.EduvizeSegmentProfile;if(!api||root.innerWidth<1||root.innerHeight<1)return;
   const wisdomPhysical=publishedWisdom?root.EduvizeWisdomPublishedHeaderMetrics:null,transportPhysical=transport?root.EduvizeTransportFrame:null;
   if(transport&&!transportPhysical)return;
-  const menuPhysical=document.documentElement.dataset.kioskApp==='menu'?(publishedMenu?root.EduvizePublishedOutput?.metrics:root.EduvizeMenuPreviewMetrics):null;
   const galleryPhysical=publishedGallery?root.EduvizePublishedOutput?.metrics:null,documentsPhysical=publishedDocuments?root.EduvizePublishedOutput?.metrics:null,newsPhysical=publishedNews?root.EduvizePublishedOutput?.metrics:null,galleryViewport=document.documentElement.dataset.kioskApp==='gallery'?root.EduvizeGalleryViewport:null;
-  const geometry=menuPhysical?.geometry||galleryPhysical?.geometry||documentsPhysical?.geometry||newsPhysical?.geometry||root.EduvizeDocumentsFrame?.geometry||(galleryViewport?api.resolve(galleryViewport.width,galleryViewport.height):null)||transportPhysical?.geometry|| (wisdomPhysical?api.resolve(wisdomPhysical.width,wisdomPhysical.height):api.resolve(root.innerWidth,root.innerHeight));
-  const verifiedMode=document.documentElement.dataset.kioskApp==='gallery'?document.documentElement.dataset.eduOutputMode||document.documentElement.dataset.outputMode:(publishedMenu||publishedWisdom||publishedTransport||publishedDocuments||publishedNews||menuPhysical)&&document.documentElement.dataset.outputMode,mode=['web','nsp','kiosk'].includes(verifiedMode)?verifiedMode:root.EduvizeOutputModes?.mode?.()||(root.EduvizeOutputModes?.isKiosk?.()?'kiosk':'nsp');
-  let metrics=menuPhysical?.header||galleryPhysical?.header||documentsPhysical?.header||newsPhysical?.header||wisdomPhysical?.header||api.header(geometry,mode);
+  const geometry=galleryPhysical?.geometry||documentsPhysical?.geometry||newsPhysical?.geometry||root.EduvizeDocumentsFrame?.geometry||(galleryViewport?api.resolve(galleryViewport.width,galleryViewport.height):null)||transportPhysical?.geometry|| (wisdomPhysical?api.resolve(wisdomPhysical.width,wisdomPhysical.height):api.resolve(root.innerWidth,root.innerHeight));
+  const verifiedMode=document.documentElement.dataset.kioskApp==='gallery'?document.documentElement.dataset.eduOutputMode||document.documentElement.dataset.outputMode:(publishedWisdom||publishedTransport||publishedDocuments)&&document.documentElement.dataset.outputMode,mode=['web','nsp','kiosk'].includes(verifiedMode)?verifiedMode:root.EduvizeOutputModes?.mode?.()||(root.EduvizeOutputModes?.isKiosk?.()?'kiosk':'nsp');
+  let metrics=galleryPhysical?.header||documentsPhysical?.header||newsPhysical?.header||wisdomPhysical?.header||api.header(geometry,mode);
   if(mode==='kiosk'&&parentHeight){const h=Math.min(parentHeight,metrics.height);metrics={...metrics,height:h,icon:h*.6,title:h*.34,meta:h*.18,padding:h*.1,gap:h*.15};}
 
   const weather=htmlWeather();
@@ -80,9 +79,8 @@
   const inset=(metrics.height-metrics.icon)/2;
   metrics={...metrics,gap:inset};
   const html=document.documentElement;
-  // The Day Progress clock changes every second. Its own renderer owns those
-  // changing nodes, so a clock tick must not reapply the whole output frame.
-  // Only physical geometry, presentation or the static title invalidates it.
+  // Day Progress changes its clock every second. Its renderer owns that text;
+  // repeating the shared frame calculation makes all fitted content jump.
   const dayPreview=html.dataset.kioskApp==='day-progress'&&!published;
   const dayHeader=dayPreview?document.querySelector('.edu-output-header'):null;
   const dayUpdateKey=dayPreview?JSON.stringify([geometry,metrics,mode,root.innerWidth,root.innerHeight,parentHeight,dayHeader?.clientWidth,dayHeader?.querySelector('.edu-header-title')?.textContent,html.dataset.kioskHeader]):'';
@@ -103,7 +101,7 @@
   for(const [name,value] of Object.entries(metrics))writeStyle(html,'--edu-header-'+name,value+'px');
   // A cached older segment-profile.js still exposes text(); its policy remains
   // valid for all applications that loaded that older profile.
-  const text=menuPhysical?.text||documentsPhysical?.text||newsPhysical?.text||(typeof api.textFor==='function'?api.textFor(geometry,mode,html.dataset.kioskApp,!!html.dataset.kioskStyleOnePreview):api.text(geometry,mode));
+  const text=documentsPhysical?.text||newsPhysical?.text||(typeof api.textFor==='function'?api.textFor(geometry,mode,html.dataset.kioskApp,!!html.dataset.kioskStyleOnePreview):api.text(geometry,mode));
   for(const [name,value] of Object.entries(text))writeStyle(html,'--edu-text-'+name,value+'px');
   document.querySelectorAll('.edu-output-header').forEach(header=>{
    // Hidden source headers must not mutate values observed by alternate views.
@@ -165,168 +163,6 @@
  root.EduvizeOutputHeader=Object.freeze({update:schedule,applyNow:update,setStyle:headerStyle});
 })(window);
 
-/* Move a second footer detail into an empty right cell only when the two
-   details cannot share the left cell. The same rule runs in previews and on
-   published pages; pagination keeps the geometric middle cell. */
-(function(root){'use strict';
- const states=new WeakMap();
- const selector='footer,#menu-source,#news-footer';
- const sizes=new ResizeObserver(()=>schedule());
- let queued=false;
- const arrowPaths={
-  '←':'M20 12H4m6-6-6 6 6 6',
-  '→':'M4 12h16m-6-6 6 6-6 6',
-  '↑':'M12 20V4m-6 6 6-6 6 6',
-  '↓':'M12 4v16m-6-6 6 6 6-6'
- };
- function arrowIcon(direction){
-  const svg=root.document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.classList.add('edu-button-arrow');svg.setAttribute('viewBox','0 0 24 24');
-  svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');
-  svg.setAttribute('stroke-width','2');svg.setAttribute('stroke-linecap','round');
-  svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');
-  svg.setAttribute('focusable','false');
-  const path=root.document.createElementNS('http://www.w3.org/2000/svg','path');
-  path.setAttribute('d',arrowPaths[direction]);svg.append(path);return svg;
- }
- function normalizeArrowButtons(container){
-  for(const button of container.querySelectorAll('button')){
-   const nodes=[...button.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE);
-   if(!nodes.length)continue;
-   const first=nodes[0],last=nodes[nodes.length-1];
-   const leading=first.nodeValue.match(/^\s*([←→↑↓])\s*/);
-   const trailing=last.nodeValue.match(/\s*([←→↑↓])\s*$/);
-   if(!leading&&!trailing)continue;
-   const original=button.textContent.trim();
-   if(!button.hasAttribute('aria-label')||button.dataset.eduGeneratedArrowLabel==='true'){
-    button.setAttribute('aria-label',original);button.dataset.eduGeneratedArrowLabel='true';
-   }
-   if(leading){first.nodeValue=first.nodeValue.slice(leading[0].length);button.insertBefore(arrowIcon(leading[1]),first);}
-   if(trailing&&(!leading||last!==first||trailing.index>leading.index)){
-    const remaining=last.nodeValue.match(/\s*([←→↑↓])\s*$/);
-    if(remaining){last.nodeValue=last.nodeValue.slice(0,-remaining[0].length);button.append(arrowIcon(remaining[1]));}
-   }
-   button.classList.add('edu-button-has-arrow');
-  }
- }
- function intrinsic(node,excluded){
-  const probe=root.document.createElement('span'),style=root.getComputedStyle(node);
-  probe.style.cssText='position:absolute;visibility:hidden;pointer-events:none;display:inline-block;white-space:nowrap;width:max-content;max-width:none;overflow:visible';
-  for(const name of ['fontFamily','fontSize','fontWeight','fontStyle','letterSpacing'])probe.style[name]=style[name];
-  for(const child of node.childNodes)if(child!==excluded)probe.append(child.cloneNode(true));
-  root.document.documentElement.append(probe);
-  const width=probe.getBoundingClientRect().width;
-  probe.remove();return width;
- }
- function fitsTwoLines(node,width,excluded){
-  const probe=root.document.createElement('span'),style=root.getComputedStyle(node);
-  probe.style.cssText='position:absolute;visibility:hidden;pointer-events:none;display:block;white-space:normal;overflow-wrap:anywhere';
-  probe.style.width=Math.max(1,width)+'px';
-  for(const name of ['fontFamily','fontSize','fontWeight','fontStyle','letterSpacing','lineHeight'])probe.style[name]=style[name];
-  for(const child of node.childNodes)if(child!==excluded)probe.append(child.cloneNode(true));
-  root.document.documentElement.append(probe);
-  const lineHeight=parseFloat(style.lineHeight)||parseFloat(style.fontSize)*1.3;
-  const fits=probe.getBoundingClientRect().height<=lineHeight*2+1;
-  probe.remove();return fits;
- }
- function layout(footer){
-  if(footer.hidden||!footer.getBoundingClientRect().width||root.getComputedStyle(footer).display==='none')return;
-  const first=footer.firstElementChild,state=states.get(footer);
-  if(!first||!first.matches('span,.footer-caption')||first.matches('.state'))return;
-  const children=[...first.children],second=state?.second||children[1];
-  if(!second||!state&&(children.length!==2||!children.every(child=>child.tagName==='SPAN')))return;
-  const pager=[...footer.children].find(child=>child.matches('.edu-pagination,.edu-kiosk-pagination,#news-pages,.sis-ov-pager,.gallery-controls'));
-  const right=[...footer.children].find(child=>child.classList.contains('edu-footer-meta'));
-  const occupied=right&&right!==state?.right&&right.textContent.trim()||
-   [...footer.children].some(child=>child!==first&&child!==pager&&child!==right&&child.textContent.trim());
-  const columns=[...root.getComputedStyle(footer).gridTemplateColumns.matchAll(/([\d.]+)px/g)].map(match=>Number(match[1]));
-  const side=columns.length>=3?Math.min(columns[0],columns[2]):Math.max(0,(footer.clientWidth-(pager?.getBoundingClientRect().width||0)-24)/2);
-  const leftCapacity=columns.length>=3?columns[0]:footer.clientWidth;
-  const firstWidth=intrinsic(first,second),secondWidth=intrinsic(second);
-  const combined=state?firstWidth+secondWidth+state.separatorWidth:intrinsic(first);
-  // Each side may use two lines; reject a split that would need a third.
-  const split=!occupied&&combined>leftCapacity+1&&
-   fitsTwoLines(first,side,second)&&fitsTwoLines(second,side);
-  if(split&&!state){
-   const lead=second.firstChild?.nodeType===Node.TEXT_NODE?second.firstChild:null;
-   const original=lead?.nodeValue||'',separator=original.match(/^\s*[·|]\s*/)?.[0]||'';
-   if(lead&&separator)lead.nodeValue=original.slice(separator.length);
-   const meta=right||root.document.createElement('span');
-   if(!right){meta.className='edu-footer-meta';footer.append(meta);}
-   meta.append(second);
-   states.set(footer,{second,right:meta,created:!right,lead,original,separatorWidth:separator?intrinsicText(separator,first):0});
-   footer.dataset.eduFooterSplit='true';
-  }else if(!split&&state){
-   if(state.lead)state.lead.nodeValue=state.original;
-   first.append(state.second);
-   if(state.created)state.right.remove();
-   delete footer.dataset.eduFooterSplit;states.delete(footer);
-  }
- }
- function intrinsicText(value,reference){
-  const probe=root.document.createElement('span');probe.textContent=value;
-  return intrinsicFromText(probe,reference);
- }
- function intrinsicFromText(probe,reference){
-  const style=root.getComputedStyle(reference);
-  probe.style.cssText='position:absolute;visibility:hidden;pointer-events:none;display:inline-block;white-space:nowrap;width:max-content';
-  for(const name of ['fontFamily','fontSize','fontWeight','fontStyle','letterSpacing'])probe.style[name]=style[name];
-  root.document.documentElement.append(probe);
-  const width=probe.getBoundingClientRect().width;probe.remove();return width;
- }
- function normalizePager(container){
-  const selectors='.edu-pagination,.edu-kiosk-pagination,#news-pages,.sis-ov-pager,.gallery-controls,#pagination,nav[aria-label="Stránkování"]';
-  for(const pager of container.querySelectorAll(selectors)){
-   // A single page has no navigation. Read only the counter, never unrelated
-   // footer copy (which can itself contain dates and fractions).
-   const counter=pager.matches('#pagination')?pager:
-    pager.querySelector('.edu-pagination-status,[role="status"],#news-page,#page-info,#pageLabel,#page,#page-info-static')||
-    [...pager.children].find(child=>child.matches('span')&&/^\s*\d+\s*(?:\/|z|of)\s*\d+\s*$/i.test(child.textContent));
-   const count=counter?.textContent.trim().match(/^(\d+)\s*(?:\/|z|of)\s*(\d+)$/i);
-   const single=!!count&&Number(count[1])===1&&Number(count[2])===1;
-   if(pager.hasAttribute('data-edu-single-page')!==single)pager.toggleAttribute('data-edu-single-page',single);
-  }
- }
- function chooseRows(footer){
-  if(footer.hidden||root.getComputedStyle(footer).display==='none')return;
-  const pager=[...footer.children].find(child=>child.matches('.edu-pagination,.edu-kiosk-pagination,#news-pages,.sis-ov-pager,.gallery-controls,#pagination')&&!child.hidden&&root.getComputedStyle(child).display!=='none');
-  if(!pager){delete footer.dataset.eduFooterTwoRows;delete footer.dataset.eduFooterHideMeta;delete footer.dataset.eduFooterHideSource;return;}
-  const first=footer.firstElementChild===pager?null:footer.firstElementChild;
-  const right=[...footer.children].find(child=>child.classList.contains('edu-footer-meta'));
-  const width=footer.clientWidth;
-  const sourceWidth=first&&!first.hidden?intrinsic(first):0;
-  const metaWidth=right&&!right.hidden?intrinsic(right):0;
-  const columns=[...root.getComputedStyle(footer).gridTemplateColumns.matchAll(/([\d.]+)px/g)].map(match=>Number(match[1]));
-  const side=columns.length>=3?Math.min(columns[0],columns[2]):Math.max(0,(width-pager.getBoundingClientRect().width-24)/2);
-  const twoRows=sourceWidth>side+1||metaWidth>side+1;
-  const sourceLine=first?parseFloat(root.getComputedStyle(first).lineHeight)||26:0;
-  const metaLine=right?parseFloat(root.getComputedStyle(right).lineHeight)||26:0;
-  const requiredHeight=pager.getBoundingClientRect().height+Math.max(sourceLine,metaLine)+8;
-  const secondRowFits=sourceWidth+metaWidth+(sourceWidth&&metaWidth?12:0)<=width+1;
-  const narrow=root.document.documentElement.dataset.outputMode==='nsp'
-   ?['xs','sm'].includes(root.document.documentElement.dataset.eduCanvasWidth)
-   :root.innerWidth<=1100;
-  const hideSource=!!(narrow&&twoRows&&requiredHeight>footer.clientHeight+1);
-  const hideMeta=!!(narrow&&twoRows&&(hideSource||!secondRowFits));
-  footer.toggleAttribute('data-edu-footer-hide-source',hideSource);
-  footer.toggleAttribute('data-edu-footer-hide-meta',hideMeta);
-  footer.toggleAttribute('data-edu-footer-two-rows',twoRows&&!hideSource);
- }
- function run(){queued=false;if(!root.document.documentElement.dataset.outputMode)return;
-  normalizeArrowButtons(root.document);
-  normalizePager(root.document);
-  root.document.querySelectorAll(selector).forEach(footer=>{sizes.observe(footer);layout(footer);chooseRows(footer);});
- }
- function schedule(){if(!queued){queued=true;root.requestAnimationFrame(run);}}
- function start(){
-  run();new MutationObserver(schedule).observe(root.document.body,{subtree:true,childList:true,characterData:true});
-  new MutationObserver(schedule).observe(root.document.documentElement,{attributes:true,attributeFilter:['data-output-mode']});
-  root.addEventListener('resize',schedule);root.addEventListener('load',schedule);
-  root.document.fonts?.ready.then(schedule);
- }
- if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',start,{once:true});else start();
-})(window);
-
 
 
 
@@ -356,7 +192,7 @@
  const layouts={
   news:['#news-stage','#news-items','#news-footer'],
   gallery:['body.gallery-display>main','.gallery-stage','footer'],
-  wisdom:['.edu-wisdom-output #display>.panel','.wisdom-quotation','#footer'],
+  wisdom:['.edu-wisdom-output #display>.panel','.wisdom-quotation','.edu-output-footer'],
   documents:['main.shell.edu-output-page','section.card',null],
   menu:['#menu-app','#menu-content','#menu-source'],
   transport:['#stage>.panel','.body','[data-edu-output-footer]'],
@@ -371,7 +207,7 @@
  function setVariable(style,name,value,priority=''){if(style.getPropertyValue(name)!==value||style.getPropertyPriority(name)!==priority)style.setProperty(name,value,priority);}
  function footerMetrics(geometry){
   const control=Math.max(44,Math.min(76,Math.min(geometry.width,geometry.height)*.038));
-  return {control,height:Math.max(80,control+4)};
+  return {control,height:geometry.width<=1100?96:Math.max(80,control+4)};
  }
  function bind(){
   pending=null;

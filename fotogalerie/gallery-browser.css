@@ -1,0 +1,12 @@
+/* The public kiosk browser follows the online gallery's years and albums. */
+.gallery-display .gallery-browser{height:100%;overflow:auto;padding:clamp(4px,1vmin,16px)}
+.gallery-display .gallery-browser h2{margin:0 0 clamp(16px,2vmin,28px);font-size:clamp(24px,2.4vmin,38px);line-height:1.2}
+.gallery-display .gallery-browser-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:clamp(12px,1.8vmin,24px);align-content:start}
+.gallery-display .gallery-browser-card{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(10px,1.5vmin,18px);min-height:clamp(160px,24vmin,250px);padding:clamp(16px,2vmin,28px);border:1px solid var(--ev-border);border-radius:var(--ev-card-radius);background:var(--ev-surface);color:var(--ev-text);font:inherit;text-align:left;cursor:pointer}
+.gallery-display .gallery-browser-card:hover{border-color:var(--ev-accent);box-shadow:0 9px 24px #153a5318}
+.gallery-display .gallery-browser-card:focus-visible,.gallery-display .gallery-browser-back:focus-visible,.gallery-display #gallery-browser-return:focus-visible{outline:3px solid var(--ev-accent);outline-offset:3px}
+.gallery-display .gallery-browser-icon{display:grid;place-items:center;width:clamp(44px,5vmin,64px);height:clamp(44px,5vmin,64px);border-radius:var(--ev-icon-radius,10px);background:var(--ev-secondary);color:var(--ev-secondary-text);font-size:clamp(28px,3vmin,40px)}
+.gallery-display .gallery-browser-card strong{font-size:clamp(20px,2.2vmin,30px);line-height:1.2;overflow-wrap:anywhere}
+.gallery-display .gallery-browser-action{margin-top:auto;color:var(--ev-muted);font-size:clamp(15px,1.5vmin,20px);font-weight:600}
+.gallery-display .gallery-browser-back,.gallery-display #gallery-browser-return{min-height:44px;margin-bottom:clamp(12px,1.8vmin,24px);padding:8px 14px;border:1px solid var(--ev-border);border-radius:var(--ev-control-radius);background:var(--ev-secondary);color:var(--ev-secondary-text);font:600 clamp(15px,1.5vmin,20px)/1.2 var(--edu-admin-font,system-ui);cursor:pointer}
+.gallery-display #gallery-browser-return{margin:0}

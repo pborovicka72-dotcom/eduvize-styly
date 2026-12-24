@@ -84,4 +84,3 @@ html[data-kiosk-app="news"][data-output-mode] .edu-news-output .header.edu-outpu
  align-self:center;min-width:0;margin:0;
 }
 html[data-kiosk-app="news"][data-output-mode] .edu-news-output .header.edu-output-header>.status:empty{display:none!important}
-html[data-kiosk-app="news"].edu-menu-app-header .edu-news-output .header.edu-output-header>.brand{grid-template-columns:minmax(0,1fr)}

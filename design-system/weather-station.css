@@ -2,11 +2,12 @@
 html.weather-station{--station-ink:var(--ev-primary,#142d50);--station-accent:var(--ev-accent,#f8d344);--station-track:var(--ev-border,#dce6f0)}
 html.weather-station body main.shell{display:flex!important;flex-direction:column!important;max-width:none!important;width:100%!important;min-height:100dvh!important;height:auto!important;overflow:visible!important;gap:clamp(8px,.6vmin,20px)!important;padding:clamp(8px,.8vmin,24px)!important;box-sizing:border-box}
 html.weather-station .shell>:is(.weather-pages,.page-indicator),html.weather-station [data-edu-frame-middle]>:is(.weather-pages,.page-indicator),html.weather-station .edu-kiosk-pagination{display:none!important}
+html.weather-station[data-output-mode]:is(.nsp-output,.kiosk-output) main.shell>.weather-heading,
+html.weather-station[data-output-mode]:is(.nsp-output,.kiosk-output) .edu-shared-frame>.edu-shared-frame-header{display:none!important;margin:0!important}
 html.weather-station .shell>.footer{order:10}
 /* The station has no pager, but keeps the same visible footer row as weather. */
 html.weather-station:is(.nsp-output,.kiosk-output):not([data-weather-strip]):not([data-weather-header-only]) body main.shell:has(#weather-pages)>footer.footer:not([hidden]){display:grid!important}
 html.weather-station .station-dashboard{--station-body:24px;--station-gap:clamp(10px,.8vmin,24px);position:relative;container-type:size;display:grid!important;grid-template-rows:minmax(0,1.45fr) minmax(0,1.25fr) minmax(0,.9fr) auto;gap:var(--station-gap);width:100%;flex:none;min-height:0;color:var(--ev-text,#142d50);font-family:inherit;font-size:var(--station-body);line-height:1.35}
-html.weather-station .edu-shared-frame [data-edu-frame-middle]>.station-dashboard{flex:1 1 0%!important;height:100%!important;min-height:0!important}
 .station-dashboard *{box-sizing:border-box;min-width:0}
 .weather-station .station-dashboard [hidden]{display:none!important}
 .station-top{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:var(--station-gap);min-height:0}
@@ -49,8 +50,8 @@ html.weather-station .station-card h2{font-size:1.05em;font-weight:650;line-heig
 .station-hours .station-hour-condition{width:100%;font-size:.6em;line-height:1.15}
 .station-hours .station-hour-time{width:100%;font-size:.55em;line-height:1.2;padding-bottom:.2em}
 .station-days{display:grid;flex:1;min-height:0;gap:var(--station-gap);grid-template-rows:minmax(0,1fr)}
-.station-day{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(3,auto);align-content:center;gap:.2em .4em;border:1px solid var(--station-track);border-radius:var(--ev-card-radius,20px);padding:.5em;min-height:0}
-.station-day .hour-icon{grid-column:2;grid-row:1/4;align-self:center;width:1.8em;height:1.8em}
+.station-day{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.2em;border:2px solid color-mix(in srgb,var(--station-ink) 32%,var(--station-track));border-radius:var(--ev-card-radius,20px);background:color-mix(in srgb,var(--ev-secondary,#eef5f8) 18%,var(--ev-surface,#fff));padding:clamp(10px,.8em,24px) .5em;min-height:0}
+.station-day .hour-icon{order:-1;align-self:center;width:1.8em;height:1.8em;flex:none}
 .station-day .hour-icon svg{display:block;width:100%;height:100%}
 /* Cloned forecast cells keep station typography instead of the standard output's cell scale. */
 html.weather-station:is(.kiosk-output,.nsp-output) body main.shell .station-dashboard .station-day :is(.hour-time,.hour-time *){font-size:calc(var(--station-body)*.7)!important;line-height:1.15!important;font-weight:400!important}
@@ -59,17 +60,14 @@ html.weather-station:is(.kiosk-output,.nsp-output) body main.shell .station-dash
 .station-day .hour-rain{display:none}
 .station-day :is(.hour-time,.hour-temp,.daily-night-temp){white-space:nowrap}
 .station-text{padding:.25em .6em}
-.station-text summary{font-size:.85em;font-weight:600;cursor:pointer;min-height:1.8em;display:flex;align-items:center;list-style:none}
+.station-text summary{display:flex;align-items:center;min-height:1.8em;font-size:.85em;font-weight:600;cursor:pointer;list-style:none}
 .station-text summary::-webkit-details-marker{display:none}
-.station-text summary:before{content:'+';margin-right:.6em}
-.station-text[open] summary:before{content:'−'}
-.weather-station .station-text[open]{position:static;display:flex;flex-direction:column;min-height:0;gap:0}
-.station-text[open] summary{flex:none}
-.station-text-content{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em;width:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:.5em .2em 1em;scroll-padding-bottom:1em}
-.station-text[open] .station-text-content{flex:1;align-content:start}
+.station-text summary::before{content:'+';margin-right:.6em}
+.station-text[open] summary::before{content:'−'}
+.station-text-content{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em;width:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:.5em .2em 1em;scroll-padding-bottom:1em;align-content:start}
 .station-text .forecast-card{margin:0;padding:0 .5em .5em;border:0;background:transparent;min-width:0}
-html.weather-station:is(.kiosk-output,.nsp-output) body main.shell .station-dashboard .station-text .forecast-card :is(p,p *){font-size:calc(var(--station-body)*.85)!important;line-height:1.45!important;font-weight:400!important}
-html.weather-station:is(.kiosk-output,.nsp-output) body main.shell .station-dashboard .station-text .forecast-card :is(h3,h3 *){font-size:var(--station-body)!important;line-height:1.25!important}
+html.weather-station:is(.kiosk-output,.nsp-output) body main.shell .station-dashboard .station-text .forecast-card :is(p,p *){font-size:calc(var(--station-body)*.68)!important;line-height:1.35!important;font-weight:400!important}
+html.weather-station:is(.kiosk-output,.nsp-output) body main.shell .station-dashboard .station-text .forecast-card :is(h3,h3 *){font-size:calc(var(--station-body)*.82)!important;line-height:1.2!important}
 .station-text .forecast-card p{margin-block:.5em}
 .station-dashboard[data-station-shape="portrait"] .station-top{grid-template-columns:1fr;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}
 .station-dashboard[data-station-shape="portrait"] .station-temperature{font-size:clamp(72px,18cqw,360px)}
@@ -77,14 +75,14 @@ html.weather-station:is(.kiosk-output,.nsp-output) body main.shell .station-dash
 .station-dashboard[data-station-shape="portrait"] .station-forecast-heading{align-items:flex-start;flex-direction:column;gap:.3em}
 .station-dashboard[data-station-shape="portrait"] .station-extras{width:100%}
 .station-dashboard[data-station-shape="portrait"] .station-days{gap:.4em}
-.station-dashboard[data-station-shape="portrait"] .station-day{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.2em;padding:.4em .15em}
+.station-dashboard[data-station-shape="portrait"] .station-day{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.2em;padding:.6em .2em}
 .station-dashboard[data-station-shape="portrait"] .station-day .hour-icon{order:-1;width:1.7em;height:1.7em}
 .station-dashboard[data-station-shape="portrait"] .station-text-content{grid-template-columns:1fr}
 
 /* Follow the parent kiosk header palette, including live menu + desktop changes. */
-html.weather-station.kiosk-output[data-kiosk-header="light"]{
- --station-hero-bg:var(--ev-secondary);
- --station-hero-text:var(--ev-secondary-text);
+html.weather-station[data-kiosk-app="weather"]:is(.kiosk-output,[data-kiosk-style-one="true"]):is([data-kiosk-header="light"],[data-station-menu="true"]){
+ --station-hero-bg:var(--ev-bg,#f4fafc);
+ --station-hero-text:var(--ev-text,#243942);
 }
 .station-readings{min-width:0}
 .station-feels:empty,.station-condition:empty{display:none}
@@ -210,14 +208,8 @@ html.weather-station body main.shell .station-dashboard:not([data-station-shape=
 html.weather-station body main.shell .station-dashboard[data-station-shape="portrait"] .station-temperature-line .station-fahrenheit{font-size:1.575em!important}
 html.weather-station:is(.nsp-output,.kiosk-output) body main.shell .station-dashboard[data-station-shape="portrait"] .station-temperature-line .station-fahrenheit{font-size:min(max(1.2em,4.4cqw),14cqh)!important}
 
-/* The text forecast opens over the air-quality row and keeps the other cards in place. */
-html.weather-station .station-dashboard .station-text[open]{
- position:absolute!important;inset:auto 0 0!important;z-index:5;
- height:min(58%,34em,var(--station-text-room,100%));max-height:calc(100% - 1em);min-height:0;
- display:flex;flex-direction:column;overflow:hidden;
- box-shadow:0 -.45em 1.5em color-mix(in srgb,var(--station-ink) 22%,transparent);
-}
-html.weather-station .station-dashboard .station-text[open] .station-text-content{
- flex:1 1 auto;min-height:0;overflow-y:auto;
-}
+html.weather-station .edu-shared-frame [data-edu-frame-middle]>.station-dashboard{flex:1 1 0%!important;height:100%!important;min-height:0!important}
+/* Expanded text starts at the actual four-day forecast row in the shared dashboard. */
+html.weather-station .station-dashboard .station-text[open]{position:absolute!important;inset:var(--station-text-open-top,0px) 0 0!important;z-index:5;height:auto;max-height:none;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -.45em 1.5em color-mix(in srgb,var(--station-ink) 22%,transparent)}
+html.weather-station .station-dashboard .station-text[open] .station-text-content{flex:1 1 auto;min-height:0;overflow-y:auto}
 html.weather-station .station-dashboard .station-text:not([open]) .station-text-content{display:none!important}

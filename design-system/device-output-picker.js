@@ -34,4 +34,5 @@
  }
  c.auth.ready.then(load);root.addEventListener('eduvize-admin-auth-change',load);
  screen.addEventListener('change',load);
+ if(root.MutationObserver)new root.MutationObserver(load).observe(screen,{childList:true});
 })(window);

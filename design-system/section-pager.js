@@ -14,6 +14,17 @@
    const source=weatherFooter.lastElementChild,details=document.createElement('span');details.className='edu-footer-meta';
    for(const item of [...weatherFooter.children])if(item!==source)details.append(item);
    weatherFooter.replaceChildren(source,nav,details);
+   const feelsNote=details.querySelector('#feels-like-note');
+   function placeFeelsNote(){
+    if(!feelsNote)return;
+    const narrow=html.dataset.outputMode==='nsp'&&html.hasAttribute('data-weather-portrait');
+    const parent=narrow?source:details;
+    if(feelsNote.parentElement!==parent)parent.append(feelsNote);
+   }
+   placeFeelsNote();
+   root.addEventListener('resize',placeFeelsNote);
+   root.addEventListener('eduvize-preview-presentation-change',placeFeelsNote);
+   new MutationObserver(placeFeelsNote).observe(html,{attributes:true,attributeFilter:['data-output-mode','data-weather-portrait']});
   }else host.after(nav);
   function syncControls(){const interactive=root.EduvizeOutputModes?.isInteractive?.()===true;previous.hidden=next.hidden=automatic&&!interactive;}
   syncControls();root.addEventListener('eduvize-preview-presentation-change',syncControls);
@@ -35,7 +46,7 @@
    section.style.setProperty('display','block','important');section.style.transform='none';
    function fits(scale,columns){section.style.width=(width/scale)+'px';section.style.setProperty('--edu-section-heading-compensation',String(1/scale));if(grid)grid.style.setProperty('grid-template-columns','repeat('+columns+',minmax(0,1fr))','important');return section.scrollHeight*scale<=height+1&&section.scrollWidth*scale<=width+1;}
    for(const columns of candidates){let low=.025,high=1;if(fits(1,columns))low=1;else for(let step=0;step<10;step++){const mid=(low+high)/2;if(fits(mid,columns))low=mid;else high=mid;}if(low>best.scale+.002)best={scale:low,columns};}
-   fits(best.scale,best.columns);if(grid&&root.EduvizeOutputModes?.mode?.()==='nsp'&&(document.documentElement.hasAttribute('data-weather-portrait')||document.documentElement.hasAttribute('data-weather-strip'))){const heading=section.querySelector('.section-heading');const reserved=(heading?.getBoundingClientRect().height||0)+parseFloat(getComputedStyle(heading||section).marginBottom||0);grid.style.minHeight=Math.max(0,height/best.scale-reserved-4)+'px';for(let pass=0;pass<3&&section.scrollHeight*best.scale>height+1;pass++){const excess=section.scrollHeight-height/best.scale;grid.style.minHeight=Math.max(0,parseFloat(grid.style.minHeight)-excess-2)+'px';}}section.style.transform='scale('+best.scale+')';section.style.transformOrigin='top left';section.dataset.sectionScale=best.scale.toFixed(3);section.style.removeProperty('display');fitted.set(section,key);
+   fits(best.scale,best.columns);if(grid&&root.EduvizeOutputModes?.mode?.()==='nsp'){const heading=section.querySelector('.section-heading');const reserved=(heading?.getBoundingClientRect().height||0)+parseFloat(getComputedStyle(heading||section).marginBottom||0);grid.style.minHeight=Math.max(0,height/best.scale-reserved)+'px';for(let pass=0;pass<3&&section.scrollHeight*best.scale>height+1;pass++){const excess=section.scrollHeight-height/best.scale;grid.style.minHeight=Math.max(0,parseFloat(grid.style.minHeight)-excess-2)+'px';}}section.style.transform='scale('+best.scale+')';section.style.transformOrigin='top left';section.dataset.sectionScale=best.scale.toFixed(3);section.style.removeProperty('display');fitted.set(section,key);
   }
   function show(){
    pages=Array.from(host.querySelectorAll(items)).filter(section=>section.dataset.disabled!=='true');

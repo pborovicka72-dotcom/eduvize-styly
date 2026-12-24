@@ -112,6 +112,12 @@ body.menu-layout.frame-open.zoom-frame #contentFrame{
  height:calc(100% / var(--embedded-scale,1));
  align-self:start;justify-self:start;
 }
+body.menu-layout.frame-open.zoom-frame .kiosk-cached-frame.is-active{
+ width:calc(100% / var(--embedded-scale,1));
+ height:calc(100% / var(--embedded-scale,1));
+ transform:scale(var(--embedded-scale,1));
+ transform-origin:top left;
+}
 
 
 /* The kiosk returns home from a bottom row; application headings contain no kiosk controls. */

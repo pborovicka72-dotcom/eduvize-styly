@@ -2,7 +2,7 @@
 (function(root){
  'use strict';if(root.EduvizeBranding)return;
  const endpoint=new URL('/api/design-system/branding',location.origin).href;
- const fallback=new URL('assets/eduvize-logo-compact-animated.svg?v=20261223-rounded-bold-1',document.currentScript.src).href;
+ const fallback=new URL('assets/eduvize-logo-compact-animated.svg',document.currentScript.src).href;
  const key='eduvize-branding-v2:'+location.origin;let current=fallback,refreshing=false;
  function valid(value){try{const u=new URL(value,location.origin);return typeof value==='string'&&!!value&&(u.origin===location.origin||u.protocol==='https:')&&(!['skola.eduvize.cz','test.skola.eduvize.cz'].includes(u.hostname)||u.origin===location.origin)&&!u.username&&!u.password&&!/(^|\.)onrender\.com$/i.test(u.hostname);}catch{return false;}}
  function stock(value){try{const u=new URL(value,location.href);return (u.origin===location.origin||u.hostname==='pborovicka72-dotcom.github.io')&&/^\/eduvize-styly\/design-system\/assets\/eduvize-logo(?:-compact)?(?:-animated)?\.svg$/.test(u.pathname);}catch{return false;}}

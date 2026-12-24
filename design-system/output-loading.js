@@ -16,14 +16,59 @@
   if (!document.querySelector('link[href*="/output-loading.css"]')) {
     const stylesheet = document.createElement('link');
     stylesheet.rel = 'stylesheet';
-    stylesheet.href = '/eduvize-styly/design-system/output-loading.css?v=20261208-shared-loading-r1';
+    stylesheet.href = '/eduvize-styly/design-system/output-loading.css?v=20261213-gallery-first-paint-r1';
     document.head.append(stylesheet);
+  }
+  if (app === 'school-systems') {
+    function parentStatus() {
+      try {
+        if (root.location.hash === '#sis-frame=1' && root.parent !== root && root.parent.location.origin === root.location.origin)
+          return root.parent.EduvizeSchoolStatus || null;
+      } catch (_) {}
+      return null;
+    }
+    function show(message = 'Načítám školní informace…', loading = true) {
+      let main = document.querySelector('main.sis-screen');
+      if (!main) { main = document.createElement('main'); main.className = 'sis-screen'; document.body.append(main); }
+      const owner = parentStatus();
+      if (owner) {
+        main.hidden = true;
+        document.documentElement.removeAttribute('data-edu-output-ready');
+        owner.show(message, loading);
+        return;
+      }
+      let status = document.getElementById('sisStartup');
+      if (!status) {
+        status = document.createElement('p'); status.id = 'sisStartup';
+        status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+        document.body.append(status);
+      }
+      status.className = loading ? 'edu-output-loading edu-output-loading--screen' : 'edu-output-message edu-output-message--screen';
+      status.dataset.eduOutputState = loading ? 'loading' : 'message';
+      status.textContent = message;
+      main.hidden = true;
+      document.documentElement.removeAttribute('data-edu-output-ready');
+    }
+    function ready(revealContent = true) {
+      const main = document.querySelector('main.sis-screen');
+      if (main && revealContent) main.hidden = false;
+      if (parentStatus()) {
+        document.documentElement.dataset.eduOutputReady = 'true';
+        return;
+      }
+      document.getElementById('sisStartup')?.remove();
+      document.documentElement.dataset.eduOutputReady = 'true';
+    }
+    root.EduvizeSchoolStatus = Object.freeze({loading: () => show(), message: text => show(text, false), show, ready});
   }
   const loadingText = /^(?:Načítám|Načítání|Připravuji)(?:\s|…|$)/i;
   const tracked = new WeakSet();
   function decorate(node) {
     if (!(node instanceof Element) || tracked.has(node)) return;
     tracked.add(node);
+    // Components with an explicit state already use the shared state classes.
+    // Their wording must not change their appearance during a preview refresh.
+    if (node.dataset.eduOutputState) return;
     const update = () => {
       const current = (node.textContent || '').trim();
       const active = loadingText.test(current);
@@ -43,7 +88,7 @@
     new MutationObserver(update).observe(node, { childList: true, characterData: true, subtree: true });
   }
   function scan(host) {
-    host.querySelectorAll('[data-edu-loading], [role="status"], .gallery-message, .gallery-page-loading, #quote, #names, #holiday, #rows .message').forEach(decorate);
+    host.querySelectorAll('[data-edu-loading], [role="status"], .gallery-message, #quote, #names, #holiday, #rows .message').forEach(decorate);
   }
   function init() {
     scan(document);
@@ -63,19 +108,7 @@
     if (stage?.classList.contains('gallery-stage')) {
       new MutationObserver(() => scan(stage)).observe(stage, { childList: true });
     }
-    const html = document.documentElement;
-    if (html.dataset.sisOutputPending) {
-      const status = document.createElement('p');
-      status.textContent = 'Načítám školní informace…';
-      status.setAttribute('role', 'status');
-      status.setAttribute('aria-live', 'polite');
-      document.body.append(status);
-      decorate(status);
-      const sync = () => { status.hidden = !html.dataset.sisOutputPending; };
-      sync();
-      new MutationObserver(sync).observe(html, { attributes: true, attributeFilter: ['data-sis-output-pending'] });
-    }
-    html.dataset.eduLoadingReady = '1';
+    document.documentElement.dataset.eduLoadingReady = '1';
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();
