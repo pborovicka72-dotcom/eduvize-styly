@@ -17,7 +17,7 @@
     catch{if(!closed)channel.postMessage({type:'media-response',requestId:m.requestId,error:'Soubor náhledu není dostupný.'});}
    }
   };
-  const url=new URL('index.html',root.location.href);url.searchParams.set('preview','1');url.searchParams.set('ev_inner','1');url.searchParams.set('draft-preview',nonce);url.searchParams.set('viewMode',presentation.mode);url.searchParams.set('interaction',presentation.interaction);if(presentation.mode==='kiosk'){url.searchParams.set('kiosk_layout',presentation.kioskLayout);url.searchParams.set('kiosk_header',presentation.kioskLayout==='menu'?'light':'dark');}url.searchParams.set('edu-profile',album.profile);return url.href;
+  const url=new URL('index.html',root.location.href);url.searchParams.set('preview','1');url.searchParams.set('ev_inner','1');url.searchParams.set('draft-preview',nonce);url.searchParams.set('viewMode',presentation.mode);url.searchParams.set('interaction',presentation.interaction);if(presentation.mode==='kiosk'){url.searchParams.set('kiosk_style_one','1');url.searchParams.set('kiosk_layout',presentation.kioskLayout);url.searchParams.set('kiosk_header',presentation.kioskLayout==='menu'?'light':'dark');}url.searchParams.set('edu-profile',album.profile);return url.href;
  }
  function receive(nonce,onSnapshot,onError){
   if(!root.BroadcastChannel||!(/^[a-f0-9-]{36}$/i).test(nonce)){onError('Náhled nyní není dostupný.');return;}

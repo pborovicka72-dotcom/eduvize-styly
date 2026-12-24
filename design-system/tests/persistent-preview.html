@@ -5,18 +5,32 @@
 <script>
 (async()=>{
  const check=(value,message)=>{if(!value)throw Error(message)};
- let loaded;const firstLoad=new Promise(resolve=>loaded=resolve);
- const picker=EduvizeNSPPicker.mount(document.getElementById('picker'),{preservePreview:true,previewUrl:s=>'preview-content.html?orientation='+s.orientation+'&style='+s.style+'&block='+s.block,onPreviewLoad:f=>{if(f.contentDocument?.getElementById('instance'))requestAnimationFrame(()=>loaded())}});
+ const settled=()=>new Promise(resolve=>setTimeout(resolve,80));
+ let loaded;const firstLoad=new Promise(resolve=>loaded=resolve),originalFetch=window.fetch;
+ let fetches=0;window.fetch=(...args)=>{fetches++;return originalFetch(...args)};
+ let selectedLayout='menu';window.EduvizeOutputModes={url:u=>new URL(u,location.href),layoutSelection:()=>selectedLayout};
+ const picker=EduvizeNSPPicker.mount(document.getElementById('picker'),{preservePreview:true,previewUrl:s=>'preview-content.html?preview=1&ev_inner=1&segment_orientation='+s.orientation+'&segment_style='+s.style+'&segment_block='+s.block,onPreviewLoad:f=>{if(f.contentDocument?.getElementById('instance'))setTimeout(loaded,0)}});
  const frame=document.querySelector('#ev-preview iframe');let loads=0;frame.addEventListener('load',()=>loads++);
- await firstLoad;const documentBefore=frame.contentDocument;
+ await firstLoad;const documentBefore=frame.contentDocument,instance=documentBefore.getElementById('instance').textContent;
  for(const next of [{style:2,block:2},{style:4,block:2},{orientation:'portrait',style:1,block:1},{orientation:'landscape',style:8,block:1}]){
-  const done=new Promise(resolve=>loaded=resolve);picker.set(next);await done;
+  picker.set(next);await settled();
   check(document.querySelector('#ev-preview iframe')===frame,'iframe was replaced');
   check(frame.contentDocument===documentBefore,'iframe document reloaded');
+  check(frame.contentDocument.getElementById('instance').textContent===instance,'data instance changed');
   const current=picker.get(),size=EduvizeNSPLayouts.layouts[current.orientation][current.style][current.block-1];
   check(Number(frame.dataset.previewWidth)===size[0]&&Number(frame.dataset.previewHeight)===size[1],'wrong physical resolution');
  }
- check(loads===1,'unexpected iframe load');
- document.getElementById('result').textContent='PASS: four segment/orientation changes, one initial load, same iframe and document, correct resolutions.';
+ check(loads===1,'unexpected iframe load');check(fetches===0,'new data request');
+ const kioskLoaded=new Promise(resolve=>loaded=resolve);picker.setMode('kiosk');await kioskLoaded;
+ const kioskFrame=document.querySelector('#ev-preview iframe'),kioskDocument=kioskFrame.contentDocument;
+ let kioskLoads=0;kioskFrame.addEventListener('load',()=>kioskLoads++);
+ picker.setKioskGeometry({width:2160,height:3840,orientation:'portrait'});await settled();
+ check(document.querySelector('#ev-preview iframe')===kioskFrame&&kioskFrame.contentDocument===kioskDocument,'kiosk orientation navigated');
+ check(Number(kioskFrame.dataset.previewWidth)===2160&&Number(kioskFrame.dataset.previewHeight)===3840,'wrong kiosk viewport');
+ selectedLayout='tiles';picker.set(picker.get());await settled();
+ check(kioskFrame.contentDocument===kioskDocument,'kiosk layout navigated');
+ check(kioskFrame.contentWindow.location.search.includes('kiosk_layout=tiles'),'kiosk layout was not applied');
+ check(kioskLoads===0&&fetches===0,'kiosk presentation fetched data or reloaded');
+ document.getElementById('result').textContent='PASS: segment, orientation and kiosk layout changes preserve documents and fetch no data.';
 })().catch(error=>{document.getElementById('result').textContent='FAIL: '+error.message;throw error});
 </script>

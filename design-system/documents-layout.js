@@ -17,8 +17,9 @@
     body.style.removeProperty('overflow');
    }else{
     if(!(root.innerWidth>0&&root.innerHeight>0))return;
-    const scale=Math.min(root.innerWidth/geometry.width,root.innerHeight/geometry.height);
-    for(const [key,value] of Object.entries({width:geometry.width+'px',height:geometry.height+'px','min-height':'0','max-width':'none',margin:'0',position:'absolute',left:'50%',top:'0',transform:'translateX(-50%) scale('+scale+')','transform-origin':'top center'}))stage.style.setProperty(key,value,'important');
+    const native=root.EduvizeNSPViewportFit.native(root.innerWidth,root.innerHeight,geometry.width,geometry.height);
+    const transform=native?'none':'translateX(-50%) '+root.EduvizeNSPViewportFit.transform(root.innerWidth,root.innerHeight,geometry.width,geometry.height);
+    for(const [key,value] of Object.entries({width:geometry.width+'px',height:geometry.height+'px','min-height':'0','max-width':'none',margin:'0',position:'absolute',left:native?'0':'50%',top:'0',transform,'transform-origin':'top center'}))stage.style.setProperty(key,value,'important');
     body.style.setProperty('overflow','hidden');
    }
    root.EduvizeOutputHeader?.update();

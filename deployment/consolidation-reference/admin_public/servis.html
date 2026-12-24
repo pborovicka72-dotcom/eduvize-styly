@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Eduvize · Servisní přehled aplikací</title>
+  <link rel="stylesheet" href="./design-system/admin-tokens.css">
+  <link rel="stylesheet" href="./design-system/admin-components.css">
+  <link rel="stylesheet" href="./design-system/admin-shell.css">
+  <link rel="stylesheet" href="./design-system/service-overview.css?v=20261216-r3">
+  <script src="./design-system/admin-auth.js"></script>
+  <script defer src="./design-system/service-overview.js?v=20261216-global-r1"></script>
+</head>
+<body class="ev-admin">
+  <main class="edu-admin-page service-overview">
+    <a class="service-back" href="./aplikace.html#prehled">← Správa Eduvize</a>
+    <p class="service-eyebrow">EDUVIZE · SPRÁVA SLUŽBY</p>
+    <h1>Servisní přehled aplikací</h1>
+    <p class="service-intro">Správce Eduvize nastavuje interval pro každou aplikaci. Zvolená hodnota platí jednotně pro všechny školy.</p>
+    <p id="service-access" role="status">Ověřuji oprávnění…</p>
+    <section id="service-content" hidden>
+      <div class="service-toolbar">
+        <p id="service-school">Škola není vybrána.</p>
+        <button id="service-refresh" type="button">Obnovit přehled</button>
+      </div>
+      <div class="service-table-wrap">
+        <table>
+          <thead><tr><th scope="col">Aplikace</th><th scope="col">Zdroj</th><th scope="col">Četnost kontroly dat</th><th scope="col">Možnost změny</th></tr></thead>
+          <tbody id="service-rows"></tbody>
+        </table>
+      </div>
+      <p class="service-note">Interval kontroly nevyjadřuje stáří dat u jejich původního poskytovatele. Nová hodnota se projeví při další kontrole nastavení ve výstupech.</p>
+    </section>
+  </main>
+</body>
+</html>

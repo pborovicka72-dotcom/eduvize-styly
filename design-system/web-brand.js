@@ -1,7 +1,7 @@
 /* Shared animated Eduvize identity for ordinary output pages; administration retains its application logo. */
 (function(root){
  'use strict';
- const source=new URL('assets/eduvize-logo-compact-animated.svg?v=20261223-rounded-bold-1',document.currentScript.src).href;
+ const source=new URL('assets/eduvize-logo-compact-animated.svg?v=1',document.currentScript.src).href;
  function logo(){const image=document.createElement('img');image.src=source;image.alt='Eduvize';image.className='edu-brand-logo';image.width=220;image.height=64;return image;}
  function mount(mode){
   const html=document.documentElement,app=html.dataset.kioskApp;

@@ -4,7 +4,8 @@
   const side=Number(short),w=Number(width),h=Number(height),compact=mode==='nsp'&&side<720;
   const html=document.documentElement;
   html.toggleAttribute('data-wisdom-compact',compact);
-  html.toggleAttribute('data-edu-footer-compact',mode==='nsp'&&(compact||w/h>=2.7));
+  if(!root.EduvizeOutputFooter?.apply)throw new Error('Shared output footer policy unavailable');
+  root.EduvizeOutputFooter.apply({width:w,height:h,mode,interaction:root.EduvizePublishedOutput?.presentation?.interaction||root.EduvizeOutputModes?.interaction?.()});
   html.dataset.wisdomWide=String(mode!=='web'&&w/h>=2.7);
   html.dataset.wisdomLarge=String(mode==='nsp'&&w>1200&&h>720);
   if(mode!=='web'&&Number.isFinite(side)&&side>0)html.style.setProperty('--edu-output-physical-vmin',side/100+'px');

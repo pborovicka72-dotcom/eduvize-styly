@@ -35,7 +35,7 @@
   $('account-microsoft-login').disabled=busy||initializing;
   $('account-login').disabled=busy||initializing;
   $('account-logout').disabled=busy||!connected;
-  $('account-drive').hidden=!s.scopes.includes('documents');
+  $('account-drive').hidden=true;
   if($('account-link-microsoft'))$('account-link-microsoft').hidden=!connected||!s.schoolId||linkSchoolId!==s.schoolId||microsoftLinked!==false||s.support;
   $('account-microsoft').disabled=busy||!connected||!s.scopes.includes('documents');
   $('account-microsoft').textContent=driveConnected?'Obnovit připojení':'Připojit OneDrive';
@@ -45,20 +45,9 @@
   $('account-return').hidden=!requested||!connected;
   $('account-return').disabled=busy||!connected;
  }
- async function connection(){
-  if(!auth.getToken('documents')){driveConnected=false;status();return false;}
-  const token=auth.getToken('documents');$('account-onedrive').textContent='Ověřuji připojení…';
-  try{
-   const r=await auth.fetch(auth.DOCS+'/api/admin/status?verify=1',{},'documents'),d=await r.json();
-   if(auth.getToken('documents')!==token)return false;
-   if(!r.ok)throw Error(d.detail||'Připojení nelze ověřit.');
-   driveConnected=!!d.connected;
-   $('account-onedrive').textContent=d.connected?'Připojeno'+(d.account?.displayName?' · '+d.account.displayName:'')+'.':d.needsReconnect?'Připojení vypršelo. Obnovte je tlačítkem níže.':'OneDrive zatím není připojený.';
-   status();return true;
-  }catch(e){if(auth.getToken('documents')===token){driveConnected=false;$('account-onedrive').textContent=e.message;status();}return false;}
- }
+ async function connection(){driveConnected=false;return false;}
  async function work(text,fn){if(busy)return;busy=true;say(text);status();try{await fn();}catch(e){say(e.message);}finally{busy=false;status();}}
- function needsDrive(){try{return new URL(requested).searchParams.get('edu-require-drive')==='1';}catch{return false;}}
+ function needsDrive(){return false;}
  async function returnToApp(){if(!auth.status().connected)throw Error('Nejprve se přihlaste do Eduvize.');const url=await auth.handoff(requested);try{sessionStorage.removeItem('eduvize-account-return');}catch{}location.replace(url);}
  $('account-form').onsubmit=e=>{e.preventDefault();work('Ověřuji přihlášení…',async()=>{const key=$('account-key').value.trim();if(!key)throw Error('Vyplňte klíč správce služby.');await auth.login(key,key,$('account-remember').checked);$('account-key').value='';say('');await connection();if(requested&&(!needsDrive()||driveConnected))await returnToApp();});};
  $('account-microsoft-login').onclick=()=>work('Otevírám přihlášení Microsoft…',()=>auth.loginMicrosoft($('account-remember').checked));

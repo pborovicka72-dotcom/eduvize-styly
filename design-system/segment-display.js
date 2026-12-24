@@ -23,7 +23,7 @@
  const frame=document.createElement('iframe'),u=new URL(location.href);u.searchParams.set('ev_inner','1');u.searchParams.set('segment_orientation',orientation);u.searchParams.set('segment_style',style);u.searchParams.set('segment_block',block);
  frame.src=u.href;frame.title='Eduvize – vybraný segment';frame.allow='autoplay; fullscreen';frame.allowFullscreen=true;frame.style.width=rect[0]+'px';frame.style.height=rect[1]+'px';
  host.append(frame);document.body.classList.add('edu-segment-wrapper');document.body.append(host);
- function fit(){const scale=Math.min(innerWidth/rect[0],innerHeight/rect[1]);frame.style.transform='translate(-50%,-50%) scale('+scale+')';}
+ function fit(){const native=root.EduvizeNSPViewportFit.native(innerWidth,innerHeight,rect[0],rect[1]);frame.style.left=native?'0':'50%';frame.style.top=native?'0':'50%';frame.style.transform=native?'none':'translate(-50%,-50%) scale('+root.EduvizeNSPViewportFit.scale(innerWidth,innerHeight,rect[0],rect[1])+')';}
  root.addEventListener('resize',fit);fit();
  }
 })(window);

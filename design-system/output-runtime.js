@@ -19,7 +19,65 @@
   script.src='/eduvize-styly/design-system/output-loading.js?v=20261208-shared-loading-r1';
   root.document.head.append(script);
  }
- const pageTiming=root.EduvizePageTiming||(root.EduvizePageTiming=(()=>{let extra=5,configured=false,loading=null;const used=new Set(),usedHosts=new WeakSet();const set=value=>{if(Number.isInteger(value)&&value>=0&&value<=120){extra=value;configured=true;}};const load=()=>configured?Promise.resolve():loading||(loading=root.fetch('/api/public/v1/outputs/00000000000000000000000000000000/theme',{cache:'no-store',credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(v=>set(v?.firstPageExtraSeconds)).catch(()=>{}));function firstInterval(callback,ms,key){let timeout=0,interval=0,stopped=false;load().then(()=>{if(stopped)return;let first=true;if(key){const hosts=typeof key==='object'?usedHosts:used;if(hosts.has(key))first=false;else hosts.add(key);}timeout=root.setTimeout(()=>{if(stopped)return;callback();if(!stopped)interval=root.setInterval(callback,ms);},ms+(first?extra:0)*1000);});return()=>{stopped=true;root.clearTimeout(timeout);root.clearInterval(interval);};}return Object.freeze({load,set,extra:()=>extra,firstInterval});})());
+ // Data checks use one operator policy across all schools. If the policy service
+ // is temporarily unavailable, each application keeps its existing safe default.
+ const refreshPolicy=root.EduvizeRefreshPolicy||(root.EduvizeRefreshPolicy=(()=>{
+  let values={},lastLoad=0,inflight=null;
+  const listeners=new Set();
+  const ms=(key,fallback)=>{const seconds=values[key];return Number.isInteger(seconds)&&seconds>=15&&seconds<=7200?seconds*1000:fallback;};
+  const load=()=>{
+   if(inflight)return inflight;
+   if(Date.now()-lastLoad<60000)return Promise.resolve(values);
+   lastLoad=Date.now();
+   inflight=root.fetch('/api/design-system/refresh-intervals',{cache:'no-store',credentials:'same-origin'}).then(response=>response.ok?response.json():null).then(data=>{
+    if(!data||typeof data.intervals!=='object')return values;
+    values=data.intervals;
+    for(const listener of listeners)listener();
+    return values;
+   }).catch(()=>values).finally(()=>{inflight=null;});
+   return inflight;
+  };
+  function every(key,callback,fallback){
+   let timer=0,stopped=false,delay=0;
+   const arm=()=>{if(stopped)return;const next=ms(key,fallback);if(next===delay)return;root.clearInterval(timer);delay=next;timer=root.setInterval(callback,next);};
+   listeners.add(arm);arm();void load();
+   return()=>{stopped=true;listeners.delete(arm);root.clearInterval(timer);};
+  }
+  root.setInterval(()=>{if(!root.document.hidden)void load();},60000);
+  return Object.freeze({ms,load,every});
+ })());
+ void refreshPolicy.load();
+ const pageTiming=root.EduvizePageTiming||(root.EduvizePageTiming=(()=>{let extra=5,configured=false,loading=null;const used=new Set(),usedHosts=new WeakSet();const visible=()=>{try{const frame=root.frameElement;return !frame?.classList?.contains('kiosk-cached-frame')||frame.classList.contains('is-active');}catch{return true;}};const set=value=>{if(Number.isInteger(value)&&value>=0&&value<=120){extra=value;configured=true;}};const load=()=>configured?Promise.resolve():loading||(loading=root.fetch('/api/public/v1/outputs/00000000000000000000000000000000/theme',{cache:'no-store',credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(v=>set(v?.firstPageExtraSeconds)).catch(()=>{}));function firstInterval(callback,ms,key){
+  let timeout=0,interval=0,observer=null,stopped=false,started=false,first=true;
+  let frame=null;
+  try{frame=root.frameElement;}catch{}
+  const cachedFrame=frame?.classList?.contains('kiosk-cached-frame')?frame:null;
+  const clear=()=>{root.clearTimeout(timeout);root.clearInterval(interval);timeout=interval=0;};
+  function start(){
+   if(stopped||!visible())return;
+   if(!started){
+    started=true;
+    if(key){const hosts=typeof key==='object'?usedHosts:used;if(hosts.has(key))first=false;else hosts.add(key);}
+   }
+   clear();
+   timeout=root.setTimeout(()=>{
+    timeout=0;
+    if(stopped||!visible())return;
+    callback();
+    if(!stopped)interval=root.setInterval(()=>{if(visible())callback();},ms);
+   },ms+(first?extra:0)*1000);
+   first=false;
+  }
+  load().then(()=>{
+   if(stopped)return;
+   if(cachedFrame){
+    observer=new MutationObserver(()=>{if(visible()){if(!timeout&&!interval)start();}else clear();});
+    observer.observe(cachedFrame,{attributes:true,attributeFilter:['class']});
+   }
+   start();
+  });
+  return()=>{stopped=true;observer?.disconnect();clear();};
+ }return Object.freeze({load,set,extra:()=>extra,visible,firstInterval});})());
  const roles={background:'--ev-bg',text:'--ev-text',muted:'--ev-muted',surface:'--ev-surface',primary:'--ev-primary',primaryText:'--ev-primary-text',secondary:'--ev-secondary',secondaryText:'--ev-secondary-text',accent:'--ev-accent',border:'--ev-border'},activePagers=new WeakMap();
  function applyOuterFrame(){
   const html=root.document.documentElement,embedded=html.dataset.kioskEmbedded==='true';
@@ -33,7 +91,9 @@
    if(!header.getBoundingClientRect().width)continue;
    const frame=header.closest('.web-shell')||header.closest('.page')||header.closest('#news-stage')||header.closest('main');
    if(!frame||frame.classList.contains('wrap'))continue;
-   if(html.dataset.kioskApp!=='transport')frame.style.setProperty('padding',embedded?'0':'var(--edu-output-frame,24px)','important');
+   const physical=header.closest('.edu-shared-frame')||(header.parentElement?.querySelector(':scope > .edu-output-footer')?header.parentElement:null);
+   const nested=html.dataset.outputMode!=='web'&&physical&&physical!==frame&&frame.contains(physical);
+   if(html.dataset.kioskApp!=='transport')frame.style.setProperty('padding',embedded||nested?'0':'var(--edu-output-frame,24px)','important');
    frame.style.setProperty('box-sizing','border-box','important');
    if(frame.classList.contains('web-shell')){
     const inner=header.closest('main');
@@ -43,6 +103,7 @@
  }
  function applyNspHeader(metrics){
   const html=root.document.documentElement,head=metrics.header,inset=(head.height-head.icon)/2;
+  if(html.hasAttribute('data-edu-viewport-shell'))return;
   for(const [key,value] of Object.entries({...head,inset,gap:inset}))html.style.setProperty('--edu-header-'+key,value+'px');
   for(const [key,value] of Object.entries(metrics.text))html.style.setProperty('--edu-text-'+key,value+'px');
   applyOuterFrame();
@@ -109,7 +170,7 @@
  }
  function kioskStyleOne(snapshot){
   const p=snapshot.presentation,g=p?.geometry;
-  if(p?.mode!=='kiosk'||snapshot.appId==='kiosk'||snapshot.appId==='player'||root.document.documentElement.dataset.kioskEmbedded==='true'&&['school-systems','gallery'].includes(snapshot.appId)){
+  if(p?.mode!=='kiosk'||snapshot.appId==='kiosk'||snapshot.appId==='player'||root.document.documentElement.dataset.kioskEmbedded==='true'){
    delete root.document.documentElement.dataset.kioskStyleOne;
    return snapshot;
   }
@@ -128,6 +189,15 @@
    }
   }catch{}
   return {...snapshot,presentation,kioskViewport:viewport};
+ }
+ function effectiveInteraction(snapshot){
+  const p=snapshot.presentation;
+  let display=root.document.documentElement.hasAttribute('data-edu-display-only');
+  if(p?.mode==='nsp'&&!display){
+   const g=p.geometry,rect=root.EduvizeNSPLayouts?.layouts?.[g?.orientation]?.[g?.layoutId]?.[g?.segmentId-1];
+   if(rect)display=!root.EduvizeNSPLayouts.interactionAllowed(...rect,snapshot.appId,'nsp');
+  }
+  return display&&p?.interaction!=='display'?{...snapshot,presentation:{...p,interaction:'display'}}:snapshot;
  }
  function presentation(snapshot){
   const saved=snapshot.presentation,p=root.document.documentElement.hasAttribute('data-edu-display-only')?{...saved,interaction:'display'}:saved,g=p.geometry,profile=root.EduvizeSegmentProfile;
@@ -182,14 +252,17 @@
   if(p.mode==='kiosk')for(const name of ['output-integrity.css','kiosk-reading.css']){
    if(root.document.querySelector('link[href*="/'+name+'"]'))continue;
    const style=root.document.createElement('link');style.rel='stylesheet';
-   style.href='/eduvize-styly/design-system/'+name+'?v=20261209-wisdom-style-audit-r1';
+   style.href='/eduvize-styly/design-system/'+name+'?v=20261215-gallery-display-r4';
    root.document.head.append(style);
   }
   if(p.mode==='kiosk')root.document.documentElement.dataset.kioskHeader=p.kioskLayout==='menu'?'light':'dark';
   html.classList.toggle('edu-menu-app-header',html.dataset.kioskHeader==='light'&&(styleOne||p.mode==='kiosk'));
   root.document.documentElement.dataset.outputMode=p.mode;
   root.document.documentElement.dataset.outputInteraction=p.interaction;
+  root.document.documentElement.dataset.eduInteraction=p.interaction;
+  const previousGeometry=root.EduvizePublishedOutput?.metrics?.geometry;
   root.EduvizePublishedOutput=Object.freeze({id:snapshot.id,presentation:p,metrics});
+  if(previousGeometry&&(previousGeometry.width!==geometry.width||previousGeometry.height!==geometry.height))root.dispatchEvent(new Event('eduvize-output-presentation-change'));
   root.EduvizeOutputFrame?.apply?.({geometry,header,mode:p.mode,interaction:p.interaction});
   if(p.mode==='nsp')applyOutputHeader(metrics);
   else if(p.mode==='kiosk')applyOuterFrame();
@@ -211,8 +284,20 @@
   const origin=root.location.origin;
   if(!['https://test.skola.eduvize.cz',(location.origin+"")].includes(origin))throw new TypeError('Eduvize origin required');
   const controller=new AbortController(),client=root.EduvizeOutputClient.create({origin,signal:controller.signal});
+  // A loaded iframe can still be fetching publication, theme, or application data.
+  // The enclosing Player only reveals it once this shared render path finishes.
+  const readiness=root.document.documentElement;
+  readiness.dataset.eduOutputContentReady='0';
   let stopped=false,running=false,viewportPending=false,revision=null,lastLayout='',lastSuccess=Date.now(),renderAbort=null,headerFrame=0,bootstrapUsed=false;
-  const headerObserver=new MutationObserver(()=>{
+  function markViewportShell(snapshot){root.document.documentElement.toggleAttribute('data-edu-viewport-shell',options.viewportShell?.(snapshot)===true);}
+  const headerObserver=new MutationObserver(records=>{
+   // The day clock changes text every second. Those changes do not alter its
+   // header geometry, and reapplying the full NSP header on each tick forces
+   // needless layout work in the player WebView.
+   if(root.document.documentElement.dataset.kioskApp==='day-progress'&&records.every(record=>{
+    const target=record.target.nodeType===1?record.target:record.target.parentElement;
+    return target?.closest?.('#day-app')&&target.id!=='title';
+   }))return;
    const mode=root.EduvizePublishedOutput?.presentation.mode;
    if(headerFrame||!['nsp','kiosk'].includes(mode))return;
    headerFrame=root.requestAnimationFrame(()=>{headerFrame=0;if(stopped)return;if(mode==='nsp')applyOutputHeader(root.EduvizePublishedOutput.metrics);else applyOuterFrame();});
@@ -246,12 +331,14 @@
      try{root.localStorage.setItem('eduvize-public-theme:'+outputId,JSON.stringify(theme));}catch(_){}
     }
     const embedded=await embeddedSnapshot(snapshot);
-    const displayed=kioskStyleOne(embedded);
+    const displayed=effectiveInteraction(kioskStyleOne(embedded));
+    markViewportShell(displayed);
     const layout=JSON.stringify([displayed.presentation,displayed.kioskViewport]);
     if(revision!==snapshot.publishedRevision||layout!==lastLayout){rendering=true;renderAbort?.abort();renderAbort=new AbortController();const metrics=presentation(displayed);await bounded(()=>options.onPresentation?.(displayed.presentation,metrics));await bounded(()=>options.render(displayed,metrics,{signal:renderAbort.signal}));if(displayed.presentation.mode==='nsp')applyOutputHeader(metrics);else if(displayed.presentation.mode==='kiosk')applyOuterFrame();revision=snapshot.publishedRevision;lastLayout=layout;rendering=false;}
     else if(displayed.presentation.mode==='nsp')applyOutputHeader(root.EduvizePublishedOutput.metrics);
     else if(displayed.presentation.mode==='kiosk')applyOuterFrame();
     lastSuccess=Date.now();options.onReady?.(displayed);
+    readiness.dataset.eduOutputContentReady='1';
     if(themeResult.error)options.onError?.(themeResult.error);
    }catch(error){
     if(stopped)return;
@@ -262,12 +349,23 @@
    }finally{running=false;if(viewportPending&&!stopped){viewportPending=false;root.setTimeout(()=>void refresh(),0);}}
   }
   const visibility=()=>{if(!root.document.hidden)refresh();};
-  const resize=()=>{if(stopped||root.parent===root)return;if(running){viewportPending=true;return;}void refresh();};
-  const timer=root.setInterval(()=>{if(!root.document.hidden)refresh();},60000);
-  function stop(){if(stopped)return;stopped=true;root.clearInterval(timer);root.cancelAnimationFrame(headerFrame);headerObserver.disconnect();root.document.removeEventListener('visibilitychange',visibility);root.removeEventListener('resize',resize);controller.abort();renderAbort?.abort();}
+  const resize=()=>{
+   if(stopped||root.parent===root||root.document.documentElement.dataset.weatherDraftPreview==='true')return;
+   // The school renderer in a physical iframe has fixed presentation geometry.
+   // Its viewport is fitted by the parent; a resize must not refetch the
+   // publication. Some players emit repeated resize events at identical sizes.
+   if(options.appId==='school-systems'&&['nsp','kiosk'].includes(root.EduvizePublishedOutput?.presentation.mode))return;
+   if(running){viewportPending=true;return;}
+   void refresh();
+  };
+  const publicationKey=['documents','wisdom','kiosk'].includes(options.appId)?options.appId:null;
+  const poll=()=>{if(!root.document.hidden)refresh();};
+  const cancelPoll=publicationKey?refreshPolicy.every(publicationKey,poll,60000):(()=>{const timer=root.setInterval(poll,60000);return()=>root.clearInterval(timer);})();
+  function stop(){if(stopped)return;stopped=true;cancelPoll();root.cancelAnimationFrame(headerFrame);headerObserver.disconnect();root.document.removeEventListener('visibilitychange',visibility);root.removeEventListener('resize',resize);controller.abort();renderAbort?.abort();}
   function updatePreviewPresentation(snapshot){
-   if(stopped||root.location.search.indexOf('preview=1')<0||outputId!=='00000000000000000000000000000000'||snapshot?.id!==outputId||snapshot.appId!==options.appId||!options.onPreviewPresentation)throw Error('Preview presentation unavailable');
-   const displayed=kioskStyleOne(snapshot);
+   if(stopped||(root.location.search.indexOf('preview=1')<0&&root.document.documentElement.dataset.weatherDraftPreview!=='true')||outputId!=='00000000000000000000000000000000'||snapshot?.id!==outputId||snapshot.appId!==options.appId||!options.onPreviewPresentation)throw Error('Preview presentation unavailable');
+   const displayed=effectiveInteraction(kioskStyleOne(snapshot));
+   markViewportShell(displayed);
    const metrics=presentation(displayed);
    options.onPreviewPresentation(displayed,metrics);
    revision=displayed.publishedRevision;lastLayout=JSON.stringify([displayed.presentation,displayed.kioskViewport]);
@@ -279,5 +377,5 @@
  }
  // A draft preview has its own data transport, but must enter the same
  // presentation pipeline as a published snapshot before the app renders.
- root.EduvizeOutputRuntime=Object.freeze({start,preparePresentation:presentation});
+ root.EduvizeOutputRuntime=Object.freeze({start,preparePresentation:snapshot=>presentation(effectiveInteraction(snapshot))});
 })(typeof window==='undefined'?globalThis:window);

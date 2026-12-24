@@ -1,19 +1,25 @@
 /* Shared content-card geometry: safe text insets and equal tracks across rows. */
 :root{--edu-card-safe-inset:16px}
-/* Keep the whole card legible even when its media fill matches the page background. */
-:root{
- --edu-card-border-width:clamp(2px,.12vmin,4px);
- --edu-card-border-color:var(--ev-border,var(--edu-admin-border));
-}
-@supports(color:color-mix(in srgb,black,white)){
- :root{--edu-card-border-color:color-mix(in srgb,var(--ev-border,var(--edu-admin-border)) 55%,var(--ev-text,var(--edu-admin-ink)) 45%)}
-}
-html body:not(.ev-admin) :is(.edu-admin__card,.calendar-card,.upcoming-day,.forecast-card:not(.station-text .forecast-card),.station-hero,.station-card,.station-day,.hour-cell,.daily-hour-cell,.metric,.school-card,.page-section,.page-image-box,.sis-item,.sis-week,#edu-card-item),
-html:not([data-kiosk-app="weather"]) body:not(.ev-admin) :is(.hourly-panel,.daily-forecast-panel),
-html body.edu-news-output #news>.card,
-html body.edu-wisdom-output .content,
-html[data-kiosk-app="documents"] body #browse .tile{
- border:var(--edu-card-border-width) solid var(--edu-card-border-color)!important;
+/* Output content surfaces share one border policy. Keep focus rings and internal
+   dividers, which communicate interaction or separate data, in their components. */
+html body:not(.ev-admin) :is(
+ .edu-admin__card,.card,.tile,.edu-catalog-card,.calendar-card,.upcoming-day,.forecast-card,
+ .station-hero,.station-card,.station-day,.hour-cell,.daily-hour-cell,.metric,
+ .school-card,.page-section,.page-image-box,.sis-item,.sis-week,#edu-card-item,
+ .content,.wisdom-quotation,.edu-school-overview__card,
+ .edu-school-overview__lesson,.edu-school-overview__change,
+ .hourly-panel,.daily-forecast-panel,.name-profile,.edu-meal-day,
+ .news-card,#news-detail,.gallery-web-tile,.gallery-browser-card,
+ .gallery-caption,.edu-substitution-row,
+ .calendar-toolbar,.day,.agenda-event,.day-detail,.detail-event,
+ .sis-ov-card,.sis-ov-lesson,.sis-ov-change,.sis-ov-menu-group,
+ .sis-ov-calendar-day,.sis-ov-calendar-event,.sis-ov-menu-day,
+ .sis-hour-card,.sis-personnel-row,.sis-lesson,.weather-summary,.weather-summary-current
+),
+html[data-kiosk-app="transport"] body .body,
+html[data-kiosk-app="transport"] body .departure{
+ border-width:0!important;
+ box-shadow:none!important;
  box-sizing:border-box;
 }
 html body:not(.ev-admin) :is(.edu-admin__card,.calendar-card,.upcoming-day,.forecast-card,.hour-cell,.daily-hour-cell,#edu-card-item){

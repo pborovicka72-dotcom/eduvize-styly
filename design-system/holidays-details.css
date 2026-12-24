@@ -46,7 +46,6 @@ html body.calendar-reading.holiday-editorial section.hero.edu-output-header,
 html body.calendar-reading.holiday-editorial section.hero.edu-output-header.holiday-compact{width:100%!important;max-width:100%!important;min-width:0!important;grid-template-columns:var(--edu-header-icon,96px) minmax(0,1fr)!important;justify-content:normal!important;justify-items:stretch!important}
 html body.calendar-reading.holiday-editorial section.hero.edu-output-header>div{grid-area:auto!important;margin:0!important;min-width:0!important}
 html body.calendar-reading.holiday-editorial section.hero.edu-output-header>.holiday-feature-art{display:none!important}
-html body.calendar-reading.holiday-editorial section.hero.edu-output-header{padding:clamp(12px,calc(1.5 * var(--ev-unit-vmin)),28px)!important}
 
 /* Touch navigation shares the reading panel and never advances on a timer. */
 .calendar-detail-controls{grid-column:1 / -1;grid-row:4}
@@ -107,9 +106,9 @@ html[data-kiosk-app="holidays"][data-output-mode="kiosk"].kiosk-output body.cale
 }
 
 /* Interactive names reuse the existing reading card. */
-.calendar-name-button{appearance:none;display:inline;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:inherit;line-height:inherit;text-align:inherit;text-decoration:underline;text-decoration-color:var(--ev-primary);text-decoration-thickness:1px;text-underline-offset:.14em;cursor:pointer}
+.calendar-name-button{appearance:none;display:inline;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:inherit;line-height:inherit;text-align:inherit;text-decoration:none;cursor:pointer}
 .calendar-name-clickable{cursor:pointer}
-.calendar-name-button:hover,.calendar-name-button:focus-visible{color:var(--ev-primary);text-decoration-thickness:2px}
+.calendar-name-button:hover,.calendar-name-button:focus-visible{color:var(--ev-primary);text-decoration:none}
 .calendar-name-button:focus-visible{outline:2px solid var(--ev-accent,var(--ev-primary));outline-offset:3px;border-radius:2px}
 .calendar-name-item{display:inline}
 body.calendar-reading.ev-modern:is([data-holidays-narrow="true"],[data-holidays-wide="true"]) :is(.upcoming-name,.holiday-feature-title) .calendar-name-item{display:block}

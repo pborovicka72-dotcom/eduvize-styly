@@ -17,9 +17,13 @@ function integration(id,value,weatherStyle){
 for(const style of ['classic','station']){
  const options=integration('setting-output','signage',style);
  assert.equal(options.preservePreview,true,style+' weather admin must preserve its preview document');
+ assert.equal(options.reuseGeometryChanges,true,style+' weather NSP must reuse its renderer for geometry changes');
+ assert.equal(typeof options.onPreviewContext,'function',style+' weather NSP must update its existing renderer');
  const first=options.previewUrl({orientation:'landscape',style:2,block:2});
  const next=options.previewUrl({orientation:'landscape',style:3,block:2});
  assert.notEqual(first,next,'exported/initial URLs still describe the selected segment');
 }
-assert.equal(integration('layout','signage').preservePreview,false,'other integrations retain their current reload policy');
-console.log('Classic and station weather administrations opt into persistent segment previews.');
+assert.equal(integration('layout','signage').preservePreview,true,'documents keep their preview document');
+assert.equal(integration('layout','signage').reuseGeometryChanges,true,'documents reuse geometry changes');
+assert.equal(integration('viewMode','nsp').preservePreview,true,'holidays preserve their existing document');
+console.log('Weather and Holidays reuse the existing preview document for geometry changes.');

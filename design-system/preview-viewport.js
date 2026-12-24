@@ -5,7 +5,7 @@
  function fitGeometry(width,height,availableWidth,availableHeight){
   if(![width,height].every(n=>Number.isFinite(n)&&n>0))throw new Error('Neplatné rozlišení výstupu');
   if(![availableWidth,availableHeight].every(n=>Number.isFinite(n)&&n>0))return null;
-  return Object.freeze({left:0,top:0,transformOrigin:'top left',transform:'scale('+Math.min(availableWidth/width,availableHeight/height)+')'});
+  return root.EduvizeNSPViewportFit.placement(availableWidth,availableHeight,width,height);
  }
  function mount(frame,options={}){
   if(mounted.has(frame)){const existing=mounted.get(frame);existing.setSize(options.width||3840,options.height||2160);return existing;}

@@ -19,7 +19,7 @@
   if(script){node.src=url.href;node.async=false;}else{node.rel='stylesheet';node.href=url.href;}
   document.head.append(node);
  }
- asset('card-layout.css?v=20261129-weather-initial-frame-r1');
+ asset('card-layout.css?v=92ec10e6057ac4c39eba');
  asset('card-layout.js?v=92ec10e6057ac4c39eba',true);
  asset('typography.css?v=92ec10e6057ac4c39eba');
  asset('typography.js?v=92ec10e6057ac4c39eba',true);
