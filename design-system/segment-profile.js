@@ -6,6 +6,12 @@
   const kind=ratio>=2.7?'panoramic':short<720?'compact':ratio<.8?'portrait':ratio<1.4?'square':'landscape';
   return Object.freeze({width,height,short,ratio,kind,scale:short/720});
  }
+ function canvas(geometry,mode='nsp'){
+  if(mode!=='nsp')return null;
+  const {width,height,ratio}=geometry;
+  return Object.freeze({width:width<=760?'xs':width<=1100?'sm':width<=1280?'md':'wide',
+   strip:height<=960&&ratio>=1.5});
+ }
  function schoolOverviewAllowed(width,height,mode='nsp'){return mode==='kiosk'||mode==='nsp'&&width>=1200&&height>=1000&&width*height>=1900000&&width/height>=.55&&width/height<=2.65;}
  // Size the embedded application from its actual content viewport. Its kiosk
  // viewport is smaller than the full NSP canvas, but uses the same hierarchy.
@@ -66,7 +72,7 @@
   const rows=Math.max(1,Math.min(Math.ceil(count/columns),Math.floor((height+gap)/(cardHeight+gap))||1));
   return Object.freeze({columns,rows,title,label,gap,pad:clamp(title*.55,14,36),icon:clamp(title*1.35,40,96),cardHeight,gridWidth:width});
  }
- root.EduvizeSegmentProfile=Object.freeze({resolve,header,text,textFor,kiosk,holidays,documentCatalog,schoolOverviewAllowed});
+ root.EduvizeSegmentProfile=Object.freeze({resolve,canvas,header,text,textFor,kiosk,holidays,documentCatalog,schoolOverviewAllowed});
 })(typeof window==='undefined'?globalThis:window);
 
 /* Text stays application-specific; loading presentation is shared. */

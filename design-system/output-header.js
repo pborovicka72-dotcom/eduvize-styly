@@ -80,6 +80,11 @@
   const inset=(metrics.height-metrics.icon)/2;
   metrics={...metrics,gap:inset};
   const html=document.documentElement;
+  if(!published&&menuPhysical){
+   const canvas=api.canvas?.(geometry,mode);
+   if(canvas){html.dataset.eduCanvasWidth=canvas.width;html.dataset.eduCanvasStrip=String(canvas.strip);}
+   else{delete html.dataset.eduCanvasWidth;delete html.dataset.eduCanvasStrip;}
+  }
   // The Day Progress clock changes every second. Its own renderer owns those
   // changing nodes, so a clock tick must not reapply the whole output frame.
   // Only physical geometry, presentation or the static title invalidates it.
@@ -424,7 +429,17 @@
   html.dataset.eduFrameInteraction=interaction==='interactive'?'interactive':'display';
   bind();
   if(!observer&&root.document.body){
-   observer=new MutationObserver(scheduleBind);
+   // The Day clock changes text every second, but never changes the frame
+   // structure. Rebinding that structure on each tick repaints its siblings.
+   const dayClock='day-progress'===html.dataset.kioskApp;
+   const liveTime='#clock,#main-now,#count,#elapsed,#flow-now';
+   observer=new MutationObserver(records=>{
+    if(dayClock&&records.every(record=>{
+     const element=record.target.nodeType===1?record.target:record.target.parentElement;
+     return element?.closest(liveTime);
+    }))return;
+    scheduleBind();
+   });
    observer.observe(root.document.body,{childList:true,characterData:true,attributes:true,attributeFilter:['hidden'],subtree:true});
   }
  }
