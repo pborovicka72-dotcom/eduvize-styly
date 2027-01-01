@@ -241,22 +241,44 @@ p{color:var(--edu-admin-muted);line-height:1.55}
   const state=window.EduvizeAdminAuth?.status(),id=state?.connected?state.profileId:'';
   return /^[a-f0-9]{32}$/.test(id||'')?id:'';
  }
+ function syncAccountReady(){
+  const pending=document.getElementById('workflow-account-pending');
+  const expected=accountFrame.dataset.expectedUrl;
+  let ready=false;
+  try{
+   const doc=accountFrame.contentDocument, target=new URL(expected);
+   const actual=doc?.location;
+   const sameRoute=actual?.pathname===target.pathname&&actual?.search===target.search&&actual?.hash===target.hash;
+   const settled=['signed-in','signed-out'].includes(doc?.body?.dataset.accountState);
+   const school=['#school','#school-card'].includes(target.hash);
+   const signedOut=doc?.body?.dataset.accountState==='signed-out';
+   ready=!!(sameRoute&&settled&&(!school||signedOut||!doc.getElementById('school-card')?.hasAttribute('data-initializing')));
+  }catch{}
+  accountFrame.dataset.ready=String(ready);pending.hidden=ready;
+ }
  function openAccount(route,refreshProfile=false){
   const state=window.EduvizeAdminAuth?.status(),schoolRoute=!['my-account','school-account'].includes(route);
   let cachedOperator=false;try{const cached=window.EduvizeAdminAuth?.cachedStatus();cachedOperator=!!(cached&&!cached.schoolId&&cached.scopes?.includes('styles'));}catch{}
   const operatorWithoutSchool=schoolRoute&&((state?.connected===true&&!state.schoolId&&state.scopes?.includes('styles')===true)||(!state?.scopes?.length&&cachedOperator));
   document.getElementById('workflow-school-support-required').hidden=!operatorWithoutSchool;
   accountFrame.hidden=operatorWithoutSchool;
-  if(operatorWithoutSchool){accountFrame.removeAttribute('src');document.getElementById('workflow-account-pending').hidden=true;return;}
+  if(operatorWithoutSchool){accountFrame._readyObserver?.disconnect();delete accountFrame.dataset.expectedUrl;accountFrame.removeAttribute('src');document.getElementById('workflow-account-pending').hidden=true;return;}
   const url=new URL('./ucet.html',location.href);
   url.searchParams.set('edu-embedded','1');
   const profile=selectedProfileId();
   if(profile)url.searchParams.set('edu-profile',profile);
   url.hash=route;
-  if(accountFrame.src&&new URL(accountFrame.src).pathname===url.pathname&&(!refreshProfile||!profile||new URL(accountFrame.src).search===url.search)){
-   try{if(accountFrame.contentWindow.location.hash!==url.hash)accountFrame.contentWindow.location.hash=url.hash;return}catch{}
+  accountFrame.dataset.expectedUrl=url.href;syncAccountReady();
+  if(accountFrame.src&&new URL(accountFrame.src).pathname===url.pathname){
+   try{
+    const loaded=accountFrame.contentWindow.location;
+    if(loaded.pathname===url.pathname&&loaded.search===url.search){
+     if(loaded.hash!==url.hash)loaded.hash=url.hash;
+     syncAccountReady();return;
+    }
+   }catch{}
   }
-  accountFrame.dataset.ready='false';const pending=document.getElementById('workflow-account-pending');pending.textContent=['school','school-card'].includes(route)?'Načítám kartu školy…':'Načítám obsah…';pending.hidden=false;
+  accountFrame._readyObserver?.disconnect();accountFrame.dataset.ready='false';const pending=document.getElementById('workflow-account-pending');pending.textContent=['school','school-card'].includes(route)?'Načítám kartu školy…':'Načítám obsah…';pending.hidden=false;
   accountFrame.src=url.href;
  }
  accountFrame.addEventListener('load',()=>{
@@ -267,11 +289,10 @@ p{color:var(--edu-admin-muted);line-height:1.55}
    if(banner?.textContent?.trim().startsWith('TESTOVACÍ PROSTŘEDÍ ·'))banner.remove();
    const content=doc.querySelector('.workflow-content');
    if(!content)return;
-   const pending=document.getElementById('workflow-account-pending');
-   const reveal=()=>{const settled=['signed-in','signed-out'].includes(doc.body?.dataset.accountState);const cardReady=!['#school','#school-card'].includes(doc.location.hash)||!doc.getElementById('school-card')?.hasAttribute('data-initializing');if(settled&&cardReady){accountFrame.dataset.ready='true';pending.hidden=true;readyObserver.disconnect()}};
-   const readyObserver=new MutationObserver(reveal);
-   readyObserver.observe(doc.body,{attributes:true,subtree:true,attributeFilter:['data-account-state','data-initializing']});
-   reveal();
+   accountFrame._readyObserver?.disconnect();
+   accountFrame._readyObserver=new MutationObserver(syncAccountReady);
+   accountFrame._readyObserver.observe(doc.body,{attributes:true,subtree:true,attributeFilter:['data-account-state','data-initializing']});
+   syncAccountReady();
    const resize=()=>{accountFrame.style.height=Math.max(640,content.scrollHeight+20)+'px'};
    accountFrame._resizeObserver?.disconnect();
    accountFrame._resizeObserver=new ResizeObserver(resize);
@@ -308,6 +329,7 @@ p{color:var(--edu-admin-muted);line-height:1.55}
     }else if(url.pathname==='/eduvize-styly/aplikace.html'&&url.hash){event.preventDefault();location.hash=url.hash}
    },true);
    accountFrame.contentWindow.addEventListener('hashchange',()=>{
+    syncAccountReady();
     const inner=decodeURIComponent(accountFrame.contentWindow.location.hash.slice(1));
     if(/^(school|school-card|configurations|school-screens|school-style|school-sources|school-users|school-account|my-account|account)$/.test(inner)&&location.hash!=='#'+inner)location.hash=inner;
    });
